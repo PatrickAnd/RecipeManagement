@@ -65,11 +65,11 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
 
         var user = await userRepo.GetByIdAsync(userId, cancellationToken);
         var categories = await categoryRepo.GetByIdsAsync(userId, [.. dto.Categories], cancellationToken);
-        if (categories.Count != dto.Categories.Count)
+        if (categories.Count != dto.Categories.Distinct().Count())
             throw new InvalidOperationException("One or more categories do not exist.");
 
         var ingredients = await ingredientRepo.GetByIdsAsync([.. dto.RecipeIngredients.Select(i => i.Ingredient)], cancellationToken);
-        if (ingredients.Count != dto.RecipeIngredients.Count)
+        if (ingredients.Count != dto.RecipeIngredients.Select(i => i.Ingredient).Distinct().Count())
             throw new InvalidOperationException("One or more ingredients do not exist.");
 
         return Mapper.ToDomain(dto, user, categories, ingredients, id);

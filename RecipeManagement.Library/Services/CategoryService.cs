@@ -7,13 +7,13 @@ namespace RecipeManagement.Library.Services;
 
 internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository userRepo) : ICategoryService
 {
-    public async Task<CategoryDto> CreateAsync(Guid userId, CategoryDto dto, CancellationToken cancellationToken = default)
+    public async Task<CategoryDto> CreateAsync(Guid userId, CreateCategoryDto dto, CancellationToken cancellationToken = default)
     {
         var category = await MapToDomainAsync(userId, dto, cancellationToken: cancellationToken);
         var createdCategory = await categoryRepo.AddAsync(category, cancellationToken);
         return Mapper.ToDto(createdCategory);
     }
-    public async Task<CategoryDto> UpdateAsync(Guid userId, Guid id, CategoryDto dto, CancellationToken cancellationToken = default)
+    public async Task<CategoryDto> UpdateAsync(Guid userId, Guid id, CreateCategoryDto dto, CancellationToken cancellationToken = default)
     {
         var existingCategory = await categoryRepo.GetByIdAsync(id, userId, cancellationToken);
 
@@ -47,7 +47,7 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
         return Mapper.ToDto(category);
     }
 
-    private async Task<Category> MapToDomainAsync(Guid userId, CategoryDto dto, Guid? id = null,
+    private async Task<Category> MapToDomainAsync(Guid userId, CreateCategoryDto dto, Guid? id = null,
         CancellationToken cancellationToken = default)
     {
         var user = await userRepo.GetByIdAsync(userId, cancellationToken);
