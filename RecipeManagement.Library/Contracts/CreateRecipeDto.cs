@@ -1,6 +1,4 @@
-﻿using RecipeManagement.Library.Domain;
-
-namespace RecipeManagement.Library.Contracts;
+﻿namespace RecipeManagement.Library.Contracts;
 
 public class CreateRecipeDto
 {

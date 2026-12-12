@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace RecipeManagement.Library.Persistence.Configuration;
+﻿namespace RecipeManagement.Library.Persistence.Configuration;
 
 public class PersistenceOptions
 {
