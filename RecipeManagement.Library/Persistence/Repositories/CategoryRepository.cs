@@ -7,6 +7,9 @@ internal class CategoryRepository(RecipeDbContext context) : ICategoryRepository
 {
     public async Task<Category> AddAsync(Category category, CancellationToken cancellationToken = default)
     {
+        if (await NameExistsAsync(category.Name, cancellationToken: cancellationToken))
+            throw new InvalidOperationException($"A category named '{category.Name}' already exists.");
+
         context.Categories.Add(category);
         await context.SaveChangesAsync(cancellationToken);
         return category;
@@ -14,6 +17,9 @@ internal class CategoryRepository(RecipeDbContext context) : ICategoryRepository
 
     public async Task<Category> UpdateAsync(Category existingCategory, Category updatedCategory, CancellationToken cancellationToken = default)
     {
+        if (await NameExistsAsync(updatedCategory.Name, existingCategory.Id, cancellationToken))
+            throw new InvalidOperationException($"A category named '{updatedCategory.Name}' already exists.");
+
         existingCategory.UpdateFrom(updatedCategory);
         await context.SaveChangesAsync(cancellationToken);
         return existingCategory;
@@ -29,8 +35,8 @@ internal class CategoryRepository(RecipeDbContext context) : ICategoryRepository
     public async Task<Category?> GetByNameAsync(string name, CancellationToken cancellationToken = default) =>
         await context.Categories.Include(r => r.User).FirstOrDefaultAsync(c => c.Name == name, cancellationToken);
 
-    public async Task<bool> NameExistsAsync(string name, CancellationToken cancellationToken = default) =>
-        await context.Categories.AnyAsync(c => c.Name == name, cancellationToken);
+    private async Task<bool> NameExistsAsync(string name, Guid? excludingId = null, CancellationToken cancellationToken = default) =>
+        await context.Categories.AnyAsync(c => c.Name == name && (!excludingId.HasValue || c.Id != excludingId.Value), cancellationToken);
 
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {

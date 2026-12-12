@@ -7,6 +7,9 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
 {
     public async Task<Recipe> AddAsync(Recipe recipe, CancellationToken cancellationToken = default)
     {
+        if (await NameExistsAsync(recipe.Name, recipe.Id, cancellationToken))
+            throw new InvalidOperationException($"A recipe named '{recipe.Name}' already exists.");
+
         context.Recipes.Add(recipe);
         await context.SaveChangesAsync(cancellationToken);
         return recipe;
@@ -14,6 +17,9 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
 
     public async Task<Recipe> UpdateAsync(Recipe existingRecipe, Recipe updatedRecipe, CancellationToken cancellationToken)
     {
+        if (await NameExistsAsync(updatedRecipe.Name, existingRecipe.Id, cancellationToken))
+            throw new InvalidOperationException($"A recipe named '{updatedRecipe.Name}' already exists.");
+
         existingRecipe.UpdateFrom(updatedRecipe);
         await context.SaveChangesAsync(cancellationToken);
         return existingRecipe;
@@ -34,13 +40,13 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
             .Include(r => r.Categories)
             .FirstOrDefaultAsync(r => r.Name == name, cancellationToken);
 
-    public async Task<bool> NameExistsAsync(string name, CancellationToken cancellationToken = default) =>
-        await context.Recipes.AnyAsync(r => r.Name == name, cancellationToken);
-
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var recipe = await context.Recipes.FirstAsync(r => r.Id == id, cancellationToken);
         context.Recipes.Remove(recipe);
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    private async Task<bool> NameExistsAsync(string name, Guid ownId, CancellationToken cancellationToken = default) =>
+        await context.Recipes.AnyAsync(r => r.Name == name && r.Id != ownId, cancellationToken);
 }

@@ -5,6 +5,8 @@ namespace RecipeManagement.Library.Persistence;
 
 internal class RecipeDbContext(DbContextOptions<RecipeDbContext> options) : DbContext(options)
 {
+    private const string CaseInsensitive = "NOCASE";
+
     public DbSet<Recipe> Recipes => Set<Recipe>();
 
     public DbSet<User> Users => Set<User>();
@@ -19,13 +21,37 @@ internal class RecipeDbContext(DbContextOptions<RecipeDbContext> options) : DbCo
             .Property(r => r.Id)
             .ValueGeneratedOnAdd();
 
+        modelBuilder.Entity<User>()
+            .Property(u => u.Username)
+            .UseCollation(CaseInsensitive);
+
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.Username)
+            .IsUnique();
+
         modelBuilder.Entity<Recipe>()
             .Property(r => r.Id)
             .ValueGeneratedOnAdd();
 
+        modelBuilder.Entity<Recipe>()
+            .Property(r => r.Name)
+            .UseCollation(CaseInsensitive);
+
+        modelBuilder.Entity<Recipe>()
+            .HasIndex(r => r.Name)
+            .IsUnique();
+
         modelBuilder.Entity<Ingredient>()
             .Property(r => r.Id)
             .ValueGeneratedOnAdd();
+
+        modelBuilder.Entity<Ingredient>()
+            .Property(i => i.Name)
+            .UseCollation(CaseInsensitive);
+
+        modelBuilder.Entity<Ingredient>()
+            .HasIndex(i => i.Name)
+            .IsUnique();
 
         modelBuilder.Entity<RecipeIngredient>()
             .Property(r => r.Id)
@@ -34,6 +60,14 @@ internal class RecipeDbContext(DbContextOptions<RecipeDbContext> options) : DbCo
         modelBuilder.Entity<Category>()
             .Property(r => r.Id)
             .ValueGeneratedOnAdd();
+
+        modelBuilder.Entity<Category>()
+            .Property(c => c.Name)
+            .UseCollation(CaseInsensitive);
+
+        modelBuilder.Entity<Category>()
+            .HasIndex(c => c.Name)
+            .IsUnique();
 
         modelBuilder.Entity<Recipe>()
             .HasOne(r => r.User)
@@ -59,4 +93,7 @@ internal class RecipeDbContext(DbContextOptions<RecipeDbContext> options) : DbCo
             .HasMany(r => r.Categories)
             .WithMany();
     }
+
+
+
 }

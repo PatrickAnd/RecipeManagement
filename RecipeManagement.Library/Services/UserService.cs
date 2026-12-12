@@ -8,9 +8,6 @@ internal class UserService(IUserRepository repository) : IUserService
 {
     public async Task<UserDto> CreateAsync(string username, CancellationToken cancellationToken = default)
     {
-        if (await repository.UsernameExistsAsync(username, cancellationToken))
-            throw new InvalidOperationException("User already exists.");
-
         var createdUser = await repository.AddAsync(new(username), cancellationToken);
         return Mapper.ToDto(createdUser);
     }

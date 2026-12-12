@@ -10,9 +10,6 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
 {
     public async Task<RecipeDto> CreateAsync(Guid userId, CreateRecipeDto dto, CancellationToken cancellationToken = default)
     {
-        if (await recipeRepo.NameExistsAsync(dto.Name, cancellationToken))
-            throw new InvalidOperationException("Recipe already exists.");
-
         var recipe = await MapToDomainAsync(userId, dto, cancellationToken: cancellationToken);
         var createdRecipe = await recipeRepo.AddAsync(recipe, cancellationToken);
         return Mapper.ToDto(createdRecipe);
