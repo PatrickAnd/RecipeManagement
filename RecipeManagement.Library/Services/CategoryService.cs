@@ -26,7 +26,18 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
 
     public async Task<CategoryDto> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
-        var category = await categoryRepo.GetByIdAsync(id, cancellationToken);
+        var category = await categoryRepo.GetByIdAsync(id, cancellationToken) ?? throw new InvalidOperationException("Category not found.");
+        if (category.User.Id != userId)
+            throw new InvalidOperationException("User does not have permission to view this category.");
+
+        return Mapper.ToDto(category);
+    }
+
+    public async Task<CategoryDto?> GetByNameAsync(Guid userId, string name, CancellationToken cancellationToken = default)
+    {
+        var category = await categoryRepo.GetByNameAsync(name, cancellationToken);
+        if (category == null)
+            return null;
         if (category.User.Id != userId)
             throw new InvalidOperationException("User does not have permission to view this category.");
 

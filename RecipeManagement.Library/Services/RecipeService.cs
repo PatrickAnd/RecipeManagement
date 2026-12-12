@@ -53,4 +53,17 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
 
         return Mapper.ToDto(recipe);
     }
+
+    public async Task<RecipeDto?> GetByNameAsync(Guid userId, string name, CancellationToken cancellationToken = default)
+    {
+        var recipe = await recipeRepo.GetByNameAsync(name, cancellationToken);
+
+        if (recipe == null)
+            return null;
+
+        if (recipe.User.Id != userId)
+            throw new InvalidOperationException("User does not have permission to view this recipe.");
+
+        return Mapper.ToDto(recipe);
+    }
 }

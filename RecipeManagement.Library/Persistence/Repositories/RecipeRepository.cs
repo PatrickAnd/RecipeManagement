@@ -15,6 +15,9 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
     public async Task<Recipe> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         await context.Recipes.FirstAsync(r => r.Id == id, cancellationToken);
 
+    public async Task<Recipe?> GetByNameAsync(string name, CancellationToken cancellationToken = default) =>
+        await context.Recipes.FirstOrDefaultAsync(r => r.Name == name, cancellationToken);
+
     public async Task<bool> NameExistsAsync(string name, CancellationToken cancellationToken = default) =>
         await context.Recipes.AnyAsync(r => r.Name == name, cancellationToken);
 

@@ -8,6 +8,8 @@ internal interface IRecipeRepository
 
     Task<Recipe> GetByIdAsync(Guid id, CancellationToken cancellationToken);
 
+    Task<Recipe?> GetByNameAsync(string name, CancellationToken cancellationToken = default);
+
     Task<bool> NameExistsAsync(string name, CancellationToken cancellationToken = default);
 
     Task DeleteAsync(Guid id, CancellationToken cancellationToken);

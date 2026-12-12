@@ -21,20 +21,33 @@ var provider = scope.ServiceProvider;
 await provider.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
 
 Console.WriteLine("Recipe Management Console");
-Console.Write("Username (leave blank for a generated name): ");
-var username = Console.ReadLine();
+Console.Write("Username: ");
+var username = Console.ReadLine()?.Trim();
 if (string.IsNullOrWhiteSpace(username))
-    username = $"console-{Guid.NewGuid():N}";
+{
+    Console.WriteLine("A username is required to resume or create a user.");
+    return;
+}
 
+var userService = provider.GetRequiredService<IUserService>();
 UserDto user;
 try
 {
-    user = await provider.GetRequiredService<IUserService>().CreateAsync(username);
+    user = await userService.GetByUsernameAsync(username);
+    Console.WriteLine($"Resuming existing user '{user.Username}'.");
 }
-catch (InvalidOperationException exception)
+catch (InvalidOperationException)
 {
-    Console.WriteLine($"Could not create user: {exception.Message}");
-    return;
+    try
+    {
+        user = await userService.CreateAsync(username);
+        Console.WriteLine($"Created new user '{user.Username}'.");
+    }
+    catch (InvalidOperationException exception)
+    {
+        Console.WriteLine($"Could not create user: {exception.Message}");
+        return;
+    }
 }
 
 Console.WriteLine($"Signed in as {user.Username} ({user.Id})");
@@ -92,13 +105,9 @@ static async Task CreateRecipeAsync(IServiceProvider provider, Guid userId)
 
     Console.Write("Category name: ");
     var categoryName = Console.ReadLine() ?? string.Empty;
-    Console.Write("Category description: ");
-    var categoryDescription = Console.ReadLine() ?? string.Empty;
 
     Console.Write("Ingredient name: ");
     var ingredientName = Console.ReadLine() ?? string.Empty;
-    Console.Write("Ingredient description: ");
-    var ingredientDescription = Console.ReadLine() ?? string.Empty;
     Console.Write("Ingredient quantity: ");
     if (!decimal.TryParse(Console.ReadLine(), NumberStyles.Number, CultureInfo.CurrentCulture, out var quantity))
     {
@@ -117,26 +126,32 @@ static async Task CreateRecipeAsync(IServiceProvider provider, Guid userId)
         return;
     }
 
-    Console.Write("Preparation step: ");
-    var preparationStep = Console.ReadLine() ?? string.Empty;
+    var preparationSteps = new List<string>();
+    while (true)
+    {
+        Console.Write($"Preparation step {preparationSteps.Count + 1} (leave blank when done): ");
+        var preparationStep = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(preparationStep))
+            break;
+
+        preparationSteps.Add(preparationStep);
+    }
+
+    if (preparationSteps.Count == 0)
+    {
+        Console.WriteLine("Please enter at least one preparation step.");
+        return;
+    }
 
     try
     {
-        var category = await provider.GetRequiredService<ICategoryService>().CreateAsync(userId, new CategoryDto
-        {
-            Name = categoryName,
-            Description = categoryDescription
-        });
-        var ingredient = await provider.GetRequiredService<IIngredientService>().CreateAsync(userId, new IngredientDto
-        {
-            Name = ingredientName,
-            Description = ingredientDescription
-        });
+        var category = await GetOrCreateCategoryAsync(provider, userId, categoryName);
+        var ingredient = await GetOrCreateIngredientAsync(provider, userId, ingredientName);
         var recipe = await provider.GetRequiredService<IRecipeService>().CreateAsync(userId, new CreateRecipeDto
         {
             Name = name,
             Description = description,
-            PreparationSteps = [preparationStep],
+            PreparationSteps = preparationSteps,
             RecipeIngredients = [new RecipeIngredientDto
             {
                 Ingredient = ingredient.Id,
@@ -152,6 +167,48 @@ static async Task CreateRecipeAsync(IServiceProvider provider, Guid userId)
     {
         Console.WriteLine($"Could not create recipe: {exception.Message}");
     }
+}
+
+static async Task<CategoryDto> GetOrCreateCategoryAsync(IServiceProvider provider, Guid userId, string name)
+{
+    var categoryService = provider.GetRequiredService<ICategoryService>();
+    var category = await categoryService.GetByNameAsync(userId, name);
+    if (category is not null)
+    {
+        Console.WriteLine($"Reusing category '{category.Name}' ({category.Id}).");
+        return category;
+    }
+
+    Console.Write("Category description: ");
+    var description = Console.ReadLine() ?? string.Empty;
+    category = await categoryService.CreateAsync(userId, new CategoryDto
+    {
+        Name = name,
+        Description = description
+    });
+    Console.WriteLine($"Created category '{category.Name}' ({category.Id}).");
+    return category;
+}
+
+static async Task<IngredientDto> GetOrCreateIngredientAsync(IServiceProvider provider, Guid userId, string name)
+{
+    var ingredientService = provider.GetRequiredService<IIngredientService>();
+    var ingredient = await ingredientService.GetByNameAsync(userId, name);
+    if (ingredient is not null)
+    {
+        Console.WriteLine($"Reusing ingredient '{ingredient.Name}' ({ingredient.Id}).");
+        return ingredient;
+    }
+
+    Console.Write("Ingredient description: ");
+    var description = Console.ReadLine() ?? string.Empty;
+    ingredient = await ingredientService.CreateAsync(userId, new IngredientDto
+    {
+        Name = name,
+        Description = description
+    });
+    Console.WriteLine($"Created ingredient '{ingredient.Name}' ({ingredient.Id}).");
+    return ingredient;
 }
 
 static async Task ViewRecipeAsync(IServiceProvider provider, Guid userId)

@@ -18,6 +18,9 @@ internal class IngredientRepository(RecipeDbContext context) : IIngredientReposi
     public async Task<ICollection<Ingredient>> GetByIdsAsync(ICollection<Guid> ids, CancellationToken cancellationToken = default) =>
         await context.Ingredients.Where(i => ids.Contains(i.Id)).ToListAsync(cancellationToken);
 
+    public async Task<Ingredient?> GetByNameAsync(string name, CancellationToken cancellationToken = default) =>
+        await context.Ingredients.FirstOrDefaultAsync(i => i.Name == name, cancellationToken);
+
     public async Task<bool> NameExistsAsync(string name, CancellationToken cancellationToken = default) =>
         await context.Ingredients.AnyAsync(i => i.Name == name, cancellationToken);
 

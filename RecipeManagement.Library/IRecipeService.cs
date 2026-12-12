@@ -9,4 +9,6 @@ public interface IRecipeService
     Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default);
 
     Task<CreateRecipeDto> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default);
+
+    Task<RecipeDto?> GetByNameAsync(Guid userId, string name, CancellationToken cancellationToken = default);
 }

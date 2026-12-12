@@ -9,4 +9,6 @@ public interface IUserService
     Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task<UserDto> GetAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<UserDto> GetByUsernameAsync(string username, CancellationToken cancellationToken = default);
 }

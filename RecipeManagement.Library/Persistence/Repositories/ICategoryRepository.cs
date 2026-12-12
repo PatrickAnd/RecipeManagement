@@ -12,5 +12,7 @@ internal interface ICategoryRepository
 
     Task<ICollection<Category>> GetByIdsAsync(ICollection<Guid> ids, CancellationToken cancellationToken = default);
 
+    Task<Category?> GetByNameAsync(string name, CancellationToken cancellationToken = default);
+
     Task<bool> NameExistsAsync(string name, CancellationToken cancellationToken = default);
 }

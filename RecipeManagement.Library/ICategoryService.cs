@@ -9,4 +9,6 @@ public interface ICategoryService
     Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default);
 
     Task<CategoryDto> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default);
+
+    Task<CategoryDto?> GetByNameAsync(Guid userId, string name, CancellationToken cancellationToken = default);
 }

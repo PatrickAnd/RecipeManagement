@@ -15,6 +15,9 @@ internal class UserRepository(RecipeDbContext context) : IUserRepository
     public async Task<User> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         await context.Users.FirstAsync(u => u.Id == id, cancellationToken);
 
+    public async Task<User> GetByUsernameAsync(string username, CancellationToken cancellationToken = default) =>
+        await context.Users.FirstAsync(u => u.Username == username, cancellationToken);
+
     public async Task<bool> UsernameExistsAsync(string username, CancellationToken cancellationToken = default) =>
         await context.Users.AnyAsync(r => r.Username == username, cancellationToken);
 

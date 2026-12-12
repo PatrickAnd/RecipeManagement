@@ -14,4 +14,11 @@ internal class IngredientService(IIngredientRepository ingredientRepo, IUserRepo
         var createdIngredient = await ingredientRepo.AddAsync(ingredient, cancellationToken);
         return Mapper.ToDto(createdIngredient);
     }
+
+    public async Task<IngredientDto?> GetByNameAsync(Guid userId, string name, CancellationToken cancellationToken)
+    {
+        await userRepo.GetByIdAsync(userId, cancellationToken);
+        var ingredient = await ingredientRepo.GetByNameAsync(name, cancellationToken);
+        return ingredient == null ? null : Mapper.ToDto(ingredient);
+    }
 }

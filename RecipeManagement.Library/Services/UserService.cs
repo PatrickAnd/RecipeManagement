@@ -23,4 +23,10 @@ internal class UserService(IUserRepository repository) : IUserService
         var recipe = await repository.GetByIdAsync(id, cancellationToken);
         return Mapper.ToDto(recipe);
     }
+
+    public async Task<UserDto> GetByUsernameAsync(string username, CancellationToken cancellationToken = default)
+    {
+        var user = await repository.GetByUsernameAsync(username, cancellationToken);
+        return Mapper.ToDto(user);
+    }
 }
