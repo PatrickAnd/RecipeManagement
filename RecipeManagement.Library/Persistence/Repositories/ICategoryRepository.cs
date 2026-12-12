@@ -6,6 +6,8 @@ internal interface ICategoryRepository
 {
     Task<Category> AddAsync(Category category, CancellationToken cancellationToken = default);
 
+    Task<Category> UpdateAsync(Category existingCategory, Category updatedCategory, CancellationToken cancellationToken = default);
+
     Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task<Category> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);

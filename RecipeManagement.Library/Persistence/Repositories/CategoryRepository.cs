@@ -12,6 +12,13 @@ internal class CategoryRepository(RecipeDbContext context) : ICategoryRepository
         return category;
     }
 
+    public async Task<Category> UpdateAsync(Category existingCategory, Category updatedCategory, CancellationToken cancellationToken = default)
+    {
+        existingCategory.UpdateFrom(updatedCategory);
+        await context.SaveChangesAsync(cancellationToken);
+        return existingCategory;
+    }
+
     public async Task<Category> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         await context.Categories.FirstAsync(c => c.Id == id, cancellationToken);
 

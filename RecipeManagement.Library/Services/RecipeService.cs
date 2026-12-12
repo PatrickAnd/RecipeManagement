@@ -36,6 +36,36 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         return Mapper.ToDto(createdRecipe);
     }
 
+    public async Task<RecipeDto> UpdateAsync(Guid userId, Guid id, CreateRecipeDto recipe, CancellationToken cancellationToken = default)
+    {
+        var existingRecipe = await recipeRepo.GetByIdAsync(id, cancellationToken);
+        if (existingRecipe.User.Id != userId)
+            throw new InvalidOperationException("User does not have permission to update this recipe.");
+
+        if (recipe.PreparationSteps.Count == 0)
+            throw new InvalidOperationException("Recipe must have at least one preparation step.");
+
+        if (recipe.RecipeIngredients.Count == 0)
+            throw new InvalidOperationException("Recipe must have at least one ingredient.");
+
+        if (recipe.Categories.Count == 0)
+            throw new InvalidOperationException("Recipe must have at least one category.");
+
+        var user = await userRepo.GetByIdAsync(userId, cancellationToken);
+
+        var categories = await categoryRepo.GetByIdsAsync([.. recipe.Categories], cancellationToken);
+        if (categories.Count != recipe.Categories.Count)
+            throw new InvalidOperationException("One or more categories do not exist.");
+
+        var ingredients = await ingredientRepo.GetByIdsAsync([.. recipe.RecipeIngredients.Select(i => i.Ingredient)], cancellationToken);
+        if (ingredients.Count != recipe.RecipeIngredients.Count)
+            throw new InvalidOperationException("One or more ingredients do not exist.");
+
+        var updatedRecipe = Mapper.ToDomain(recipe, user, categories, ingredients, id);
+        var savedRecipe = await recipeRepo.UpdateAsync(existingRecipe, updatedRecipe, cancellationToken);
+        return Mapper.ToDto(savedRecipe);
+    }
+
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
         var recipe = await recipeRepo.GetByIdAsync(id, cancellationToken);

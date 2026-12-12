@@ -14,6 +14,16 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
         var createdCategory = await categoryRepo.AddAsync(recipe, cancellationToken);
         return Mapper.ToDto(createdCategory);
     }
+    public async Task<CategoryDto> UpdateAsync(Guid userId, Guid id, CategoryDto dto, CancellationToken cancellationToken = default)
+    {
+        var existingCategory = await categoryRepo.GetByIdAsync(id, cancellationToken);
+        if (existingCategory.User.Id != userId)
+            throw new InvalidOperationException("User does not have permission to update this category.");
+
+        var updatedCategory = Mapper.ToDomain(dto, existingCategory.User, id);
+        var savedCategory = await categoryRepo.UpdateAsync(existingCategory, updatedCategory, cancellationToken);
+        return Mapper.ToDto(savedCategory);
+    }
 
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {

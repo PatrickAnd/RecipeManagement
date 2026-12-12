@@ -12,6 +12,13 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
         return recipe;
     }
 
+    public async Task<Recipe> UpdateAsync(Recipe existingRecipe, Recipe updatedRecipe, CancellationToken cancellationToken)
+    {
+        existingRecipe.UpdateFrom(updatedRecipe);
+        await context.SaveChangesAsync(cancellationToken);
+        return existingRecipe;
+    }
+
     public async Task<Recipe> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         await context.Recipes
             .Include(r => r.RecipeIngredients)
