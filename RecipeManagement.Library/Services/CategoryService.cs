@@ -1,4 +1,5 @@
 ﻿using RecipeManagement.Library.Contracts;
+using RecipeManagement.Library.Domain;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services.Mapping;
 
@@ -8,10 +9,8 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
 {
     public async Task<CategoryDto> CreateAsync(Guid userId, CategoryDto dto, CancellationToken cancellationToken = default)
     {
-        var user = await userRepo.GetByIdAsync(userId, cancellationToken);
-
-        var recipe = Mapper.ToDomain(dto, user);
-        var createdCategory = await categoryRepo.AddAsync(recipe, cancellationToken);
+        var category = await MapToDomainAsync(userId, dto, cancellationToken: cancellationToken);
+        var createdCategory = await categoryRepo.AddAsync(category, cancellationToken);
         return Mapper.ToDto(createdCategory);
     }
     public async Task<CategoryDto> UpdateAsync(Guid userId, Guid id, CategoryDto dto, CancellationToken cancellationToken = default)
@@ -20,7 +19,7 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
         if (existingCategory.User.Id != userId)
             throw new InvalidOperationException("User does not have permission to update this category.");
 
-        var updatedCategory = Mapper.ToDomain(dto, existingCategory.User, id);
+        var updatedCategory = await MapToDomainAsync(userId, dto, id, cancellationToken);
         var savedCategory = await categoryRepo.UpdateAsync(existingCategory, updatedCategory, cancellationToken);
         return Mapper.ToDto(savedCategory);
     }
@@ -52,5 +51,12 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
             throw new InvalidOperationException("User does not have permission to view this category.");
 
         return Mapper.ToDto(category);
+    }
+
+    private async Task<Category> MapToDomainAsync(Guid userId, CategoryDto dto, Guid? id = null,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await userRepo.GetByIdAsync(userId, cancellationToken);
+        return Mapper.ToDomain(dto, user, id);
     }
 }

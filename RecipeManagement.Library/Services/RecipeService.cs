@@ -1,4 +1,5 @@
 ﻿using RecipeManagement.Library.Contracts;
+using RecipeManagement.Library.Domain;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services.Mapping;
 
@@ -9,29 +10,10 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
 {
     public async Task<RecipeDto> CreateAsync(Guid userId, CreateRecipeDto dto, CancellationToken cancellationToken = default)
     {
-        if (dto.PreparationSteps.Count == 0)
-            throw new InvalidOperationException("Recipe must have at least one preparation step.");
-
-        if (dto.RecipeIngredients.Count == 0)
-            throw new InvalidOperationException("Recipe must have at least one ingredient.");
-
-        if (dto.Categories.Count == 0)
-            throw new InvalidOperationException("Recipe must have at least one category.");
-
         if (await recipeRepo.NameExistsAsync(dto.Name, cancellationToken))
             throw new InvalidOperationException("Recipe already exists.");
 
-        var user = await userRepo.GetByIdAsync(userId, cancellationToken);
-
-        var categories = await categoryRepo.GetByIdsAsync([.. dto.Categories], cancellationToken);
-        if (categories.Count != dto.Categories.Count)
-            throw new InvalidOperationException("One or more categories do not exist.");
-
-        var ingredients = await ingredientRepo.GetByIdsAsync([.. dto.RecipeIngredients.Select(i => i.Ingredient)], cancellationToken);
-        if (ingredients.Count != dto.RecipeIngredients.Count)
-            throw new InvalidOperationException("One or more ingredients do not exist.");
-
-        var recipe = Mapper.ToDomain(dto, user, categories, ingredients);
+        var recipe = await MapToDomainAsync(userId, dto, cancellationToken: cancellationToken);
         var createdRecipe = await recipeRepo.AddAsync(recipe, cancellationToken);
         return Mapper.ToDto(createdRecipe);
     }
@@ -42,26 +24,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         if (existingRecipe.User.Id != userId)
             throw new InvalidOperationException("User does not have permission to update this recipe.");
 
-        if (recipe.PreparationSteps.Count == 0)
-            throw new InvalidOperationException("Recipe must have at least one preparation step.");
-
-        if (recipe.RecipeIngredients.Count == 0)
-            throw new InvalidOperationException("Recipe must have at least one ingredient.");
-
-        if (recipe.Categories.Count == 0)
-            throw new InvalidOperationException("Recipe must have at least one category.");
-
-        var user = await userRepo.GetByIdAsync(userId, cancellationToken);
-
-        var categories = await categoryRepo.GetByIdsAsync([.. recipe.Categories], cancellationToken);
-        if (categories.Count != recipe.Categories.Count)
-            throw new InvalidOperationException("One or more categories do not exist.");
-
-        var ingredients = await ingredientRepo.GetByIdsAsync([.. recipe.RecipeIngredients.Select(i => i.Ingredient)], cancellationToken);
-        if (ingredients.Count != recipe.RecipeIngredients.Count)
-            throw new InvalidOperationException("One or more ingredients do not exist.");
-
-        var updatedRecipe = Mapper.ToDomain(recipe, user, categories, ingredients, id);
+        var updatedRecipe = await MapToDomainAsync(userId, recipe, id, cancellationToken);
         var savedRecipe = await recipeRepo.UpdateAsync(existingRecipe, updatedRecipe, cancellationToken);
         return Mapper.ToDto(savedRecipe);
     }
@@ -95,5 +58,29 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
             throw new InvalidOperationException("User does not have permission to view this recipe.");
 
         return Mapper.ToDto(recipe);
+    }
+
+    private async Task<Recipe> MapToDomainAsync(Guid userId, CreateRecipeDto dto, Guid? id = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (dto.PreparationSteps.Count == 0)
+            throw new InvalidOperationException("Recipe must have at least one preparation step.");
+
+        if (dto.RecipeIngredients.Count == 0)
+            throw new InvalidOperationException("Recipe must have at least one ingredient.");
+
+        if (dto.Categories.Count == 0)
+            throw new InvalidOperationException("Recipe must have at least one category.");
+
+        var user = await userRepo.GetByIdAsync(userId, cancellationToken);
+        var categories = await categoryRepo.GetByIdsAsync(userId, [.. dto.Categories], cancellationToken);
+        if (categories.Count != dto.Categories.Count)
+            throw new InvalidOperationException("One or more categories do not exist.");
+
+        var ingredients = await ingredientRepo.GetByIdsAsync([.. dto.RecipeIngredients.Select(i => i.Ingredient)], cancellationToken);
+        if (ingredients.Count != dto.RecipeIngredients.Count)
+            throw new InvalidOperationException("One or more ingredients do not exist.");
+
+        return Mapper.ToDomain(dto, user, categories, ingredients, id);
     }
 }
