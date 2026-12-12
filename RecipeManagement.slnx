@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="RecipeManagement.Console/RecipeManagement.Console.csproj" />
+  <Project Path="RecipeManagement.Library/RecipeManagement.Library.csproj" />
+</Solution>

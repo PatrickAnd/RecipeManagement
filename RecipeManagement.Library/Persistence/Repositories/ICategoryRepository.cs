@@ -1,0 +1,16 @@
+﻿using RecipeManagement.Library.Domain;
+
+namespace RecipeManagement.Library.Persistence.Repositories;
+
+internal interface ICategoryRepository
+{
+    Task<Category> AddAsync(Category category, CancellationToken cancellationToken = default);
+
+    Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<Category> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<ICollection<Category>> GetByIdsAsync(ICollection<Guid> ids, CancellationToken cancellationToken = default);
+
+    Task<bool> NameExistsAsync(string name, CancellationToken cancellationToken = default);
+}

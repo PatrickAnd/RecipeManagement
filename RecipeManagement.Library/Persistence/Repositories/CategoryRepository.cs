@@ -1,0 +1,30 @@
+﻿using Microsoft.EntityFrameworkCore;
+using RecipeManagement.Library.Domain;
+
+namespace RecipeManagement.Library.Persistence.Repositories;
+
+internal class CategoryRepository(RecipeDbContext context) : ICategoryRepository
+{
+    public async Task<Category> AddAsync(Category category, CancellationToken cancellationToken = default)
+    {
+        context.Categories.Add(category);
+        await context.SaveChangesAsync(cancellationToken);
+        return category;
+    }
+
+    public async Task<Category> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        await context.Categories.FirstAsync(c => c.Id == id, cancellationToken);
+
+    public async Task<ICollection<Category>> GetByIdsAsync(ICollection<Guid> ids, CancellationToken cancellationToken = default) =>
+        await context.Categories.Where(c => ids.Contains(c.Id)).ToListAsync(cancellationToken);
+
+    public async Task<bool> NameExistsAsync(string name, CancellationToken cancellationToken = default) =>
+        await context.Categories.AnyAsync(c => c.Name == name, cancellationToken);
+
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var category = await context.Categories.FirstAsync(c => c.Id == id, cancellationToken);
+        context.Categories.Remove(category);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+}

@@ -1,0 +1,35 @@
+﻿using RecipeManagement.Library.Contracts;
+using RecipeManagement.Library.Persistence.Repositories;
+using RecipeManagement.Library.Services.Mapping;
+
+namespace RecipeManagement.Library.Services;
+
+internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository userRepo) : ICategoryService
+{
+    public async Task<CategoryDto> CreateAsync(Guid userId, CategoryDto dto, CancellationToken cancellationToken = default)
+    {
+        var user = await userRepo.GetByIdAsync(userId, cancellationToken);
+
+        var recipe = Mapper.ToDomain(dto, user);
+        var createdCategory = await categoryRepo.AddAsync(recipe, cancellationToken);
+        return Mapper.ToDto(createdCategory);
+    }
+
+    public async Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
+    {
+        var category = await categoryRepo.GetByIdAsync(id, cancellationToken);
+        if (category.User.Id != userId)
+            throw new InvalidOperationException("User does not have permission to delete this category.");
+
+        await categoryRepo.DeleteAsync(id, cancellationToken);
+    }
+
+    public async Task<CategoryDto> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
+    {
+        var category = await categoryRepo.GetByIdAsync(id, cancellationToken);
+        if (category.User.Id != userId)
+            throw new InvalidOperationException("User does not have permission to view this category.");
+
+        return Mapper.ToDto(category);
+    }
+}

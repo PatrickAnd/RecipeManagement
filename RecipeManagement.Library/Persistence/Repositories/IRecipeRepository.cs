@@ -1,0 +1,14 @@
+﻿using RecipeManagement.Library.Domain;
+
+namespace RecipeManagement.Library.Persistence.Repositories;
+
+internal interface IRecipeRepository
+{
+    Task<Recipe> AddAsync(Recipe recipe, CancellationToken cancellationToken);
+
+    Task<Recipe> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+
+    Task<bool> NameExistsAsync(string name, CancellationToken cancellationToken = default);
+
+    Task DeleteAsync(Guid id, CancellationToken cancellationToken);
+}
