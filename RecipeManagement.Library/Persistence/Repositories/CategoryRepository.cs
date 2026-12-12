@@ -22,8 +22,10 @@ internal class CategoryRepository(RecipeDbContext context) : ICategoryRepository
     public async Task<Category> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         await context.Categories.FirstAsync(c => c.Id == id, cancellationToken);
 
-    public async Task<ICollection<Category>> GetByIdsAsync(ICollection<Guid> ids, CancellationToken cancellationToken = default) =>
-        await context.Categories.Where(c => ids.Contains(c.Id)).ToListAsync(cancellationToken);
+    public async Task<ICollection<Category>> GetByIdsAsync(Guid userId, ICollection<Guid> ids, CancellationToken cancellationToken = default) =>
+        await context.Categories
+            .Where(c => ids.Contains(c.Id) && c.User.Id == userId)
+            .ToListAsync(cancellationToken);
 
     public async Task<Category?> GetByNameAsync(string name, CancellationToken cancellationToken = default) =>
         await context.Categories.FirstOrDefaultAsync(c => c.Name == name, cancellationToken);

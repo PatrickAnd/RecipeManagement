@@ -56,6 +56,7 @@ internal class RecipeDbContext(DbContextOptions<RecipeDbContext> options) : DbCo
             .IsRequired();
 
         modelBuilder.Entity<Recipe>()
-            .HasMany(r => r.Categories);
+            .HasMany(r => r.Categories)
+            .WithMany();
     }
 }
