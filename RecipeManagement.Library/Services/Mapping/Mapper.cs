@@ -19,7 +19,7 @@ internal static class Mapper
             Categories = [.. categories]
         };
 
-    private static RecipeIngredient ToDomain(RecipeIngredientDto dto, Ingredient ingredient) => new()
+    private static RecipeIngredient ToDomain(CreateRecipeIngredientDto dto, Ingredient ingredient) => new()
     {
         Ingredient = ingredient,
         Quantity = dto.Quantity,
@@ -64,12 +64,12 @@ internal static class Mapper
             Description = domain.Description,
             PreparationSteps = [.. domain.PreparationSteps],
             RecipeIngredients = [.. domain.RecipeIngredients.Select(ToDto)],
-            Categories = [.. domain.Categories.Select(c => c.Id)]
+            Categories = [.. domain.Categories.Select(ToDto)]
         };
 
     private static RecipeIngredientDto ToDto(RecipeIngredient domain) => new()
     {
-        Ingredient = domain.Ingredient.Id,
+        Ingredient = ToDto(domain.Ingredient),
         Quantity = domain.Quantity,
         Unit = ToDto(domain.Unit)
     };

@@ -45,7 +45,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         await recipeRepo.DeleteAsync(id, cancellationToken);
     }
 
-    public async Task<CreateRecipeDto> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
+    public async Task<RecipeDto> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
         var recipe = await recipeRepo.GetByIdAsync(id, cancellationToken);
         if (recipe.User.Id != userId)

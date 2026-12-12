@@ -4,6 +4,18 @@ using RecipeManagement.Library;
 using RecipeManagement.Library.Contracts;
 using RecipeManagement.Library.DependencyInjection;
 
+const string OptionAddIngredient = "1";
+const string OptionViewIngredientByName = "2";
+const string OptionAddCategory = "3";
+const string OptionViewCategoryById = "4";
+const string OptionViewCategoryByName = "5";
+const string OptionDeleteCategory = "6";
+const string OptionCreateRecipe = "7";
+const string OptionViewRecipeById = "8";
+const string OptionViewRecipeByName = "9";
+const string OptionDeleteRecipe = "10";
+const string OptionExit = "0";
+
 var databasePath = args.Length > 0
     ? Path.GetFullPath(args[0])
     : Path.Combine(Environment.CurrentDirectory, "recipes.db");
@@ -18,10 +30,15 @@ using var serviceProvider = services.BuildServiceProvider();
 await using var scope = serviceProvider.CreateAsyncScope();
 
 var provider = scope.ServiceProvider;
-await provider.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
+var databaseInitializer = provider.GetRequiredService<IDatabaseInitializer>();
+var userService = provider.GetRequiredService<IUserService>();
+var ingredientService = provider.GetRequiredService<IIngredientService>();
+var categoryService = provider.GetRequiredService<ICategoryService>();
+var recipeService = provider.GetRequiredService<IRecipeService>();
+await databaseInitializer.InitializeAsync();
 
 Console.WriteLine("Recipe Management Console");
-Console.Write("Username: ");
+Console.Write($"{nameof(UserDto.Username)}: ");
 var username = Console.ReadLine()?.Trim();
 if (string.IsNullOrWhiteSpace(username))
 {
@@ -29,7 +46,6 @@ if (string.IsNullOrWhiteSpace(username))
     return;
 }
 
-var userService = provider.GetRequiredService<IUserService>();
 UserDto user;
 try
 {
@@ -55,81 +71,122 @@ Console.WriteLine($"Signed in as {user.Username} ({user.Id})");
 while (true)
 {
     Console.WriteLine();
-    Console.WriteLine("1. Create a recipe");
-    Console.WriteLine("2. View a recipe by ID");
-    Console.WriteLine("3. Delete a recipe by ID");
-    Console.WriteLine("4. Add an ingredient");
-    Console.WriteLine("5. Add a category");
-    Console.WriteLine("6. View a category by ID");
-    Console.WriteLine("7. Delete a category by ID");
-    Console.WriteLine("0. Exit");
+    Console.WriteLine($"{OptionAddIngredient}. Add an ingredient");
+    Console.WriteLine($"{OptionViewIngredientByName}. View an ingredient by name");
+    Console.WriteLine($"{OptionAddCategory}. Add a category");
+    Console.WriteLine($"{OptionViewCategoryById}. View a category by ID");
+    Console.WriteLine($"{OptionViewCategoryByName}. View a category by name");
+    Console.WriteLine($"{OptionDeleteCategory}. Delete a category by ID");
+    Console.WriteLine($"{OptionCreateRecipe}. Create a recipe");
+    Console.WriteLine($"{OptionViewRecipeById}. View a recipe by ID");
+    Console.WriteLine($"{OptionViewRecipeByName}. View a recipe by name");
+    Console.WriteLine($"{OptionDeleteRecipe}. Delete a recipe by ID");
+    Console.WriteLine($"{OptionExit}. Exit");
     Console.Write("Select an option: ");
 
     switch (Console.ReadLine())
     {
-        case "1":
-            await CreateRecipeAsync(provider, user.Id);
+        case OptionAddIngredient:
+            await CreateIngredientAsync(ingredientService, user.Id);
             break;
-        case "2":
-            await ViewRecipeAsync(provider, user.Id);
+        case OptionViewIngredientByName:
+            await ViewIngredientByNameAsync(ingredientService, user.Id);
             break;
-        case "3":
-            await DeleteRecipeAsync(provider, user.Id);
+        case OptionAddCategory:
+            await CreateCategoryAsync(categoryService, user.Id);
             break;
-        case "4":
-            await CreateIngredientAsync(provider, user.Id);
+        case OptionViewCategoryById:
+            await ViewCategoryAsync(categoryService, user.Id);
             break;
-        case "5":
-            await CreateCategoryAsync(provider, user.Id);
+        case OptionViewCategoryByName:
+            await ViewCategoryByNameAsync(categoryService, user.Id);
             break;
-        case "6":
-            await ViewCategoryAsync(provider, user.Id);
+        case OptionDeleteCategory:
+            await DeleteCategoryAsync(categoryService, user.Id);
             break;
-        case "7":
-            await DeleteCategoryAsync(provider, user.Id);
+        case OptionCreateRecipe:
+            await CreateRecipeAsync(recipeService, categoryService, ingredientService, user.Id);
             break;
-        case "0":
+        case OptionViewRecipeById:
+            await ViewRecipeAsync(recipeService, user.Id);
+            break;
+        case OptionViewRecipeByName:
+            await ViewRecipeByNameAsync(recipeService, user.Id);
+            break;
+        case OptionDeleteRecipe:
+            await DeleteRecipeAsync(recipeService, user.Id);
+            break;
+        case OptionExit:
             return;
         default:
-            Console.WriteLine("Please choose an option from 0 to 7.");
+            Console.WriteLine($"Please choose an option from {OptionExit} to {OptionDeleteRecipe}.");
             break;
     }
 }
 
-static async Task CreateRecipeAsync(IServiceProvider provider, Guid userId)
+static async Task CreateRecipeAsync(IRecipeService recipeService, ICategoryService categoryService, IIngredientService ingredientService, Guid userId)
 {
-    Console.Write("Recipe name: ");
+    Console.Write($"Recipe {nameof(RecipeDto.Name)}: ");
     var name = Console.ReadLine() ?? string.Empty;
-    Console.Write("Description: ");
+    Console.Write($"Recipe {nameof(RecipeDto.Description)}: ");
     var description = Console.ReadLine() ?? string.Empty;
 
-    Console.Write("Category name: ");
-    var categoryName = Console.ReadLine() ?? string.Empty;
-
-    Console.Write("Ingredient name: ");
-    var ingredientName = Console.ReadLine() ?? string.Empty;
-    Console.Write("Ingredient quantity: ");
-    if (!decimal.TryParse(Console.ReadLine(), NumberStyles.Number, CultureInfo.CurrentCulture, out var quantity))
+    var categoryNames = new List<string>();
+    while (true)
     {
-        Console.WriteLine("Please enter a valid quantity.");
+        Console.Write($"{nameof(CategoryDto.Name)} {categoryNames.Count + 1} (leave blank when done): ");
+        var categoryName = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(categoryName))
+            break;
+
+        categoryNames.Add(categoryName);
+    }
+
+    if (categoryNames.Count == 0)
+    {
+        Console.WriteLine("Please enter at least one category.");
         return;
     }
 
     var units = Enum.GetValues<UnitDto>();
-    Console.WriteLine("Units:");
-    for (var index = 0; index < units.Length; index++)
-        Console.WriteLine($"{index + 1}. {units[index]}");
-    Console.Write("Select a unit: ");
-    if (!int.TryParse(Console.ReadLine(), out var unitChoice) || unitChoice < 1 || unitChoice > units.Length)
+    var ingredientEntries = new List<(string Name, decimal Quantity, UnitDto Unit)>();
+    while (true)
     {
-        Console.WriteLine("Please select a listed unit.");
+        Console.Write($"{nameof(IngredientDto.Name)} {ingredientEntries.Count + 1} (leave blank when done): ");
+        var ingredientName = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(ingredientName))
+            break;
+
+        Console.Write($"{nameof(CreateRecipeIngredientDto.Quantity)}: ");
+        if (!decimal.TryParse(Console.ReadLine(), NumberStyles.Number, CultureInfo.CurrentCulture, out var quantity))
+        {
+            Console.WriteLine("Please enter a valid quantity.");
+            return;
+        }
+
+        Console.WriteLine("Units:");
+        for (var index = 0; index < units.Length; index++)
+            Console.WriteLine($"{index + 1}. {units[index]}");
+        Console.Write($"{nameof(CreateRecipeIngredientDto.Unit)}: ");
+        if (!int.TryParse(Console.ReadLine(), out var unitChoice) || unitChoice < 1 || unitChoice > units.Length)
+        {
+            Console.WriteLine("Please select a listed unit.");
+            return;
+        }
+
+        ingredientEntries.Add((ingredientName, quantity, units[unitChoice - 1]));
+    }
+
+    if (ingredientEntries.Count == 0)
+    {
+        Console.WriteLine("Please enter at least one ingredient.");
         return;
     }
 
     var preparationSteps = new List<string>();
     while (true)
     {
-        Console.Write($"Preparation step {preparationSteps.Count + 1} (leave blank when done): ");
+        Console.Write($"{nameof(RecipeBaseDto.PreparationSteps)} {preparationSteps.Count + 1} (leave blank when done): ");
         var preparationStep = Console.ReadLine();
         if (string.IsNullOrWhiteSpace(preparationStep))
             break;
@@ -145,20 +202,29 @@ static async Task CreateRecipeAsync(IServiceProvider provider, Guid userId)
 
     try
     {
-        var category = await GetOrCreateCategoryAsync(provider, userId, categoryName);
-        var ingredient = await GetOrCreateIngredientAsync(provider, userId, ingredientName);
-        var recipe = await provider.GetRequiredService<IRecipeService>().CreateAsync(userId, new CreateRecipeDto
+        var categories = new List<CategoryDto>();
+        foreach (var categoryName in categoryNames)
+            categories.Add(await GetOrCreateCategoryAsync(categoryService, userId, categoryName));
+
+        var recipeIngredients = new List<CreateRecipeIngredientDto>();
+        foreach (var entry in ingredientEntries)
+        {
+            var ingredient = await GetOrCreateIngredientAsync(ingredientService, userId, entry.Name);
+            recipeIngredients.Add(new CreateRecipeIngredientDto
+            {
+                Ingredient = ingredient.Id,
+                Quantity = entry.Quantity,
+                Unit = entry.Unit
+            });
+        }
+
+        var recipe = await recipeService.CreateAsync(userId, new CreateRecipeDto
         {
             Name = name,
             Description = description,
             PreparationSteps = preparationSteps,
-            RecipeIngredients = [new RecipeIngredientDto
-            {
-                Ingredient = ingredient.Id,
-                Quantity = quantity,
-                Unit = units[unitChoice - 1]
-            }],
-            Categories = [category.Id]
+            RecipeIngredients = recipeIngredients,
+            Categories = categories.Select(category => category.Id).ToArray()
         });
 
         Console.WriteLine($"Recipe created. ID: {recipe.Id}");
@@ -169,9 +235,8 @@ static async Task CreateRecipeAsync(IServiceProvider provider, Guid userId)
     }
 }
 
-static async Task<CategoryDto> GetOrCreateCategoryAsync(IServiceProvider provider, Guid userId, string name)
+static async Task<CategoryDto> GetOrCreateCategoryAsync(ICategoryService categoryService, Guid userId, string name)
 {
-    var categoryService = provider.GetRequiredService<ICategoryService>();
     var category = await categoryService.GetByNameAsync(userId, name);
     if (category is not null)
     {
@@ -190,9 +255,8 @@ static async Task<CategoryDto> GetOrCreateCategoryAsync(IServiceProvider provide
     return category;
 }
 
-static async Task<IngredientDto> GetOrCreateIngredientAsync(IServiceProvider provider, Guid userId, string name)
+static async Task<IngredientDto> GetOrCreateIngredientAsync(IIngredientService ingredientService, Guid userId, string name)
 {
-    var ingredientService = provider.GetRequiredService<IIngredientService>();
     var ingredient = await ingredientService.GetByNameAsync(userId, name);
     if (ingredient is not null)
     {
@@ -211,9 +275,9 @@ static async Task<IngredientDto> GetOrCreateIngredientAsync(IServiceProvider pro
     return ingredient;
 }
 
-static async Task ViewRecipeAsync(IServiceProvider provider, Guid userId)
+static async Task ViewRecipeAsync(IRecipeService recipeService, Guid userId)
 {
-    Console.Write("Recipe ID: ");
+    Console.Write($"Recipe {nameof(RecipeDto.Id)}: ");
     if (!Guid.TryParse(Console.ReadLine(), out var recipeId))
     {
         Console.WriteLine("Please enter a valid recipe ID.");
@@ -222,15 +286,8 @@ static async Task ViewRecipeAsync(IServiceProvider provider, Guid userId)
 
     try
     {
-        var recipe = await provider.GetRequiredService<IRecipeService>().GetAsync(userId, recipeId);
-        Console.WriteLine($"\n{recipe.Name}\n{recipe.Description}");
-        Console.WriteLine("Preparation:");
-        foreach (var step in recipe.PreparationSteps)
-            Console.WriteLine($"- {step}");
-        Console.WriteLine("Ingredients:");
-        foreach (var ingredient in recipe.RecipeIngredients)
-            Console.WriteLine($"- {ingredient.Quantity} {ingredient.Unit} (ingredient ID: {ingredient.Ingredient})");
-        Console.WriteLine($"Category IDs: {string.Join(", ", recipe.Categories)}");
+        var recipe = await recipeService.GetAsync(userId, recipeId);
+        DisplayRecipe(recipe);
     }
     catch (InvalidOperationException exception)
     {
@@ -238,9 +295,47 @@ static async Task ViewRecipeAsync(IServiceProvider provider, Guid userId)
     }
 }
 
-static async Task DeleteRecipeAsync(IServiceProvider provider, Guid userId)
+static async Task ViewRecipeByNameAsync(IRecipeService recipeService, Guid userId)
 {
-    Console.Write("Recipe ID: ");
+    Console.Write($"Recipe {nameof(RecipeDto.Name)}: ");
+    var name = Console.ReadLine() ?? string.Empty;
+
+    try
+    {
+        var recipe = await recipeService.GetByNameAsync(userId, name);
+        if (recipe is null)
+        {
+            Console.WriteLine($"No recipe named '{name}' was found.");
+            return;
+        }
+
+        DisplayRecipe(recipe);
+    }
+    catch (InvalidOperationException exception)
+    {
+        Console.WriteLine($"Could not retrieve recipe: {exception.Message}");
+    }
+}
+
+static void DisplayRecipe(RecipeDto recipe)
+{
+    Console.WriteLine($"\n{recipe.Name}");
+    Console.WriteLine("Categories:");
+    foreach (var category in recipe.Categories)
+        Console.WriteLine($"- {category.Name}");
+
+    Console.WriteLine("Ingredients:");
+    foreach (var ingredient in recipe.RecipeIngredients)
+        Console.WriteLine($"- {ingredient.Ingredient.Name}: {ingredient.Quantity} {ingredient.Unit}");
+
+    Console.WriteLine("Preparation:");
+    foreach (var step in recipe.PreparationSteps)
+        Console.WriteLine($"- {step}");
+}
+
+static async Task DeleteRecipeAsync(IRecipeService recipeService, Guid userId)
+{
+    Console.Write($"Recipe {nameof(RecipeDto.Id)}: ");
     if (!Guid.TryParse(Console.ReadLine(), out var recipeId))
     {
         Console.WriteLine("Please enter a valid recipe ID.");
@@ -249,7 +344,7 @@ static async Task DeleteRecipeAsync(IServiceProvider provider, Guid userId)
 
     try
     {
-        await provider.GetRequiredService<IRecipeService>().DeleteAsync(userId, recipeId);
+        await recipeService.DeleteAsync(userId, recipeId);
         Console.WriteLine("Recipe deleted.");
     }
     catch (InvalidOperationException exception)
@@ -258,16 +353,16 @@ static async Task DeleteRecipeAsync(IServiceProvider provider, Guid userId)
     }
 }
 
-static async Task CreateIngredientAsync(IServiceProvider provider, Guid userId)
+static async Task CreateIngredientAsync(IIngredientService ingredientService, Guid userId)
 {
-    Console.Write("Ingredient name: ");
+    Console.Write($"{nameof(IngredientDto.Name)}: ");
     var name = Console.ReadLine() ?? string.Empty;
-    Console.Write("Description: ");
+    Console.Write($"{nameof(IngredientDto.Description)}: ");
     var description = Console.ReadLine() ?? string.Empty;
 
     try
     {
-        var ingredient = await provider.GetRequiredService<IIngredientService>().CreateAsync(userId, new IngredientDto
+        var ingredient = await ingredientService.CreateAsync(userId, new IngredientDto
         {
             Name = name,
             Description = description
@@ -280,16 +375,38 @@ static async Task CreateIngredientAsync(IServiceProvider provider, Guid userId)
     }
 }
 
-static async Task CreateCategoryAsync(IServiceProvider provider, Guid userId)
+static async Task ViewIngredientByNameAsync(IIngredientService ingredientService, Guid userId)
 {
-    Console.Write("Category name: ");
+    Console.Write($"{nameof(IngredientDto.Name)}: ");
     var name = Console.ReadLine() ?? string.Empty;
-    Console.Write("Description: ");
+
+    try
+    {
+        var ingredient = await ingredientService.GetByNameAsync(userId, name);
+        if (ingredient is null)
+        {
+            Console.WriteLine($"No ingredient named '{name}' was found.");
+            return;
+        }
+
+        Console.WriteLine($"\n{ingredient.Name}\n{ingredient.Description}\nID: {ingredient.Id}");
+    }
+    catch (InvalidOperationException exception)
+    {
+        Console.WriteLine($"Could not retrieve ingredient: {exception.Message}");
+    }
+}
+
+static async Task CreateCategoryAsync(ICategoryService categoryService, Guid userId)
+{
+    Console.Write($"{nameof(CategoryDto.Name)}: ");
+    var name = Console.ReadLine() ?? string.Empty;
+    Console.Write($"{nameof(CategoryDto.Description)}: ");
     var description = Console.ReadLine() ?? string.Empty;
 
     try
     {
-        var category = await provider.GetRequiredService<ICategoryService>().CreateAsync(userId, new CategoryDto
+        var category = await categoryService.CreateAsync(userId, new CategoryDto
         {
             Name = name,
             Description = description
@@ -302,9 +419,9 @@ static async Task CreateCategoryAsync(IServiceProvider provider, Guid userId)
     }
 }
 
-static async Task ViewCategoryAsync(IServiceProvider provider, Guid userId)
+static async Task ViewCategoryAsync(ICategoryService categoryService, Guid userId)
 {
-    Console.Write("Category ID: ");
+    Console.Write($"Category {nameof(CategoryDto.Id)}: ");
     if (!Guid.TryParse(Console.ReadLine(), out var categoryId))
     {
         Console.WriteLine("Please enter a valid category ID.");
@@ -313,7 +430,7 @@ static async Task ViewCategoryAsync(IServiceProvider provider, Guid userId)
 
     try
     {
-        var category = await provider.GetRequiredService<ICategoryService>().GetAsync(userId, categoryId);
+        var category = await categoryService.GetAsync(userId, categoryId);
         Console.WriteLine($"\n{category.Name}\n{category.Description}\nID: {category.Id}");
     }
     catch (InvalidOperationException exception)
@@ -322,9 +439,31 @@ static async Task ViewCategoryAsync(IServiceProvider provider, Guid userId)
     }
 }
 
-static async Task DeleteCategoryAsync(IServiceProvider provider, Guid userId)
+static async Task ViewCategoryByNameAsync(ICategoryService categoryService, Guid userId)
 {
-    Console.Write("Category ID: ");
+    Console.Write($"{nameof(CategoryDto.Name)}: ");
+    var name = Console.ReadLine() ?? string.Empty;
+
+    try
+    {
+        var category = await categoryService.GetByNameAsync(userId, name);
+        if (category is null)
+        {
+            Console.WriteLine($"No category named '{name}' was found.");
+            return;
+        }
+
+        Console.WriteLine($"\n{category.Name}\n{category.Description}\nID: {category.Id}");
+    }
+    catch (InvalidOperationException exception)
+    {
+        Console.WriteLine($"Could not retrieve category: {exception.Message}");
+    }
+}
+
+static async Task DeleteCategoryAsync(ICategoryService categoryService, Guid userId)
+{
+    Console.Write($"Category {nameof(CategoryDto.Id)}: ");
     if (!Guid.TryParse(Console.ReadLine(), out var categoryId))
     {
         Console.WriteLine("Please enter a valid category ID.");
@@ -333,7 +472,7 @@ static async Task DeleteCategoryAsync(IServiceProvider provider, Guid userId)
 
     try
     {
-        await provider.GetRequiredService<ICategoryService>().DeleteAsync(userId, categoryId);
+        await categoryService.DeleteAsync(userId, categoryId);
         Console.WriteLine("Category deleted.");
     }
     catch (InvalidOperationException exception)
