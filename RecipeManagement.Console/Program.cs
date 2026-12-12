@@ -207,14 +207,14 @@ static async Task CreateRecipeAsync(IRecipeService recipeService, ICategoryServi
             categories.Add(await GetOrCreateCategoryAsync(categoryService, userId, categoryName));
 
         var recipeIngredients = new List<CreateRecipeIngredientDto>();
-        foreach (var entry in ingredientEntries)
+        foreach (var (Name, Quantity, Unit) in ingredientEntries)
         {
-            var ingredient = await GetOrCreateIngredientAsync(ingredientService, userId, entry.Name);
+            var ingredient = await GetOrCreateIngredientAsync(ingredientService, userId, Name);
             recipeIngredients.Add(new CreateRecipeIngredientDto
             {
                 Ingredient = ingredient.Id,
-                Quantity = entry.Quantity,
-                Unit = entry.Unit
+                Quantity = Quantity,
+                Unit = Unit
             });
         }
 
