@@ -19,15 +19,16 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
         return existingRecipe;
     }
 
-    public async Task<Recipe> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+    public async Task<Recipe> GetByIdAsync(Guid id, Guid userId, CancellationToken cancellationToken = default) =>
         await context.Recipes
             .Include(r => r.RecipeIngredients)
                 .ThenInclude(ri => ri.Ingredient)
             .Include(r => r.Categories)
-            .FirstAsync(r => r.Id == id, cancellationToken);
+            .FirstAsync(r => r.Id == id && r.User.Id == userId, cancellationToken);
 
     public async Task<Recipe?> GetByNameAsync(string name, CancellationToken cancellationToken = default) =>
         await context.Recipes
+            .Include(r => r.User)
             .Include(r => r.RecipeIngredients)
                 .ThenInclude(ri => ri.Ingredient)
             .Include(r => r.Categories)

@@ -10,7 +10,7 @@ internal interface ICategoryRepository
 
     Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
 
-    Task<Category> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<Category> GetByIdAsync(Guid id, Guid userId, CancellationToken cancellationToken = default);
 
     Task<ICollection<Category>> GetByIdsAsync(Guid userId, ICollection<Guid> ids, CancellationToken cancellationToken = default);
 

@@ -20,9 +20,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
 
     public async Task<RecipeDto> UpdateAsync(Guid userId, Guid id, CreateRecipeDto recipe, CancellationToken cancellationToken = default)
     {
-        var existingRecipe = await recipeRepo.GetByIdAsync(id, cancellationToken);
-        if (existingRecipe.User.Id != userId)
-            throw new InvalidOperationException("User does not have permission to update this recipe.");
+        var existingRecipe = await recipeRepo.GetByIdAsync(id, userId, cancellationToken);
 
         var updatedRecipe = await MapToDomainAsync(userId, recipe, id, cancellationToken);
         var savedRecipe = await recipeRepo.UpdateAsync(existingRecipe, updatedRecipe, cancellationToken);
@@ -31,18 +29,14 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
 
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
-        var recipe = await recipeRepo.GetByIdAsync(id, cancellationToken);
-        if (recipe.User.Id != userId)
-            throw new InvalidOperationException("User does not have permission to delete this recipe.");
+        var recipe = await recipeRepo.GetByIdAsync(id, userId, cancellationToken);
 
         await recipeRepo.DeleteAsync(id, cancellationToken);
     }
 
     public async Task<RecipeDto> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
-        var recipe = await recipeRepo.GetByIdAsync(id, cancellationToken);
-        if (recipe.User.Id != userId)
-            throw new InvalidOperationException("User does not have permission to view this recipe.");
+        var recipe = await recipeRepo.GetByIdAsync(id, userId, cancellationToken);
 
         return Mapper.ToDto(recipe);
     }

@@ -15,9 +15,7 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
     }
     public async Task<CategoryDto> UpdateAsync(Guid userId, Guid id, CategoryDto dto, CancellationToken cancellationToken = default)
     {
-        var existingCategory = await categoryRepo.GetByIdAsync(id, cancellationToken);
-        if (existingCategory.User.Id != userId)
-            throw new InvalidOperationException("User does not have permission to update this category.");
+        var existingCategory = await categoryRepo.GetByIdAsync(id, userId, cancellationToken);
 
         var updatedCategory = await MapToDomainAsync(userId, dto, id, cancellationToken);
         var savedCategory = await categoryRepo.UpdateAsync(existingCategory, updatedCategory, cancellationToken);
@@ -26,18 +24,14 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
 
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
-        var category = await categoryRepo.GetByIdAsync(id, cancellationToken);
-        if (category.User.Id != userId)
-            throw new InvalidOperationException("User does not have permission to delete this category.");
+        var category = await categoryRepo.GetByIdAsync(id, userId, cancellationToken);
 
         await categoryRepo.DeleteAsync(id, cancellationToken);
     }
 
     public async Task<CategoryDto> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
-        var category = await categoryRepo.GetByIdAsync(id, cancellationToken) ?? throw new InvalidOperationException("Category not found.");
-        if (category.User.Id != userId)
-            throw new InvalidOperationException("User does not have permission to view this category.");
+        var category = await categoryRepo.GetByIdAsync(id, userId, cancellationToken);
 
         return Mapper.ToDto(category);
     }

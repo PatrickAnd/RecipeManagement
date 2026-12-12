@@ -8,7 +8,7 @@ internal interface IRecipeRepository
 
     Task<Recipe> UpdateAsync(Recipe existingRecipe, Recipe updatedRecipe, CancellationToken cancellationToken);
 
-    Task<Recipe> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+    Task<Recipe> GetByIdAsync(Guid id, Guid userId, CancellationToken cancellationToken);
 
     Task<Recipe?> GetByNameAsync(string name, CancellationToken cancellationToken = default);
 

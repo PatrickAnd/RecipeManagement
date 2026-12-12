@@ -19,16 +19,15 @@ internal class CategoryRepository(RecipeDbContext context) : ICategoryRepository
         return existingCategory;
     }
 
-    public async Task<Category> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
-        await context.Categories.FirstAsync(c => c.Id == id, cancellationToken);
+    public async Task<Category> GetByIdAsync(Guid id, Guid userId, CancellationToken cancellationToken = default) =>
+        await context.Categories.FirstAsync(c => c.Id == id && c.User.Id == userId, cancellationToken);
 
     public async Task<ICollection<Category>> GetByIdsAsync(Guid userId, ICollection<Guid> ids, CancellationToken cancellationToken = default) =>
-        await context.Categories
-            .Where(c => ids.Contains(c.Id) && c.User.Id == userId)
+        await context.Categories.Where(c => ids.Contains(c.Id) && c.User.Id == userId)
             .ToListAsync(cancellationToken);
 
     public async Task<Category?> GetByNameAsync(string name, CancellationToken cancellationToken = default) =>
-        await context.Categories.FirstOrDefaultAsync(c => c.Name == name, cancellationToken);
+        await context.Categories.Include(r => r.User).FirstOrDefaultAsync(c => c.Name == name, cancellationToken);
 
     public async Task<bool> NameExistsAsync(string name, CancellationToken cancellationToken = default) =>
         await context.Categories.AnyAsync(c => c.Name == name, cancellationToken);
