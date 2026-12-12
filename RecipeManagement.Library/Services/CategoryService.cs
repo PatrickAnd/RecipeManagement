@@ -50,6 +50,9 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
     private async Task<Category> MapToDomainAsync(Guid userId, CreateCategoryDto dto, Guid? id = null,
         CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(dto.Name))
+            throw new InvalidOperationException("Category name cannot be blank.");
+
         var user = await userRepo.GetByIdAsync(userId, cancellationToken);
         return Mapper.ToDomain(dto, user, id);
     }

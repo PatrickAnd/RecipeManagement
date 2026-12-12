@@ -10,7 +10,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
 {
     public async Task<RecipeDto> CreateAsync(Guid userId, CreateRecipeDto dto, CancellationToken cancellationToken = default)
     {
-        var recipe = await MapToDomainAsync(userId, dto, cancellationToken: cancellationToken);
+        var recipe = await BuildRecipeAsync(userId, dto, cancellationToken: cancellationToken);
         var createdRecipe = await recipeRepo.AddAsync(recipe, cancellationToken);
         return Mapper.ToDto(createdRecipe);
     }
@@ -19,7 +19,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
     {
         var existingRecipe = await recipeRepo.GetByIdAsync(id, userId, cancellationToken);
 
-        var updatedRecipe = await MapToDomainAsync(userId, recipe, id, cancellationToken);
+        var updatedRecipe = await BuildRecipeAsync(userId, recipe, id, cancellationToken);
         var savedRecipe = await recipeRepo.UpdateAsync(existingRecipe, updatedRecipe, cancellationToken);
         return Mapper.ToDto(savedRecipe);
     }
@@ -51,9 +51,12 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         return Mapper.ToDto(recipe);
     }
 
-    private async Task<Recipe> MapToDomainAsync(Guid userId, CreateRecipeDto dto, Guid? id = null,
+    private async Task<Recipe> BuildRecipeAsync(Guid userId, CreateRecipeDto dto, Guid? id = null,
         CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(dto.Name))
+            throw new InvalidOperationException("Recipe name cannot be blank.");
+
         if (dto.PreparationSteps.Count == 0)
             throw new InvalidOperationException("Recipe must have at least one preparation step.");
 
