@@ -10,7 +10,9 @@ internal interface IRecipeRepository
 
     Task<Recipe> GetByIdAsync(Guid id, Guid userId, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Recipe>> GetAllAsync(Guid userId, CancellationToken cancellationToken);
+
     Task<Recipe?> GetByNameAsync(string name, CancellationToken cancellationToken = default);
 
-    Task DeleteAsync(Guid id, CancellationToken cancellationToken);
+    Task DeleteAsync(Recipe recipe, CancellationToken cancellationToken);
 }

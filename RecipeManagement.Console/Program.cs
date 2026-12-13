@@ -17,6 +17,7 @@ const string OptionViewRecipeById = "9";
 const string OptionViewRecipeByName = "10";
 const string OptionUpdateRecipe = "11";
 const string OptionDeleteRecipe = "12";
+const string OptionViewAllRecipes = "13";
 const string OptionExit = "0";
 
 var databasePath = args.Length > 0
@@ -86,6 +87,7 @@ while (true)
     Console.WriteLine($"{OptionViewRecipeByName}. Rezept nach Namen anzeigen");
     Console.WriteLine($"{OptionUpdateRecipe}. Rezept anhand der ID bearbeiten");
     Console.WriteLine($"{OptionDeleteRecipe}. Rezept anhand der ID löschen");
+    Console.WriteLine($"{OptionViewAllRecipes}. Alle Rezepte eines Kontos anzeigen");
     Console.WriteLine($"{OptionExit}. Beenden");
     Console.Write("Auswahl: ");
 
@@ -127,10 +129,13 @@ while (true)
         case OptionDeleteRecipe:
             await DeleteRecipeAsync(recipeService, user.Id);
             break;
+        case OptionViewAllRecipes:
+            await ViewAllRecipesAsync(recipeService, user.Id);
+            break;
         case OptionExit:
             return;
         default:
-            Console.WriteLine($"Bitte eine Option von {OptionExit} bis {OptionDeleteRecipe} auswählen.");
+            Console.WriteLine($"Bitte 0 oder eine Option von 1 bis {OptionViewAllRecipes} auswählen.");
             break;
     }
 }
@@ -313,7 +318,7 @@ static async Task UpdateRecipeAsync(
 
     try
     {
-        var existingRecipe = await recipeService.GetAsync(userId, recipeId);
+        var existingRecipe = await recipeService.GetByIdAsync(userId, recipeId);
         Console.WriteLine($"'{existingRecipe.Name}' wird bearbeitet. Bitte die neuen Rezeptdaten eingeben.");
 
         var recipeDetails = await ReadRecipeDetailsAsync(categoryService, ingredientService, userId);
@@ -338,15 +343,47 @@ static async Task ViewRecipeAsync(IRecipeService recipeService, Guid userId)
         return;
     }
 
+    var ownerUsername = ReadOptionalOwnerUsername();
     try
     {
-        var recipe = await recipeService.GetAsync(userId, recipeId);
+        var recipe = await recipeService.GetByIdAsync(userId, recipeId, ownerUsername);
         DisplayRecipe(recipe);
     }
     catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Rezept konnte nicht abgerufen werden: {exception.Message}");
     }
+}
+
+static async Task ViewAllRecipesAsync(IRecipeService recipeService, Guid userId)
+{
+    var ownerUsername = ReadOptionalOwnerUsername();
+    try
+    {
+        var recipes = await recipeService.GetAllAsync(userId, ownerUsername);
+        if (recipes.Count == 0)
+        {
+            Console.WriteLine("Für dieses Konto wurden keine Rezepte gefunden.");
+            return;
+        }
+
+        foreach (var recipe in recipes)
+        {
+            DisplayRecipe(recipe);
+            Console.WriteLine();
+        }
+    }
+    catch (Exception exception) when (IsExpectedOperationException(exception))
+    {
+        Console.WriteLine($"Rezepte konnten nicht abgerufen werden: {exception.Message}");
+    }
+}
+
+static string? ReadOptionalOwnerUsername()
+{
+    Console.Write("Benutzername des Rezeptkontos (leer = eigenes Konto): ");
+    var ownerUsername = Console.ReadLine()?.Trim();
+    return string.IsNullOrEmpty(ownerUsername) ? null : ownerUsername;
 }
 
 static async Task ViewRecipeByNameAsync(IRecipeService recipeService, Guid userId)

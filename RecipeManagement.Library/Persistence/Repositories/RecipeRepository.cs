@@ -34,6 +34,14 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
             .FirstOrDefaultAsync(r => r.Id == id && r.User.Id == userId, cancellationToken)
             ?? throw new KeyNotFoundException($"Recipe '{id}' was not found for this user.");
 
+    public async Task<IReadOnlyList<Recipe>> GetAllAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        await context.Recipes
+            .Include(r => r.RecipeIngredients)
+                .ThenInclude(ri => ri.Ingredient)
+            .Include(r => r.Categories)
+            .Where(r => r.User.Id == userId)
+            .ToListAsync(cancellationToken);
+
     public async Task<Recipe?> GetByNameAsync(string name, CancellationToken cancellationToken = default) =>
         await context.Recipes
             .Include(r => r.User)
@@ -42,10 +50,8 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
             .Include(r => r.Categories)
             .FirstOrDefaultAsync(r => r.Name == name, cancellationToken);
 
-    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(Recipe recipe, CancellationToken cancellationToken = default)
     {
-        var recipe = await context.Recipes.FirstOrDefaultAsync(r => r.Id == id, cancellationToken)
-            ?? throw new KeyNotFoundException($"Recipe '{id}' was not found.");
         context.Recipes.Remove(recipe);
         await context.SaveChangesAsync(cancellationToken);
     }

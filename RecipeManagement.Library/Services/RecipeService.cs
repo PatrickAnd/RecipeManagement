@@ -31,16 +31,39 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
         var recipe = await recipeRepo.GetByIdAsync(id, userId, cancellationToken);
-
-        await recipeRepo.DeleteAsync(id, cancellationToken);
+        await recipeRepo.DeleteAsync(recipe, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<RecipeDto> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
+    public async Task<RecipeDto> GetByIdAsync(Guid userId, Guid id, string? ownerUsername = null, CancellationToken cancellationToken = default)
     {
-        var recipe = await recipeRepo.GetByIdAsync(id, userId, cancellationToken);
+        await userRepo.GetByIdAsync(userId, cancellationToken);
+        var recipeOwnerId = userId;
+        if (ownerUsername != null)
+        {
+            var owner = await userRepo.GetByUsernameAsync(ownerUsername, cancellationToken);
+            recipeOwnerId = owner.Id;
+        }
+
+        var recipe = await recipeRepo.GetByIdAsync(id, recipeOwnerId, cancellationToken);
 
         return Mapper.ToDto(recipe);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<RecipeDto>> GetAllAsync(Guid userId, string? ownerUsername = null, CancellationToken cancellationToken = default)
+    {
+        await userRepo.GetByIdAsync(userId, cancellationToken);
+        var recipeOwnerId = userId;
+        if (ownerUsername != null)
+        {
+            var owner = await userRepo.GetByUsernameAsync(ownerUsername, cancellationToken);
+            recipeOwnerId = owner.Id;
+        }
+
+        var recipes = await recipeRepo.GetAllAsync(recipeOwnerId, cancellationToken);
+
+        return [.. recipes.Select(Mapper.ToDto)];
     }
 
     /// <inheritdoc />
