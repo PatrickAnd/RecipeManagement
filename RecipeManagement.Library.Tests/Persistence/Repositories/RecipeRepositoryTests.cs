@@ -13,7 +13,7 @@ public class RecipeRepositoryTests : UnitTestBase
         // Arrange
         var recipe = new Recipe(Guid.NewGuid(), await UserRepository.GetByIdAsync(User.Id, CancellationToken.None),
             "repository-recipe", "Description", ["Prepare"],
-            [new RecipeIngredient(await IngredientRepository.GetByIdAsync(Ingredient.Id, CancellationToken.None), 1, Unit.Gram)],
+            [new RecipeIngredient((await IngredientRepository.GetByIdsAsync([Ingredient.Id], CancellationToken.None)).Single(), 1, Unit.Gram)],
             [await CategoryRepository.GetByIdAsync(Category.Id, User.Id, CancellationToken.None)]);
 
         // Act
@@ -100,7 +100,44 @@ public class RecipeRepositoryTests : UnitTestBase
 
         // Assert
         remaining.Should().BeEmpty();
-        (await IngredientRepository.GetByIdAsync(Ingredient.Id, CancellationToken.None)).Name.Should().Be(Ingredient.Name);
+        (await IngredientRepository.GetByIdsAsync([Ingredient.Id], CancellationToken.None)).Single().Name.Should().Be(Ingredient.Name);
+    }
+
+
+    [Test]
+    public async Task ListQueriesReturnUntrackedRecipesSortedByNameWithDetails()
+    {
+        // Arrange
+        foreach (var name in new[] { "c-list-recipe", "a-list-recipe", "b-list-recipe" })
+        {
+            await CreateRecipeAsync(User.Id, name, Category.Id, Ingredient.Id);
+            await Recipes.FavoriteRecipeAsync(User.Id, name);
+        }
+        var user = await UserRepository.GetByIdAsync(User.Id, CancellationToken.None);
+        var category = await CategoryRepository.GetByIdAsync(Category.Id, User.Id, CancellationToken.None);
+        var ingredient = (await IngredientRepository.GetByIdsAsync([Ingredient.Id], CancellationToken.None)).Single();
+        string[] expected = ["a-list-recipe", "b-list-recipe", "c-list-recipe"];
+
+        // Act
+        IReadOnlyList<Recipe>[] results =
+        [
+            await RecipeRepository.GetAllAsync(User.Id, CancellationToken.None),
+            await RecipeRepository.GetByCategoryAsync(User.Id, category, CancellationToken.None),
+            await RecipeRepository.GetByIngredientAsync(User.Id, ingredient, CancellationToken.None),
+            await RecipeRepository.GetFavoriteRecipesAsync(user, CancellationToken.None)
+        ];
+
+        // Assert
+        foreach (var recipes in results)
+        {
+            recipes.Select(r => r.Name).Should().Equal(expected);
+            recipes.Should().AllSatisfy(r =>
+            {
+                Context.Entry(r).State.Should().Be(Microsoft.EntityFrameworkCore.EntityState.Detached);
+                r.RecipeIngredients.Should().ContainSingle().Which.Ingredient.Name.Should().Be(Ingredient.Name);
+                r.Categories.Should().ContainSingle().Which.Name.Should().Be(Category.Name);
+            });
+        }
     }
 
     private static Recipe CopyRecipe(Recipe recipe) => new(Guid.NewGuid(), recipe.User, recipe.Name,

@@ -21,43 +21,31 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
     }
 
     public async Task<Recipe> GetByIdAsync(Guid id, Guid userId, CancellationToken token = default) =>
-        await context.Recipes
-            .Include(r => r.RecipeIngredients)
-                .ThenInclude(ri => ri.Ingredient)
-            .Include(r => r.Categories)
+        await WithDetails()
             .FirstOrDefaultAsync(r => r.Id == id && r.User.Id == userId, token)
             ?? throw new NotFoundException($"Recipe '{id}' was not found for this user.");
 
     public async Task<IReadOnlyList<Recipe>> GetAllAsync(Guid userId, CancellationToken token = default) =>
-        await context.Recipes
-            .Include(r => r.RecipeIngredients)
-                .ThenInclude(ri => ri.Ingredient)
-            .Include(r => r.Categories)
+        await ReadOnlyWithDetails()
             .Where(r => r.User.Id == userId)
+            .OrderBy(r => r.Name)
             .ToListAsync(token);
 
     public async Task<Recipe?> GetByNameAsync(string name, CancellationToken token = default) =>
-        await context.Recipes
+        await WithDetails()
             .Include(r => r.User)
-            .Include(r => r.RecipeIngredients)
-                .ThenInclude(ri => ri.Ingredient)
-            .Include(r => r.Categories)
             .FirstOrDefaultAsync(r => r.Name == name, token);
 
     public async Task<IReadOnlyList<Recipe>> GetByCategoryAsync(Guid userId, Category category, CancellationToken token = default) =>
-        await context.Recipes
-            .Include(r => r.RecipeIngredients)
-                .ThenInclude(ri => ri.Ingredient)
-            .Include(r => r.Categories)
+        await ReadOnlyWithDetails()
             .Where(r => r.User.Id == userId && r.Categories.Contains(category))
+            .OrderBy(r => r.Name)
             .ToListAsync(token);
 
     public async Task<IReadOnlyList<Recipe>> GetByIngredientAsync(Guid userId, Ingredient ingredient, CancellationToken token = default) =>
-        await context.Recipes
-            .Include(r => r.RecipeIngredients)
-                .ThenInclude(ri => ri.Ingredient)
-            .Include(r => r.Categories)
+        await ReadOnlyWithDetails()
             .Where(r => r.User.Id == userId && r.RecipeIngredients.Any(ri => ri.Ingredient == ingredient))
+            .OrderBy(r => r.Name)
             .ToListAsync(token);
 
     public async Task DeleteAsync(Recipe recipe, CancellationToken token = default)
@@ -83,15 +71,19 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
     }
 
     public async Task<IReadOnlyList<Recipe>> GetFavoriteRecipesAsync(User user, CancellationToken token = default) =>
-        await context.FavoriteRecipes
-            .Include(f => f.Recipe)
-                .ThenInclude(r => r.RecipeIngredients)
-                    .ThenInclude(ri => ri.Ingredient)
-            .Include(f => f.Recipe)
-                .ThenInclude(r => r.Categories)
-            .Where(f => f.User == user)
-            .Select(f => f.Recipe)
+        await ReadOnlyWithDetails()
+            .Where(r => context.FavoriteRecipes.Any(f => f.UserId == user.Id && f.RecipeId == r.Id))
+            .OrderBy(r => r.Name)
             .ToListAsync(token);
+
+    private IQueryable<Recipe> WithDetails() =>
+        context.Recipes
+            .Include(r => r.RecipeIngredients)
+                .ThenInclude(ri => ri.Ingredient)
+            .Include(r => r.Categories);
+
+    // For lists that are only mapped to DTOs: nothing is changed afterwards, so the entities need not be tracked.
+    private IQueryable<Recipe> ReadOnlyWithDetails() => WithDetails().AsNoTracking();
 
     private static string NameConflictMessage(string name) => $"A recipe named '{name}' already exists.";
 }

@@ -28,7 +28,7 @@ public class MapperTests : UnitTestBase
         };
         var domainUser = await UserRepository.GetByIdAsync(User.Id, CancellationToken.None);
         var domainCategory = await CategoryRepository.GetByIdAsync(Category.Id, User.Id, CancellationToken.None);
-        var domainIngredient = await IngredientRepository.GetByIdAsync(Ingredient.Id, CancellationToken.None);
+        var domainIngredient = (await IngredientRepository.GetByIdsAsync([Ingredient.Id], CancellationToken.None)).Single();
 
         // Act
         var domainRecipe = Mapper.ToDomain(input, domainUser, [domainCategory], [domainIngredient]);

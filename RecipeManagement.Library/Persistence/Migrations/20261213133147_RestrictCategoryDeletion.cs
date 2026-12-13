@@ -28,7 +28,7 @@ public partial class RestrictCategoryDeletion : Migration
             table: CategoryRecipeTable,
             column: "CategoriesId",
             principalTable: CategoryTable,
-            principalColumn: Constants.Identifier,
+            principalColumn: "Id",
             onDelete: ReferentialAction.Restrict);
 
         migrationBuilder.AddForeignKey(
@@ -36,7 +36,7 @@ public partial class RestrictCategoryDeletion : Migration
             table: RecipeIngredientTable,
             column: "IngredientId",
             principalTable: IngredientsTable,
-            principalColumn: Constants.Identifier,
+            principalColumn: "Id",
             onDelete: ReferentialAction.Restrict);
     }
 
@@ -56,7 +56,7 @@ public partial class RestrictCategoryDeletion : Migration
             table: CategoryRecipeTable,
             column: "CategoriesId",
             principalTable: CategoryTable,
-            principalColumn: Constants.Identifier,
+            principalColumn: "Id",
             onDelete: ReferentialAction.Cascade);
 
         migrationBuilder.AddForeignKey(
@@ -64,7 +64,7 @@ public partial class RestrictCategoryDeletion : Migration
             table: RecipeIngredientTable,
             column: "IngredientId",
             principalTable: IngredientsTable,
-            principalColumn: Constants.Identifier,
+            principalColumn: "Id",
             onDelete: ReferentialAction.Cascade);
     }
 }

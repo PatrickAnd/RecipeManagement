@@ -16,9 +16,9 @@ public partial class RecipeFavorites : Migration
             name: TableName,
             columns: table => new
             {
-                Id = table.Column<Guid>(type: Constants.TextType, nullable: false),
-                UserId = table.Column<Guid>(type: Constants.TextType, nullable: false),
-                RecipeId = table.Column<Guid>(type: Constants.TextType, nullable: false)
+                Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                UserId = table.Column<Guid>(type: "TEXT", nullable: false),
+                RecipeId = table.Column<Guid>(type: "TEXT", nullable: false)
             },
             constraints: table =>
             {
@@ -27,13 +27,13 @@ public partial class RecipeFavorites : Migration
                     name: "FK_FavoriteRecipes_Recipes_RecipeId",
                     column: x => x.RecipeId,
                     principalTable: "Recipes",
-                    principalColumn: Constants.Identifier,
+                    principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
                     name: "FK_FavoriteRecipes_Users_UserId",
                     column: x => x.UserId,
                     principalTable: "Users",
-                    principalColumn: Constants.Identifier,
+                    principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
 

@@ -8,7 +8,7 @@ namespace RecipeManagement.Library.Tests.Persistence.Repositories;
 public class IngredientRepositoryTests : UnitTestBase
 {
     [Test]
-    public async Task AddFindByIdAndNameAndListByIds()
+    public async Task AddFindByNameAndListByIds()
     {
         // Arrange
         var ingredient = new Ingredient("repository-ingredient", "Details");
@@ -17,34 +17,26 @@ public class IngredientRepositoryTests : UnitTestBase
         // Act
         var added = await IngredientRepository.AddAsync(ingredient, CancellationToken.None);
         var addedAnother = await IngredientRepository.AddAsync(another, CancellationToken.None);
-        var byId = await IngredientRepository.GetByIdAsync(added.Id, CancellationToken.None);
         var byIds = await IngredientRepository.GetByIdsAsync([added.Id, addedAnother.Id, Guid.NewGuid()], CancellationToken.None);
         var byName = await IngredientRepository.GetByNameAsync(ingredient.Name, CancellationToken.None);
         var missingName = await IngredientRepository.GetByNameAsync("unknown", CancellationToken.None);
 
         // Assert
-        byId.Name.Should().Be(ingredient.Name);
-        byIds.Should().HaveCount(2);
+        byIds.Select(i => i.Name).Should().BeEquivalentTo([ingredient.Name, another.Name]);
         byName.Should().NotBeNull();
         missingName.Should().BeNull();
     }
 
     [Test]
-    public async Task RejectDuplicateNamesMissingIdsAndDeleteIngredient()
+    public async Task RejectDuplicateNamesIgnoringCase()
     {
         // Arrange
-        var ingredient = await IngredientRepository.AddAsync(new Ingredient("deletable-ingredient", ""), CancellationToken.None);
         await IngredientRepository.AddAsync(new Ingredient("unique-ingredient", ""), CancellationToken.None);
 
         // Act
         var duplicate = () => IngredientRepository.AddAsync(new Ingredient("UNIQUE-INGREDIENT", ""), CancellationToken.None);
-        var missing = () => IngredientRepository.GetByIdAsync(Guid.NewGuid(), CancellationToken.None);
-        await IngredientRepository.DeleteAsync(ingredient.Id, CancellationToken.None);
-        var deleted = () => IngredientRepository.GetByIdAsync(ingredient.Id, CancellationToken.None);
 
         // Assert
         await duplicate.Should().ThrowAsync<NameConflictException>();
-        await missing.Should().ThrowAsync<NotFoundException>();
-        await deleted.Should().ThrowAsync<NotFoundException>();
     }
 }

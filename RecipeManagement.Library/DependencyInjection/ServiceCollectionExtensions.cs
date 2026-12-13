@@ -16,9 +16,18 @@ public static class ServiceCollectionExtensions
     /// <summary>Registriert die Rezeptverwaltungsdienste und konfiguriert die SQLite-Persistenz.</summary>
     /// <param name="services">Der Dienstesammlung, der die Bibliotheksdienste hinzugefügt werden.</param>
     /// <param name="configure">Aktion zum Festlegen der Persistenzoptionen.</param>
+    /// <remarks>
+    /// Die Verbindungszeichenfolge wird beim ersten Zugriff auf die Optionen geprüft, spätestens beim Erzeugen des ersten
+    /// Datenbankkontexts. Ist sie leer, nicht lesbar oder fehlt <c>Data Source</c>, wird eine
+    /// <see cref="OptionsValidationException"/> ausgelöst.
+    /// </remarks>
     public static IServiceCollection AddRecipeManagement(this IServiceCollection services, Action<PersistenceOptions> configure)
     {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configure);
+
         services.Configure(configure)
+            .AddSingleton<IValidateOptions<PersistenceOptions>, PersistenceOptionsValidator>()
             .AddDbContext<RecipeDbContext>((provider, options) =>
         {
             var persistenceOptions = provider
