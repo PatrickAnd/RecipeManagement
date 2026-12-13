@@ -37,7 +37,22 @@ public interface IRecipeService
     /// Optionaler Benutzername des Kontos, dessen Rezepte abgerufen werden. Ohne Angabe wird das validierte Benutzerkonto verwendet.
     /// </param>
     /// <exception cref="KeyNotFoundException">Das validierte Benutzerkonto oder das angegebene Kontoinhaber-Konto wurde nicht gefunden.</exception>
-    Task<IReadOnlyList<RecipeDto>> GetAllAsync(Guid userId, string? ownerUsername = null, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<RecipeDto>> GetAllAsync(Guid userId, string? ownerUsername = null, CancellationToken token = default);
+
+    /// <summary>Ruft die Rezepte einer Kategorie für das validierte Benutzerkonto oder einen angegebenen Kontoinhaber ab.</summary>
+    /// <param name="userId">ID des Benutzerkontos, das den Zugriff anfragt.</param>
+    /// <param name="category">Name der Kategorie, nach der gefiltert wird.</param>
+    /// <param name="ownerUsername">
+    /// Optionaler Benutzername des Kontos, dessen Rezepte durchsucht werden. Ohne Angabe wird das validierte Benutzerkonto verwendet.
+    /// </param>
+    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
+    /// <returns>Die Rezepte des Kontos, die der angegebenen Kategorie zugeordnet sind; andernfalls eine leere Liste.</returns>
+    /// <exception cref="KeyNotFoundException">Das validierte Benutzerkonto oder das angegebene Kontoinhaber-Konto wurde nicht gefunden.</exception>
+    Task<IReadOnlyList<RecipeDto>> GetByCategoryAsync(
+        Guid userId,
+        string category,
+        string? ownerUsername = null,
+        CancellationToken token = default);
 
     /// <summary>Ruft ein Rezept anhand seines Namens für den angegebenen Benutzer ab.</summary>
     /// <returns>Das Rezept oder <see langword="null"/>, wenn kein Rezept mit diesem Namen existiert.</returns>

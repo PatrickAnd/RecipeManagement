@@ -80,8 +80,29 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         return Mapper.ToDto(recipe);
     }
 
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<RecipeDto>> GetByCategoryAsync(Guid userId, string category, string? ownerUsername = null, CancellationToken token = default)
+    {
+        var recipeOwnerId = await GetUser(userId, ownerUsername, token);
+        var recipes = await recipeRepo.GetByCategoryAsync(recipeOwnerId, category, token);
+        return [.. recipes.Select(Mapper.ToDto)];
+    }
+
+    private async Task<Guid> GetUser(Guid userId, string? ownerUsername, CancellationToken token)
+    {
+        await userRepo.GetByIdAsync(userId, token);
+        var recipeOwnerId = userId;
+        if (ownerUsername != null)
+        {
+            var owner = await userRepo.GetByUsernameAsync(ownerUsername, token);
+            recipeOwnerId = owner.Id;
+        }
+
+        return recipeOwnerId;
+    }
+
     private async Task<Recipe> BuildRecipeAsync(Guid userId, CreateRecipeDto dto, Guid? id = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken token = default)
     {
         if (string.IsNullOrWhiteSpace(dto.Name))
             throw new ArgumentException("Recipe name cannot be blank.", nameof(dto));
