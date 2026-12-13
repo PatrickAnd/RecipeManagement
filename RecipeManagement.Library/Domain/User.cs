@@ -2,13 +2,13 @@
 
 internal class User
 {
-    public User() { }
+    private User() { }
 
-    public User(string username) => Username = username;
+    internal User(string username) => Username = username;
 
     public Guid Id { get; init; }
 
-    public bool IsSystemAccount { get; set; }
+    public bool IsSystemAccount { get; private set; }
 
     public string Username { get; init; } = string.Empty;
 
@@ -17,4 +17,6 @@ internal class User
     public ICollection<Category> Categories { get; init; } = [];
 
     public ICollection<RecipeFavorite> FavoriteRecipes { get; init; } = [];
+
+    public void MarkAsSystemAccount() => IsSystemAccount = true;
 }

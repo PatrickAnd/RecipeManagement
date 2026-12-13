@@ -2,9 +2,9 @@
 
 internal class RecipeFavorite
 {
-    public RecipeFavorite() { }
+    private RecipeFavorite() { }
 
-    public RecipeFavorite(User user, Recipe recipe)
+    internal RecipeFavorite(User user, Recipe recipe)
     {
         User = user;
         Recipe = recipe;

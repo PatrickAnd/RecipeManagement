@@ -5,9 +5,6 @@ namespace RecipeManagement.Library.Services.Mapping;
 
 internal static class Mapper
 {
-    public static User ToDomain(UserDto dto) =>
-        new() { Id = dto.Id, Username = dto.Username };
-
     public static Recipe ToDomain(CreateRecipeDto dto, User user, ICollection<Category> categories,
         ICollection<Ingredient> ingredients, Guid? id = null) =>
         new(id ?? default,
@@ -18,12 +15,8 @@ internal static class Mapper
             [.. dto.RecipeIngredients.Select(i => ToDomain(i, ingredients.First(ing => ing.Id == i.Ingredient)))],
             [.. categories]);
 
-    private static RecipeIngredient ToDomain(CreateRecipeIngredientDto dto, Ingredient ingredient) => new()
-    {
-        Ingredient = ingredient,
-        Quantity = dto.Quantity,
-        Unit = ToDomain(dto.Unit)
-    };
+    private static RecipeIngredient ToDomain(CreateRecipeIngredientDto dto, Ingredient ingredient) =>
+        new(ingredient, dto.Quantity, ToDomain(dto.Unit));
 
     private static Unit ToDomain(UnitDto dto) => dto switch
     {
@@ -37,12 +30,7 @@ internal static class Mapper
         _ => throw new ArgumentOutOfRangeException(nameof(dto), dto, null)
     };
 
-    public static Ingredient ToDomain(CreateIngredientDto dto) =>
-        new()
-        {
-            Name = dto.Name,
-            Description = dto.Description
-        };
+    public static Ingredient ToDomain(CreateIngredientDto dto) => new(dto.Name, dto.Description);
 
     public static Category ToDomain(CreateCategoryDto dto, User user, Guid? id = null) =>
         new(id ?? default, user, dto.Name, dto.Description);

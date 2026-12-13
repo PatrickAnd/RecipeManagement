@@ -7,20 +7,29 @@ namespace RecipeManagement.Library.Tests.Domain;
 public class UserTests
 {
     [Test]
-    public void StoresUsernameSystemAccountAndInitializesCollections()
+    public void StoresUsernameAndInitializesCollections()
     {
-        // Arrange
-        var id = Guid.NewGuid();
-
         // Act
-        var user = new User("account-name") { Id = id, IsSystemAccount = true };
+        var user = new User("account-name");
 
         // Assert
-        user.Id.Should().Be(id);
         user.Username.Should().Be("account-name");
-        user.IsSystemAccount.Should().BeTrue();
+        user.IsSystemAccount.Should().BeFalse();
         user.Recipes.Should().BeEmpty();
         user.Categories.Should().BeEmpty();
         user.FavoriteRecipes.Should().BeEmpty();
+    }
+
+    [Test]
+    public void MarkAsSystemAccountSetsTheFlag()
+    {
+        // Arrange
+        var user = new User("account-name");
+
+        // Act
+        user.MarkAsSystemAccount();
+
+        // Assert
+        user.IsSystemAccount.Should().BeTrue();
     }
 }

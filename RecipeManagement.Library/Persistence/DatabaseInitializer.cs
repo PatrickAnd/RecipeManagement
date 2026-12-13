@@ -16,12 +16,14 @@ internal class DatabaseInitializer(RecipeDbContext context) : IDatabaseInitializ
 
         if (adminAccount == null)
         {
-            context.Users.Add(new User(AdminAccount) { IsSystemAccount = true });
+            var newAdminAccount = new User(AdminAccount);
+            newAdminAccount.MarkAsSystemAccount();
+            context.Users.Add(newAdminAccount);
             await context.SaveChangesAsync(token);
         }
         else if(!adminAccount.IsSystemAccount)
         {
-            adminAccount.IsSystemAccount = true;
+            adminAccount.MarkAsSystemAccount();
             await context.SaveChangesAsync(token);
         }
     }

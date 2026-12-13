@@ -11,8 +11,8 @@ public class IngredientRepositoryTests : UnitTestBase
     public async Task AddFindByIdAndNameAndListByIds()
     {
         // Arrange
-        var ingredient = new Ingredient { Name = "repository-ingredient", Description = "Details" };
-        var another = new Ingredient { Name = "another-ingredient" };
+        var ingredient = new Ingredient("repository-ingredient", "Details");
+        var another = new Ingredient("another-ingredient", "");
 
         // Act
         var added = await IngredientRepository.AddAsync(ingredient, CancellationToken.None);
@@ -33,11 +33,11 @@ public class IngredientRepositoryTests : UnitTestBase
     public async Task RejectDuplicateNamesMissingIdsAndDeleteIngredient()
     {
         // Arrange
-        var ingredient = await IngredientRepository.AddAsync(new Ingredient { Name = "deletable-ingredient" }, CancellationToken.None);
-        await IngredientRepository.AddAsync(new Ingredient { Name = "unique-ingredient" }, CancellationToken.None);
+        var ingredient = await IngredientRepository.AddAsync(new Ingredient("deletable-ingredient", ""), CancellationToken.None);
+        await IngredientRepository.AddAsync(new Ingredient("unique-ingredient", ""), CancellationToken.None);
 
         // Act
-        var duplicate = () => IngredientRepository.AddAsync(new Ingredient { Name = "UNIQUE-INGREDIENT" }, CancellationToken.None);
+        var duplicate = () => IngredientRepository.AddAsync(new Ingredient("UNIQUE-INGREDIENT", ""), CancellationToken.None);
         var missing = () => IngredientRepository.GetByIdAsync(Guid.NewGuid(), CancellationToken.None);
         await IngredientRepository.DeleteAsync(ingredient.Id, CancellationToken.None);
         var deleted = () => IngredientRepository.GetByIdAsync(ingredient.Id, CancellationToken.None);

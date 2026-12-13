@@ -7,23 +7,15 @@ namespace RecipeManagement.Library.Tests.Domain;
 public class RecipeIngredientTests
 {
     [Test]
-    public void StoresIngredientQuantityUnitAndId()
+    public void StoresIngredientQuantityAndUnit()
     {
         // Arrange
-        var ingredient = new Ingredient { Name = "Sugar" };
-        var id = Guid.NewGuid();
+        var ingredient = new Ingredient("Sugar", "");
 
         // Act
-        var recipeIngredient = new RecipeIngredient
-        {
-            Id = id,
-            Ingredient = ingredient,
-            Quantity = 1.5m,
-            Unit = Unit.Tablespoon
-        };
+        var recipeIngredient = new RecipeIngredient(ingredient, 1.5m, Unit.Tablespoon);
 
         // Assert
-        recipeIngredient.Id.Should().Be(id);
         recipeIngredient.Ingredient.Should().BeSameAs(ingredient);
         recipeIngredient.Quantity.Should().Be(1.5m);
         recipeIngredient.Unit.Should().Be(Unit.Tablespoon);

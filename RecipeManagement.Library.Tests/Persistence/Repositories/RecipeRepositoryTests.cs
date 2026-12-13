@@ -13,7 +13,7 @@ public class RecipeRepositoryTests : UnitTestBase
         // Arrange
         var recipe = new Recipe(Guid.NewGuid(), await UserRepository.GetByIdAsync(User.Id, CancellationToken.None),
             "repository-recipe", "Description", ["Prepare"],
-            [new RecipeIngredient { Ingredient = await IngredientRepository.GetByIdAsync(Ingredient.Id, CancellationToken.None), Quantity = 1, Unit = Unit.Gram }],
+            [new RecipeIngredient(await IngredientRepository.GetByIdAsync(Ingredient.Id, CancellationToken.None), 1, Unit.Gram)],
             [await CategoryRepository.GetByIdAsync(Category.Id, User.Id, CancellationToken.None)]);
 
         // Act

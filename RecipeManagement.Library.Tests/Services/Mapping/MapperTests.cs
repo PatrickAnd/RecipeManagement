@@ -33,8 +33,7 @@ public class MapperTests : UnitTestBase
         // Act
         var domainRecipe = Mapper.ToDomain(input, domainUser, [domainCategory], [domainIngredient]);
         var recipeDto = Mapper.ToDto(domainRecipe);
-        var userDomain = Mapper.ToDomain(User);
-        var userDto = Mapper.ToDto(userDomain);
+        var userDto = Mapper.ToDto(domainUser);
         var categoryDto = Mapper.ToDto(domainCategory);
         var ingredientDto = Mapper.ToDto(domainIngredient);
 
@@ -57,7 +56,7 @@ public class MapperTests : UnitTestBase
         // Arrange
         var invalidUnitDto = (UnitDto)999;
         var recipe = new Recipe(Guid.NewGuid(), new User("mapper-user"), "mapper-recipe", "",
-            [], [new RecipeIngredient { Ingredient = new Ingredient { Name = "mapper-ingredient" }, Unit = (Unit)999 }], []);
+            [], [new RecipeIngredient(new Ingredient("mapper-ingredient", ""), 0, (Unit)999)], []);
         var input = new CreateRecipeDto
         {
             Name = "invalid-unit",

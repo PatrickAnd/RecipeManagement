@@ -7,7 +7,7 @@ namespace RecipeManagement.Library.Tests.Domain;
 public class RecipeFavoriteTests
 {
     [Test]
-    public void ConstructorAndObjectInitializerStoreFavoriteRelationships()
+    public void ConstructorStoresFavoriteRelationships()
     {
         // Arrange
         var user = new User("favorite-owner");
@@ -15,20 +15,9 @@ public class RecipeFavoriteTests
 
         // Act
         var favorite = new RecipeFavorite(user, recipe);
-        var efFavorite = new RecipeFavorite
-        {
-            Id = Guid.NewGuid(),
-            UserId = user.Id,
-            User = user,
-            RecipeId = recipe.Id,
-            Recipe = recipe
-        };
 
         // Assert
         favorite.User.Should().BeSameAs(user);
         favorite.Recipe.Should().BeSameAs(recipe);
-        efFavorite.Id.Should().NotBeEmpty();
-        efFavorite.UserId.Should().Be(user.Id);
-        efFavorite.RecipeId.Should().Be(recipe.Id);
     }
 }
