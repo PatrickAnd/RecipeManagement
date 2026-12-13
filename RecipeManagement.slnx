@@ -1,4 +1,6 @@
 <Solution>
   <Project Path="RecipeManagement.Console/RecipeManagement.Console.csproj" />
+  <Project Path="RecipeManagement.Library.IntegrationTests/RecipeManagement.Library.IntegrationTests.csproj" />
+  <Project Path="RecipeManagement.Library.Tests/RecipeManagement.Library.Tests.csproj" />
   <Project Path="RecipeManagement.Library/RecipeManagement.Library.csproj" />
 </Solution>
