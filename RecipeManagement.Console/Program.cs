@@ -8,7 +8,11 @@ using System.Globalization;
 const string OptionIngredients = "1";
 const string OptionCategories = "2";
 const string OptionRecipes = "3";
+const string OptionAdmin = "4";
 const string OptionBack = "0";
+
+const string OptionAdminCreateUser = "1";
+const string OptionAdminDeleteUser = "2";
 
 const string OptionCreateIngredient = "1";
 const string OptionFindIngredient = "2";
@@ -56,7 +60,7 @@ Console.Write("Benutzername: ");
 var username = Console.ReadLine()?.Trim();
 if (string.IsNullOrWhiteSpace(username))
 {
-    Console.WriteLine("Zum Fortsetzen oder Anlegen eines Benutzers ist ein Benutzername erforderlich.");
+    Console.WriteLine("Ein registrierter Benutzername ist erforderlich.");
     return;
 }
 
@@ -64,20 +68,11 @@ UserDto user;
 try
 {
     user = await userService.GetByUsernameAsync(username);
-    Console.WriteLine($"Vorhandener Benutzer '{user.Username}' wird fortgesetzt.");
 }
 catch (KeyNotFoundException)
 {
-    try
-    {
-        user = await userService.CreateAsync(username);
-        Console.WriteLine($"Neuer Benutzer '{user.Username}' wurde angelegt.");
-    }
-    catch (Exception exception) when (IsExpectedOperationException(exception))
-    {
-        Console.WriteLine($"Benutzer konnte nicht angelegt werden: {exception.Message}");
-        return;
-    }
+    Console.WriteLine($"Benutzer '{username}' ist nicht registriert. Zugriff verweigert.");
+    return;
 }
 
 Console.WriteLine($"Angemeldet als {user.Username} ({user.Id})");
@@ -88,6 +83,7 @@ while (true)
     Console.WriteLine($"{OptionIngredients}. Zutaten");
     Console.WriteLine($"{OptionCategories}. Kategorien");
     Console.WriteLine($"{OptionRecipes}. Rezepte");
+    Console.WriteLine($"{OptionAdmin}. Admin");
     Console.WriteLine($"{OptionBack}. Beenden");
     Console.Write("Bereich auswählen: ");
 
@@ -102,12 +98,90 @@ while (true)
         case OptionRecipes:
             await ShowRecipeMenuAsync(recipeService, categoryService, ingredientService, user.Id);
             break;
+        case OptionAdmin:
+            if (await ShowAdminMenuAsync(userService, user.Id))
+                return;
+            break;
         case OptionBack:
             return;
         default:
-            Console.WriteLine("Bitte 0, 1, 2 oder 3 auswählen.");
+            Console.WriteLine("Bitte eine angezeigte Option auswählen.");
             break;
     }
+}
+
+static async Task<bool> ShowAdminMenuAsync(IUserService userService, Guid currentUserId)
+{
+    while (true)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"{OptionAdminCreateUser}. Benutzer hinzufügen");
+        Console.WriteLine($"{OptionAdminDeleteUser}. Benutzer löschen");
+        Console.WriteLine($"{OptionBack}. Zurück zum Hauptmenü");
+        Console.Write("Adminoption auswählen: ");
+
+        switch (Console.ReadLine())
+        {
+            case OptionAdminCreateUser:
+                await CreateUserAsync(userService);
+                break;
+            case OptionAdminDeleteUser:
+                if (await DeleteUserAsync(userService, currentUserId))
+                    return true;
+                break;
+            case OptionBack:
+                return false;
+            default:
+                Console.WriteLine("Bitte eine angezeigte Option auswählen.");
+                break;
+        }
+    }
+}
+
+static async Task CreateUserAsync(IUserService userService)
+{
+    Console.Write("Neuer Benutzername: ");
+    var username = Console.ReadLine()?.Trim();
+
+    try
+    {
+        var user = await userService.CreateAsync(username ?? string.Empty);
+        Console.WriteLine($"Benutzer '{user.Username}' wurde angelegt. ID: {user.Id}");
+    }
+    catch (Exception exception) when (IsExpectedOperationException(exception))
+    {
+        Console.WriteLine($"Benutzer konnte nicht angelegt werden: {exception.Message}");
+    }
+}
+
+static async Task<bool> DeleteUserAsync(IUserService userService, Guid currentUserId)
+{
+    Console.Write("Zu löschender Benutzername: ");
+    var username = Console.ReadLine()?.Trim();
+    if (string.IsNullOrWhiteSpace(username))
+    {
+        Console.WriteLine("Ein Benutzername ist erforderlich.");
+        return false;
+    }
+
+    try
+    {
+        var user = await userService.GetByUsernameAsync(username);
+        await userService.DeleteAsync(user.Id);
+        Console.WriteLine($"Benutzer '{user.Username}' wurde gelöscht.");
+
+        if (user.Id == currentUserId)
+        {
+            Console.WriteLine("Das eigene Benutzerkonto wurde gelöscht. Die Anwendung wird beendet.");
+            return true;
+        }
+    }
+    catch (Exception exception) when (IsExpectedOperationException(exception))
+    {
+        Console.WriteLine($"Benutzer konnte nicht gelöscht werden: {exception.Message}");
+    }
+
+    return false;
 }
 
 static async Task ShowIngredientMenuAsync(IIngredientService ingredientService, Guid userId)
