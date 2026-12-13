@@ -8,12 +8,15 @@ namespace RecipeManagement.Library.Services;
 
 internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository userRepo) : ICategoryService
 {
+    /// <inheritdoc />
     public async Task<CategoryDto> CreateAsync(Guid userId, CreateCategoryDto dto, CancellationToken cancellationToken = default)
     {
         var category = await MapToDomainAsync(userId, dto, cancellationToken: cancellationToken);
         var createdCategory = await categoryRepo.AddAsync(category, cancellationToken);
         return Mapper.ToDto(createdCategory);
     }
+
+    /// <inheritdoc />
     public async Task<CategoryDto> UpdateAsync(Guid userId, Guid id, CreateCategoryDto dto, CancellationToken cancellationToken = default)
     {
         var existingCategory = await categoryRepo.GetByIdAsync(id, userId, cancellationToken);
@@ -23,6 +26,7 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
         return Mapper.ToDto(savedCategory);
     }
 
+    /// <inheritdoc />
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
         var category = await categoryRepo.GetByIdAsync(id, userId, cancellationToken);
@@ -30,6 +34,7 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
         await categoryRepo.DeleteAsync(category, cancellationToken);
     }
 
+    /// <inheritdoc />
     public async Task<CategoryDto> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
         var category = await categoryRepo.GetByIdAsync(id, userId, cancellationToken);
@@ -37,6 +42,7 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
         return Mapper.ToDto(category);
     }
 
+    /// <inheritdoc />
     public async Task<CategoryDto?> GetByNameAsync(Guid userId, string name, CancellationToken cancellationToken = default)
     {
         var category = await categoryRepo.GetByNameAsync(name, cancellationToken);

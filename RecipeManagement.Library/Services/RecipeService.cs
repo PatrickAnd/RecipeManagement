@@ -9,6 +9,7 @@ namespace RecipeManagement.Library.Services;
 internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userRepo,
     ICategoryRepository categoryRepo, IIngredientRepository ingredientRepo) : IRecipeService
 {
+    /// <inheritdoc />
     public async Task<RecipeDto> CreateAsync(Guid userId, CreateRecipeDto dto, CancellationToken cancellationToken = default)
     {
         var recipe = await BuildRecipeAsync(userId, dto, cancellationToken: cancellationToken);
@@ -16,6 +17,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         return Mapper.ToDto(createdRecipe);
     }
 
+    /// <inheritdoc />
     public async Task<RecipeDto> UpdateAsync(Guid userId, Guid id, CreateRecipeDto recipe, CancellationToken cancellationToken = default)
     {
         var existingRecipe = await recipeRepo.GetByIdAsync(id, userId, cancellationToken);
@@ -25,6 +27,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         return Mapper.ToDto(savedRecipe);
     }
 
+    /// <inheritdoc />
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
         var recipe = await recipeRepo.GetByIdAsync(id, userId, cancellationToken);
@@ -32,6 +35,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         await recipeRepo.DeleteAsync(id, cancellationToken);
     }
 
+    /// <inheritdoc />
     public async Task<RecipeDto> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
     {
         var recipe = await recipeRepo.GetByIdAsync(id, userId, cancellationToken);
@@ -39,6 +43,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         return Mapper.ToDto(recipe);
     }
 
+    /// <inheritdoc />
     public async Task<RecipeDto?> GetByNameAsync(Guid userId, string name, CancellationToken cancellationToken = default)
     {
         var recipe = await recipeRepo.GetByNameAsync(name, cancellationToken);
@@ -70,9 +75,11 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         var user = await userRepo.GetByIdAsync(userId, cancellationToken);
         var categories = await categoryRepo.GetByIdsAsync(userId, [.. dto.Categories], cancellationToken);
         if (categories.Count != dto.Categories.Distinct().Count())
-            throw new ArgumentException("One or more categories do not exist or do not belong to this user.", nameof(dto));
+            throw new ArgumentException(
+                "One or more categories do not exist or do not belong to this user.", nameof(dto));
 
-        var ingredients = await ingredientRepo.GetByIdsAsync([.. dto.RecipeIngredients.Select(i => i.Ingredient)], cancellationToken);
+        var ingredients = await ingredientRepo.GetByIdsAsync(
+            [.. dto.RecipeIngredients.Select(i => i.Ingredient)], cancellationToken);
         if (ingredients.Count != dto.RecipeIngredients.Select(i => i.Ingredient).Distinct().Count())
             throw new ArgumentException("One or more ingredients do not exist.", nameof(dto));
 

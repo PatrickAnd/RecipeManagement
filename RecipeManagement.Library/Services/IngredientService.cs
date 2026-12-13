@@ -6,6 +6,7 @@ namespace RecipeManagement.Library.Services;
 
 internal class IngredientService(IIngredientRepository ingredientRepo, IUserRepository userRepo) : IIngredientService
 {
+    /// <inheritdoc />
     public async Task<IngredientDto> CreateAsync(Guid userId, CreateIngredientDto dto, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(dto.Name))
@@ -18,6 +19,7 @@ internal class IngredientService(IIngredientRepository ingredientRepo, IUserRepo
         return Mapper.ToDto(createdIngredient);
     }
 
+    /// <inheritdoc />
     public async Task<IngredientDto?> GetByNameAsync(Guid userId, string name, CancellationToken cancellationToken)
     {
         await userRepo.GetByIdAsync(userId, cancellationToken);

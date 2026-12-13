@@ -8,9 +8,10 @@ using RecipeManagement.Library.Services;
 
 namespace RecipeManagement.Library.DependencyInjection;
 
+/// <summary>Enthält Erweiterungsmethoden zum Registrieren der Rezeptverwaltungsbibliothek.</summary>
 public static class ServiceCollectionExtensions
 {
-
+    /// <summary>Registriert die Rezeptverwaltungsdienste und konfiguriert die SQLite-Persistenz.</summary>
     public static IServiceCollection AddRecipeManagement(this IServiceCollection services, Action<PersistenceOptions> configure)
     {
         services.Configure(configure)
