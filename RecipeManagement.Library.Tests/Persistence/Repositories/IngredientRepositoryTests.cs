@@ -44,7 +44,7 @@ public class IngredientRepositoryTests : UnitTestBase
 
         // Assert
         await duplicate.Should().ThrowAsync<NameConflictException>();
-        await missing.Should().ThrowAsync<KeyNotFoundException>();
-        await deleted.Should().ThrowAsync<KeyNotFoundException>();
+        await missing.Should().ThrowAsync<NotFoundException>();
+        await deleted.Should().ThrowAsync<NotFoundException>();
     }
 }

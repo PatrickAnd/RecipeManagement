@@ -65,9 +65,9 @@ public class UserServiceTests : UnitTestBase
         // Assert
         byId.Should().BeEquivalentTo(user);
         byName.Should().BeEquivalentTo(user);
-        await missingUser.Should().ThrowAsync<KeyNotFoundException>();
-        await protectedDelete.Should().ThrowAsync<InvalidOperationException>();
-        await missingRequester.Should().ThrowAsync<KeyNotFoundException>();
+        await missingUser.Should().ThrowAsync<NotFoundException>();
+        await protectedDelete.Should().ThrowAsync<RuleViolationException>();
+        await missingRequester.Should().ThrowAsync<NotFoundException>();
         (await Users.GetAsync(User.Id)).Username.Should().Be(User.Username);
     }
 }

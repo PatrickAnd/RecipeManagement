@@ -30,7 +30,7 @@ internal static class SaveChangesExtensions
                 case SqliteUniqueConstraintFailed when nameConflictMessage is not null:
                     throw new NameConflictException(nameConflictMessage, exception);
                 case SqliteForeignKeyConstraintFailed or SqliteRestrictConstraintFailed when inUseMessage is not null:
-                    throw new InvalidOperationException(inUseMessage, exception);
+                    throw new RuleViolationException(inUseMessage, exception);
                 default:
                     throw;
             }

@@ -3,6 +3,7 @@ using RecipeManagement.Library.Domain;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services.Mapping;
 using RecipeManagement.Library.Services.Validation;
+using RecipeManagement.Library.Exceptions;
 
 namespace RecipeManagement.Library.Services;
 
@@ -72,7 +73,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         var recipeOwnerId = await GetUser(userId, ownerUsername, token);
         var category = await categoryRepo.GetByNameAsync(name, token);
         if (category == null || category.User.Id != recipeOwnerId)
-            throw new KeyNotFoundException($"Category '{categoryName}' was not found for this user.");
+            throw new NotFoundException($"Category '{categoryName}' was not found for this user.");
 
         var recipes = await recipeRepo.GetByCategoryAsync(recipeOwnerId, category, token);
         return [.. recipes.Select(Mapper.ToDto)];
@@ -85,7 +86,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         var recipeOwnerId = await GetUser(userId, ownerUsername, token);
         var ingredient = await ingredientRepo.GetByNameAsync(name, token);
         if (ingredient == null)
-            throw new KeyNotFoundException($"Ingredient '{ingredientName}' was not found for this user.");
+            throw new NotFoundException($"Ingredient '{ingredientName}' was not found for this user.");
 
         var recipes = await recipeRepo.GetByIngredientAsync(recipeOwnerId, ingredient, token);
         return [.. recipes.Select(Mapper.ToDto)];
@@ -98,7 +99,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         var user = await userRepo.GetByIdAsync(userId, token);
         var favorite = await recipeRepo.GetByNameAsync(recipeName, token);
         if (favorite == null)
-            throw new KeyNotFoundException($"Recipe '{recipeName}' was not found.");
+            throw new NotFoundException($"Recipe '{recipeName}' was not found.");
 
         await recipeRepo.ToggleFavorite(favorite, user, token);
     }

@@ -79,13 +79,13 @@ public class RecipeServiceTests : UnitTestBase
         await noSteps.Should().ThrowAsync<ArgumentException>().WithMessage("*preparation step*");
         await noIngredients.Should().ThrowAsync<ArgumentException>().WithMessage("*at least one ingredient*");
         await noCategories.Should().ThrowAsync<ArgumentException>().WithMessage("*at least one category*");
-        await missingUser.Should().ThrowAsync<KeyNotFoundException>();
+        await missingUser.Should().ThrowAsync<NotFoundException>();
         await missingCategory.Should().ThrowAsync<ArgumentException>().WithMessage("*categories do not exist*");
         await wrongUsersCategory.Should().ThrowAsync<ArgumentException>().WithMessage("*categories do not exist*");
         await missingIngredient.Should().ThrowAsync<ArgumentException>().WithMessage("*ingredients do not exist*");
         await duplicateName.Should().ThrowAsync<NameConflictException>();
         await duplicateUpdate.Should().ThrowAsync<NameConflictException>();
-        await missingUpdate.Should().ThrowAsync<KeyNotFoundException>();
+        await missingUpdate.Should().ThrowAsync<NotFoundException>();
     }
 
     [Test]
@@ -115,19 +115,19 @@ public class RecipeServiceTests : UnitTestBase
         var missingDelete = () => Recipes.DeleteAsync(User.Id, Guid.NewGuid());
 
         // Assert
-        await missingRecipe.Should().ThrowAsync<KeyNotFoundException>();
-        await wrongOwnerRecipe.Should().ThrowAsync<KeyNotFoundException>();
-        await missingOwner.Should().ThrowAsync<KeyNotFoundException>();
+        await missingRecipe.Should().ThrowAsync<NotFoundException>();
+        await wrongOwnerRecipe.Should().ThrowAsync<NotFoundException>();
+        await missingOwner.Should().ThrowAsync<NotFoundException>();
         missingName.Should().BeNull();
         otherUsersRecipeByName.Should().BeEquivalentTo(recipe);
-        await missingNameRequester.Should().ThrowAsync<KeyNotFoundException>();
-        await missingCategory.Should().ThrowAsync<KeyNotFoundException>();
-        await wrongOwnerCategory.Should().ThrowAsync<KeyNotFoundException>();
-        await missingIngredient.Should().ThrowAsync<KeyNotFoundException>();
-        await missingFavoriteRecipe.Should().ThrowAsync<KeyNotFoundException>();
-        await missingFavoriteUser.Should().ThrowAsync<KeyNotFoundException>();
-        await missingFavoritesUser.Should().ThrowAsync<KeyNotFoundException>();
-        await missingDelete.Should().ThrowAsync<KeyNotFoundException>();
+        await missingNameRequester.Should().ThrowAsync<NotFoundException>();
+        await missingCategory.Should().ThrowAsync<NotFoundException>();
+        await wrongOwnerCategory.Should().ThrowAsync<NotFoundException>();
+        await missingIngredient.Should().ThrowAsync<NotFoundException>();
+        await missingFavoriteRecipe.Should().ThrowAsync<NotFoundException>();
+        await missingFavoriteUser.Should().ThrowAsync<NotFoundException>();
+        await missingFavoritesUser.Should().ThrowAsync<NotFoundException>();
+        await missingDelete.Should().ThrowAsync<NotFoundException>();
     }
 
     [Test]
@@ -141,7 +141,7 @@ public class RecipeServiceTests : UnitTestBase
         var deleted = () => Recipes.GetByIdAsync(User.Id, recipe.Id);
 
         // Assert
-        await deleted.Should().ThrowAsync<KeyNotFoundException>();
+        await deleted.Should().ThrowAsync<NotFoundException>();
     }
 
     [Test]

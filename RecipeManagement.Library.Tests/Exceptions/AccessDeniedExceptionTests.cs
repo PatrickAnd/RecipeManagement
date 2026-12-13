@@ -7,7 +7,7 @@ namespace RecipeManagement.Library.Tests.Exceptions;
 public class AccessDeniedExceptionTests
 {
     [Test]
-    public void PreservesMessageAndUnauthorizedAccessSemantics()
+    public void PreservesMessageAndIsALibraryException()
     {
         // Arrange
         const string message = "Access denied.";
@@ -16,7 +16,7 @@ public class AccessDeniedExceptionTests
         var exception = new AccessDeniedException(message);
 
         // Assert
-        exception.Should().BeAssignableTo<UnauthorizedAccessException>();
+        exception.Should().BeAssignableTo<RecipeManagementException>();
         exception.Message.Should().Be(message);
     }
 }

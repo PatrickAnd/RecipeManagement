@@ -127,12 +127,12 @@ public class RecipeServiceTests : IntegrationTestBase
         });
 
         // Act
-        InvalidOperationException? categoryDeletionException = null;
+        RuleViolationException? categoryDeletionException = null;
         try
         {
             await Categories.DeleteAsync(user.Id, category.Id);
         }
-        catch (InvalidOperationException exception)
+        catch (RuleViolationException exception)
         {
             categoryDeletionException = exception;
         }
@@ -199,7 +199,7 @@ public class RecipeServiceTests : IntegrationTestBase
         // Assert
         missing.Should().BeNull();
         otherUsersRecipe.Should().BeEquivalentTo(setup.Recipe);
-        await missingRequester.Should().ThrowAsync<KeyNotFoundException>();
+        await missingRequester.Should().ThrowAsync<NotFoundException>();
     }
 
     [Test]
@@ -234,7 +234,7 @@ public class RecipeServiceTests : IntegrationTestBase
         await noSteps.Should().ThrowAsync<ArgumentException>().WithMessage("*at least one preparation step*");
         await noIngredients.Should().ThrowAsync<ArgumentException>().WithMessage("*at least one ingredient*");
         await noCategories.Should().ThrowAsync<ArgumentException>().WithMessage("*at least one category*");
-        await missingOwner.Should().ThrowAsync<KeyNotFoundException>();
+        await missingOwner.Should().ThrowAsync<NotFoundException>();
         await missingCategory.Should().ThrowAsync<ArgumentException>().WithMessage("*categories do not exist*");
         await missingIngredient.Should().ThrowAsync<ArgumentException>().WithMessage("*ingredients do not exist*");
     }
@@ -258,7 +258,7 @@ public class RecipeServiceTests : IntegrationTestBase
         // Assert
         await duplicateCreate.Should().ThrowAsync<NameConflictException>();
         await duplicateUpdate.Should().ThrowAsync<NameConflictException>();
-        await missingUpdate.Should().ThrowAsync<KeyNotFoundException>();
+        await missingUpdate.Should().ThrowAsync<NotFoundException>();
         await invalidInputUpdate.Should().ThrowAsync<ArgumentException>();
     }
 
@@ -286,10 +286,10 @@ public class RecipeServiceTests : IntegrationTestBase
         byIngredient.Should().ContainSingle(recipe => recipe.Id == setup.Recipe.Id);
         emptyCategory.Should().BeEmpty();
         emptyIngredient.Should().BeEmpty();
-        await missingCategory.Should().ThrowAsync<KeyNotFoundException>();
-        await wrongOwnersCategory.Should().ThrowAsync<KeyNotFoundException>();
-        await missingIngredient.Should().ThrowAsync<KeyNotFoundException>();
-        await missingOwner.Should().ThrowAsync<KeyNotFoundException>();
+        await missingCategory.Should().ThrowAsync<NotFoundException>();
+        await wrongOwnersCategory.Should().ThrowAsync<NotFoundException>();
+        await missingIngredient.Should().ThrowAsync<NotFoundException>();
+        await missingOwner.Should().ThrowAsync<NotFoundException>();
     }
 
     [Test]
@@ -307,9 +307,9 @@ public class RecipeServiceTests : IntegrationTestBase
 
         // Assert
         emptyFavorites.Should().BeEmpty();
-        await favoriteMissingRecipe.Should().ThrowAsync<KeyNotFoundException>();
-        await favoriteMissingUser.Should().ThrowAsync<KeyNotFoundException>();
-        await getMissingUserFavorites.Should().ThrowAsync<KeyNotFoundException>();
+        await favoriteMissingRecipe.Should().ThrowAsync<NotFoundException>();
+        await favoriteMissingUser.Should().ThrowAsync<NotFoundException>();
+        await getMissingUserFavorites.Should().ThrowAsync<NotFoundException>();
     }
 
     [Test]
@@ -324,7 +324,7 @@ public class RecipeServiceTests : IntegrationTestBase
         var wrongOwnerRecipe = () => Recipes.GetByIdAsync(otherUser.Id, setup.Recipe.Id);
 
         // Assert
-        await missingRecipe.Should().ThrowAsync<KeyNotFoundException>();
-        await wrongOwnerRecipe.Should().ThrowAsync<KeyNotFoundException>();
+        await missingRecipe.Should().ThrowAsync<NotFoundException>();
+        await wrongOwnerRecipe.Should().ThrowAsync<NotFoundException>();
     }
 }

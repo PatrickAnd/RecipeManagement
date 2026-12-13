@@ -56,14 +56,14 @@ public class CategoryServiceTests : UnitTestBase
 
         // Assert
         await blankName.Should().ThrowAsync<ArgumentException>();
-        await missingOwner.Should().ThrowAsync<KeyNotFoundException>();
+        await missingOwner.Should().ThrowAsync<NotFoundException>();
         await duplicateName.Should().ThrowAsync<NameConflictException>();
         await conflictingUpdate.Should().ThrowAsync<NameConflictException>();
-        await missingUpdate.Should().ThrowAsync<KeyNotFoundException>();
-        await missingGet.Should().ThrowAsync<KeyNotFoundException>();
-        await wrongOwnerGet.Should().ThrowAsync<KeyNotFoundException>();
+        await missingUpdate.Should().ThrowAsync<NotFoundException>();
+        await missingGet.Should().ThrowAsync<NotFoundException>();
+        await wrongOwnerGet.Should().ThrowAsync<NotFoundException>();
         await forbiddenNameLookup.Should().ThrowAsync<AccessDeniedException>();
-        await deletingInUse.Should().ThrowAsync<InvalidOperationException>()
+        await deletingInUse.Should().ThrowAsync<RuleViolationException>()
             .WithMessage("*assigned to one or more recipes*");
     }
 }

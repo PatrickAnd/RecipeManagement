@@ -39,7 +39,7 @@ public class SaveChangesExtensionsTests : UnitTestBase
         var act = () => otherContext.SaveChangesOrTranslateAsync(CancellationToken.None, inUseMessage: "in use");
 
         // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("in use");
+        await act.Should().ThrowAsync<RuleViolationException>().WithMessage("in use");
         (await Context.Categories.AnyAsync(c => c.Id == Category.Id)).Should().BeTrue();
     }
 

@@ -18,20 +18,20 @@ public interface IUserService
     /// <param name="username">Benutzername des zu löschenden Kontos.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="ArgumentNullException"><paramref name="username"/> ist <see langword="null"/>.</exception>
-    /// <exception cref="KeyNotFoundException">Das anfragende Benutzerkonto oder das Konto mit dem angegebenen Benutzernamen wurde nicht gefunden.</exception>
-    /// <exception cref="InvalidOperationException">Das angegebene Konto ist ein geschütztes Systemkonto und kann nicht gelöscht werden.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Das anfragende Benutzerkonto oder das Konto mit dem angegebenen Benutzernamen wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.RuleViolationException">Das angegebene Konto ist ein geschütztes Systemkonto und kann nicht gelöscht werden.</exception>
     Task DeleteAsync(Guid id, string username, CancellationToken token = default);
 
     /// <summary>Ruft einen Benutzer anhand seiner ID ab.</summary>
     /// <param name="id">ID des abzurufenden Benutzers.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <exception cref="KeyNotFoundException">Ein Benutzer mit dieser ID wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Ein Benutzer mit dieser ID wurde nicht gefunden.</exception>
     Task<UserDto> GetAsync(Guid id, CancellationToken token = default);
 
     /// <summary>Ruft einen Benutzer anhand seines Benutzernamens ab.</summary>
     /// <param name="username">Benutzername des abzurufenden Kontos.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="ArgumentNullException"><paramref name="username"/> ist <see langword="null"/>.</exception>
-    /// <exception cref="KeyNotFoundException">Ein Benutzer mit diesem Namen wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Ein Benutzer mit diesem Namen wurde nicht gefunden.</exception>
     Task<UserDto> GetByUsernameAsync(string username, CancellationToken token = default);
 }

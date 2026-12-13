@@ -13,7 +13,7 @@ public interface ICategoryService
     /// <exception cref="ArgumentException">
     /// Der Kategoriename ist leer oder länger als 100 Zeichen, oder die Beschreibung ist länger als 2000 Zeichen.
     /// </exception>
-    /// <exception cref="KeyNotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.NameConflictException">Eine Kategorie mit diesem Namen ist bereits vorhanden.</exception>
     Task<CategoryDto> CreateAsync(Guid userId, CreateCategoryDto category, CancellationToken token = default);
 
@@ -26,7 +26,7 @@ public interface ICategoryService
     /// <exception cref="ArgumentException">
     /// Der Kategoriename ist leer oder länger als 100 Zeichen, oder die Beschreibung ist länger als 2000 Zeichen.
     /// </exception>
-    /// <exception cref="KeyNotFoundException">Das Benutzerkonto oder die eigene Kategorie wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto oder die eigene Kategorie wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.NameConflictException">Eine Kategorie mit diesem Namen ist bereits vorhanden.</exception>
     Task<CategoryDto> UpdateAsync(Guid userId, Guid categoryId, CreateCategoryDto category, CancellationToken token = default);
 
@@ -34,15 +34,15 @@ public interface ICategoryService
     /// <param name="userId">ID des Benutzerkontos, dem die Kategorie zugeordnet ist.</param>
     /// <param name="categoryId">ID der zu löschenden Kategorie.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <exception cref="KeyNotFoundException">Die Kategorie wurde nicht gefunden oder gehört nicht zum Benutzer.</exception>
-    /// <exception cref="InvalidOperationException">Die Kategorie wird von mindestens einem Rezept verwendet.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Die Kategorie wurde nicht gefunden oder gehört nicht zum Benutzer.</exception>
+    /// <exception cref="Exceptions.RuleViolationException">Die Kategorie wird von mindestens einem Rezept verwendet.</exception>
     Task DeleteAsync(Guid userId, Guid categoryId, CancellationToken token = default);
 
     /// <summary>Ruft eine Kategorie anhand ihrer ID für den angegebenen Benutzer ab.</summary>
     /// <param name="userId">ID des Benutzerkontos, dem die Kategorie zugeordnet ist.</param>
     /// <param name="categoryId">ID der abzurufenden Kategorie.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <exception cref="KeyNotFoundException">Die Kategorie wurde nicht gefunden oder gehört nicht zum Benutzer.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Die Kategorie wurde nicht gefunden oder gehört nicht zum Benutzer.</exception>
     Task<CategoryDto> GetAsync(Guid userId, Guid categoryId, CancellationToken token = default);
 
     /// <summary>Ruft eine Kategorie anhand ihres Namens für den angegebenen Benutzer ab.</summary>

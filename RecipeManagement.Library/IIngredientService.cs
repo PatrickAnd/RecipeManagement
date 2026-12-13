@@ -17,7 +17,7 @@ public interface IIngredientService
     /// <exception cref="ArgumentException">
     /// Der Zutatenname ist leer oder länger als 100 Zeichen, oder die Beschreibung ist länger als 2000 Zeichen.
     /// </exception>
-    /// <exception cref="KeyNotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.NameConflictException">Eine Zutat mit diesem Namen ist bereits vorhanden.</exception>
     Task<IngredientDto> CreateAsync(Guid userId, CreateIngredientDto ingredient, CancellationToken token = default);
 
@@ -29,6 +29,6 @@ public interface IIngredientService
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <returns>Die gefundene Zutat oder <see langword="null"/>, wenn keine Zutat mit diesem Namen existiert.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> ist <see langword="null"/>.</exception>
-    /// <exception cref="KeyNotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
     Task<IngredientDto?> GetByNameAsync(Guid userId, string name, CancellationToken token = default);
 }

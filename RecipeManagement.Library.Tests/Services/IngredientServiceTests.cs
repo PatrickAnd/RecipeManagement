@@ -37,8 +37,8 @@ public class IngredientServiceTests : UnitTestBase
 
         // Assert
         await blankName.Should().ThrowAsync<ArgumentException>();
-        await missingOwner.Should().ThrowAsync<KeyNotFoundException>();
+        await missingOwner.Should().ThrowAsync<NotFoundException>();
         await duplicateName.Should().ThrowAsync<NameConflictException>();
-        await invalidUserLookup.Should().ThrowAsync<KeyNotFoundException>();
+        await invalidUserLookup.Should().ThrowAsync<NotFoundException>();
     }
 }

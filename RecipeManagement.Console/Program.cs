@@ -64,7 +64,7 @@ try
 {
     user = await userService.GetByUsernameAsync(username);
 }
-catch (KeyNotFoundException)
+catch (NotFoundException)
 {
     Console.WriteLine($"Benutzer '{username}' ist nicht registriert. Zugriff verweigert.");
     return;
@@ -792,4 +792,4 @@ static string UnitName(UnitDto unit) => unit switch
 };
 
 static bool IsExpectedOperationException(Exception exception) =>
-    exception is ArgumentException or NameConflictException or KeyNotFoundException or AccessDeniedException or InvalidOperationException;
+    exception is RecipeManagementException or ArgumentException;

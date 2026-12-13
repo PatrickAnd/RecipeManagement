@@ -14,7 +14,7 @@ public interface IRecipeService
     /// Rezeptdaten sind ungültig (siehe README, Abschnitt Eingabevalidierung), eine Zutat kommt mehrfach vor
     /// oder eine Zutat beziehungsweise Kategorie fehlt oder gehört nicht zum Benutzer.
     /// </exception>
-    /// <exception cref="KeyNotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.NameConflictException">Ein Rezept mit diesem Namen ist bereits vorhanden.</exception>
     Task<RecipeDto> CreateAsync(Guid userId, CreateRecipeDto recipe, CancellationToken token = default);
 
@@ -28,7 +28,7 @@ public interface IRecipeService
     /// Rezeptdaten sind ungültig (siehe README, Abschnitt Eingabevalidierung), eine Zutat kommt mehrfach vor
     /// oder eine Zutat beziehungsweise Kategorie fehlt oder gehört nicht zum Benutzer.
     /// </exception>
-    /// <exception cref="KeyNotFoundException">Das Benutzerkonto oder das eigene Rezept wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto oder das eigene Rezept wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.NameConflictException">Ein Rezept mit diesem Namen ist bereits vorhanden.</exception>
     Task<RecipeDto> UpdateAsync(Guid userId, Guid recipeId, CreateRecipeDto recipe, CancellationToken token = default);
 
@@ -36,7 +36,7 @@ public interface IRecipeService
     /// <param name="userId">ID des Benutzerkontos, dem das Rezept zugeordnet ist.</param>
     /// <param name="recipeId">ID des zu löschenden Rezepts.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <exception cref="KeyNotFoundException">Das Rezept wurde nicht gefunden oder gehört nicht zum Benutzer.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Das Rezept wurde nicht gefunden oder gehört nicht zum Benutzer.</exception>
     Task DeleteAsync(Guid userId, Guid recipeId, CancellationToken token = default);
 
     /// <summary>Ruft ein Rezept anhand seiner ID ab.</summary>
@@ -46,7 +46,7 @@ public interface IRecipeService
     /// Optionaler Benutzername des Kontos, dessen Rezept abgerufen wird. Ohne Angabe wird das validierte Benutzerkonto verwendet.
     /// </param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <exception cref="KeyNotFoundException">
+    /// <exception cref="Exceptions.NotFoundException">
     /// Das validierte Benutzerkonto, das angegebene Kontoinhaber-Konto oder das Rezept wurde nicht gefunden.
     /// </exception>
     Task<RecipeDto> GetByIdAsync(Guid userId, Guid recipeId, string? ownerUsername = null, CancellationToken token = default);
@@ -57,7 +57,7 @@ public interface IRecipeService
     /// Optionaler Benutzername des Kontos, dessen Rezepte abgerufen werden. Ohne Angabe wird das validierte Benutzerkonto verwendet.
     /// </param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <exception cref="KeyNotFoundException">Das validierte Benutzerkonto oder das angegebene Kontoinhaber-Konto wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Das validierte Benutzerkonto oder das angegebene Kontoinhaber-Konto wurde nicht gefunden.</exception>
     Task<IReadOnlyList<RecipeDto>> GetAllAsync(Guid userId, string? ownerUsername = null, CancellationToken token = default);
 
     /// <summary>
@@ -68,7 +68,7 @@ public interface IRecipeService
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <returns>Das Rezept oder <see langword="null"/>, wenn kein Rezept mit diesem Namen existiert.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> ist <see langword="null"/>.</exception>
-    /// <exception cref="KeyNotFoundException">Das anfragende Benutzerkonto wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Das anfragende Benutzerkonto wurde nicht gefunden.</exception>
     Task<RecipeDto?> GetByNameAsync(Guid userId, string name, CancellationToken token = default);
 
     /// <summary>Ruft Rezepte ab, die der angegebenen Kategorie des validierten Kontos oder eines anderen Kontos zugeordnet sind.</summary>
@@ -80,7 +80,7 @@ public interface IRecipeService
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <returns>Die passenden Rezepte oder eine leere Liste, wenn keine Rezepte der Kategorie zugeordnet sind.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="categoryName"/> ist <see langword="null"/>.</exception>
-    /// <exception cref="KeyNotFoundException">
+    /// <exception cref="Exceptions.NotFoundException">
     /// Das validierte Benutzerkonto, das angegebene Kontoinhaber-Konto oder eine diesem Konto nicht zugeordnete Kategorie wurde nicht gefunden.
     /// </exception>
     Task<IReadOnlyList<RecipeDto>> GetByCategoryAsync(
@@ -98,7 +98,7 @@ public interface IRecipeService
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <returns>Die passenden Rezepte oder eine leere Liste, wenn keine Rezepte die Zutat enthalten.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="ingredientName"/> ist <see langword="null"/>.</exception>
-    /// <exception cref="KeyNotFoundException">
+    /// <exception cref="Exceptions.NotFoundException">
     /// Das validierte Benutzerkonto, das angegebene Kontoinhaber-Konto oder die Zutat wurde nicht gefunden.
     /// </exception>
     Task<IReadOnlyList<RecipeDto>> GetByIngredientAsync(
@@ -112,13 +112,13 @@ public interface IRecipeService
     /// <param name="recipe">Name des Rezepts, dessen Favoritenstatus umgeschaltet wird.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="ArgumentNullException"><paramref name="recipe"/> ist <see langword="null"/>.</exception>
-    /// <exception cref="KeyNotFoundException">Das Benutzerkonto oder das Rezept wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto oder das Rezept wurde nicht gefunden.</exception>
     Task FavoriteRecipeAsync(Guid userId, string recipe, CancellationToken token = default);
 
     /// <summary>Ruft die Favoriten des angegebenen Benutzers ab.</summary>
     /// <param name="userId">ID des Benutzerkontos, dessen Favoriten abgerufen werden.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <returns>Die Favoriten des Benutzers oder eine leere Liste, wenn keine Favoriten vorhanden sind.</returns>
-    /// <exception cref="KeyNotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
     Task<IReadOnlyList<RecipeDto>> GetFavoriteRecipesAsync(Guid userId, CancellationToken token = default);
 }

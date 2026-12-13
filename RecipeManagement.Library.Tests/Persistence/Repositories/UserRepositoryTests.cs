@@ -37,8 +37,8 @@ public class UserRepositoryTests : UnitTestBase
 
         // Assert
         await duplicate.Should().ThrowAsync<NameConflictException>();
-        await missingId.Should().ThrowAsync<KeyNotFoundException>();
-        await missingName.Should().ThrowAsync<KeyNotFoundException>();
+        await missingId.Should().ThrowAsync<NotFoundException>();
+        await missingName.Should().ThrowAsync<NotFoundException>();
     }
 
     [Test]
@@ -52,6 +52,6 @@ public class UserRepositoryTests : UnitTestBase
         var lookup = () => UserRepository.GetByIdAsync(user.Id, CancellationToken.None);
 
         // Assert
-        await lookup.Should().ThrowAsync<KeyNotFoundException>();
+        await lookup.Should().ThrowAsync<NotFoundException>();
     }
 }

@@ -22,7 +22,7 @@ public class UserServiceTests : IntegrationTestBase
         // Assert
         byId.Should().BeEquivalentTo(user);
         byUsername.Should().BeEquivalentTo(user);
-        await missingUser.Should().ThrowAsync<KeyNotFoundException>();
+        await missingUser.Should().ThrowAsync<NotFoundException>();
     }
 
     [Test]
@@ -42,9 +42,9 @@ public class UserServiceTests : IntegrationTestBase
         // Assert
         await blankUsername.Should().ThrowAsync<ArgumentException>();
         await duplicateUsername.Should().ThrowAsync<NameConflictException>();
-        await missingRequester.Should().ThrowAsync<KeyNotFoundException>();
-        await missingTarget.Should().ThrowAsync<KeyNotFoundException>();
-        await protectedAccount.Should().ThrowAsync<InvalidOperationException>()
+        await missingRequester.Should().ThrowAsync<NotFoundException>();
+        await missingTarget.Should().ThrowAsync<NotFoundException>();
+        await protectedAccount.Should().ThrowAsync<RuleViolationException>()
             .WithMessage("Cannot delete system account.");
     }
 }

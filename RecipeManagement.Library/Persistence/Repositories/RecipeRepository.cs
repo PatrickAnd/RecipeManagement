@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RecipeManagement.Library.Domain;
+using RecipeManagement.Library.Exceptions;
 
 namespace RecipeManagement.Library.Persistence.Repositories;
 
@@ -25,7 +26,7 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
                 .ThenInclude(ri => ri.Ingredient)
             .Include(r => r.Categories)
             .FirstOrDefaultAsync(r => r.Id == id && r.User.Id == userId, token)
-            ?? throw new KeyNotFoundException($"Recipe '{id}' was not found for this user.");
+            ?? throw new NotFoundException($"Recipe '{id}' was not found for this user.");
 
     public async Task<IReadOnlyList<Recipe>> GetAllAsync(Guid userId, CancellationToken token = default) =>
         await context.Recipes

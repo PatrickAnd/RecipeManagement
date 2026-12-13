@@ -2,6 +2,7 @@
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services.Mapping;
 using RecipeManagement.Library.Services.Validation;
+using RecipeManagement.Library.Exceptions;
 
 namespace RecipeManagement.Library.Services;
 
@@ -22,7 +23,7 @@ internal class UserService(IUserRepository repository, IUsernameValidator userna
         await repository.GetByIdAsync(id, token);
         var user = await repository.GetByUsernameAsync(targetUsername, token);
         if (user.IsSystemAccount)
-            throw new InvalidOperationException("Cannot delete system account.");
+            throw new RuleViolationException("Cannot delete system account.");
 
         await repository.DeleteAsync(user, token);
     }

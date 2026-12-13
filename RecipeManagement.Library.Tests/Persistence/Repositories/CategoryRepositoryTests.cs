@@ -57,8 +57,8 @@ public class CategoryRepositoryTests : UnitTestBase
         // Assert
         await duplicateAdd.Should().ThrowAsync<NameConflictException>();
         await duplicateUpdate.Should().ThrowAsync<NameConflictException>();
-        await missingId.Should().ThrowAsync<KeyNotFoundException>();
-        await wrongOwner.Should().ThrowAsync<KeyNotFoundException>();
+        await missingId.Should().ThrowAsync<NotFoundException>();
+        await wrongOwner.Should().ThrowAsync<NotFoundException>();
         missingName.Should().BeNull();
     }
 
@@ -76,7 +76,7 @@ public class CategoryRepositoryTests : UnitTestBase
         await CategoryRepository.DeleteAsync(unused, CancellationToken.None);
 
         // Assert
-        await deleteUsed.Should().ThrowAsync<InvalidOperationException>()
+        await deleteUsed.Should().ThrowAsync<RuleViolationException>()
             .WithMessage("*assigned to one or more recipes*");
         (await CategoryRepository.GetByIdAsync(Category.Id, User.Id, CancellationToken.None)).Should().NotBeNull();
         (await CategoryRepository.GetByNameAsync("unused", CancellationToken.None)).Should().BeNull();
