@@ -49,9 +49,14 @@ public class RecipeRepositoryTests : UnitTestBase
         // Act
         var result = await RecipeRepository.UpdateAsync(existing, updated, CancellationToken.None);
         var duplicateAdd = () => RecipeRepository.AddAsync(CopyRecipe(duplicateDomain), CancellationToken.None);
-        var duplicateUpdate = () => RecipeRepository.UpdateAsync(existing,
-            new Recipe(existing.Id, existing.User, duplicate.Name, "", ["Step"], existing.RecipeIngredients.ToList(), existing.Categories.ToList()),
-            CancellationToken.None);
+        // A failed save discards tracked entities, so the update loads its recipe again.
+        var duplicateUpdate = async () =>
+        {
+            var current = await RecipeRepository.GetByIdAsync(existing.Id, User.Id, CancellationToken.None);
+            await RecipeRepository.UpdateAsync(current,
+                new Recipe(current.Id, current.User, duplicate.Name, "", ["Step"], current.RecipeIngredients.ToList(), current.Categories.ToList()),
+                CancellationToken.None);
+        };
 
         // Assert
         result.Name.Should().Be("updated-repository-recipe");

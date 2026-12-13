@@ -46,7 +46,9 @@ public class CategoryRepositoryTests : UnitTestBase
 
         // Act
         var duplicateAdd = () => CategoryRepository.AddAsync(new Category(Guid.NewGuid(), owner, "CONFLICT-CATEGORY", ""));
-        var duplicateUpdate = () => CategoryRepository.UpdateAsync(other,
+        // A failed save discards tracked entities, so the update loads its category again.
+        var duplicateUpdate = async () => await CategoryRepository.UpdateAsync(
+            await CategoryRepository.GetByIdAsync(other.Id, User.Id, CancellationToken.None),
             new Category(other.Id, owner, existing.Name, ""));
         var missingId = () => CategoryRepository.GetByIdAsync(Guid.NewGuid(), User.Id, CancellationToken.None);
         var wrongOwner = () => CategoryRepository.GetByIdAsync(existing.Id, Guid.NewGuid(), CancellationToken.None);
@@ -61,19 +63,22 @@ public class CategoryRepositoryTests : UnitTestBase
     }
 
     [Test]
-    public async Task IsInUseChecksRecipeCategoryRelationship()
+    public async Task DeleteAsyncRejectsCategoryAssignedToRecipeAndKeepsIt()
     {
         // Arrange
         var unused = await CategoryRepository.AddAsync(new Category(Guid.NewGuid(),
             await UserRepository.GetByIdAsync(User.Id, CancellationToken.None), "unused", ""));
         await CreateRecipeAsync(User.Id, "category-use-recipe", Category.Id, Ingredient.Id);
+        var used = await CategoryRepository.GetByIdAsync(Category.Id, User.Id, CancellationToken.None);
 
         // Act
-        var used = await CategoryRepository.IsInUseAsync(Category.Id, CancellationToken.None);
-        var notUsed = await CategoryRepository.IsInUseAsync(unused.Id, CancellationToken.None);
+        var deleteUsed = () => CategoryRepository.DeleteAsync(used, CancellationToken.None);
+        await CategoryRepository.DeleteAsync(unused, CancellationToken.None);
 
         // Assert
-        used.Should().BeTrue();
-        notUsed.Should().BeFalse();
+        await deleteUsed.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("*assigned to one or more recipes*");
+        (await CategoryRepository.GetByIdAsync(Category.Id, User.Id, CancellationToken.None)).Should().NotBeNull();
+        (await CategoryRepository.GetByNameAsync("unused", CancellationToken.None)).Should().BeNull();
     }
 }

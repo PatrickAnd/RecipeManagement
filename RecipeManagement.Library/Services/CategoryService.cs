@@ -34,9 +34,6 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken token = default)
     {
         var category = await categoryRepo.GetByIdAsync(id, userId, token);
-        if (await categoryRepo.IsInUseAsync(id, token))
-            throw new InvalidOperationException($"Category '{category.Name}' is assigned to one or more recipes and cannot be deleted.");
-
         await categoryRepo.DeleteAsync(category, token);
     }
 

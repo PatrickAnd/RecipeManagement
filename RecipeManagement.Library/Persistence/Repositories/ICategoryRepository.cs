@@ -10,8 +10,6 @@ internal interface ICategoryRepository
 
     Task DeleteAsync(Category category, CancellationToken token = default);
 
-    Task<bool> IsInUseAsync(Guid categoryId, CancellationToken token = default);
-
     Task<Category> GetByIdAsync(Guid id, Guid userId, CancellationToken token = default);
 
     Task<ICollection<Category>> GetByIdsAsync(Guid userId, ICollection<Guid> ids, CancellationToken token = default);

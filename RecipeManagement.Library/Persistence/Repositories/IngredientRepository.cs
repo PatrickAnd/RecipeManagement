@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RecipeManagement.Library.Domain;
-using RecipeManagement.Library.Exceptions;
 
 namespace RecipeManagement.Library.Persistence.Repositories;
 
@@ -8,11 +7,9 @@ internal class IngredientRepository(RecipeDbContext context) : IIngredientReposi
 {
     public async Task<Ingredient> AddAsync(Ingredient ingredient, CancellationToken token = default)
     {
-        if (await NameExistsAsync(ingredient.Name, token))
-            throw new NameConflictException($"An ingredient named '{ingredient.Name}' already exists.");
-
         context.Ingredients.Add(ingredient);
-        await context.SaveChangesAsync(token);
+        await context.SaveChangesOrTranslateAsync(token,
+            nameConflictMessage: $"An ingredient named '{ingredient.Name}' already exists.");
         return ingredient;
     }
 
@@ -32,7 +29,4 @@ internal class IngredientRepository(RecipeDbContext context) : IIngredientReposi
         context.Ingredients.Remove(ingredient);
         await context.SaveChangesAsync(token);
     }
-
-    private async Task<bool> NameExistsAsync(string name, CancellationToken token = default) =>
-        await context.Ingredients.AnyAsync(i => i.Name == name, token);
 }

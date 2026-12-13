@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RecipeManagement.Library.Domain;
-using RecipeManagement.Library.Exceptions;
 
 namespace RecipeManagement.Library.Persistence.Repositories;
 
@@ -8,21 +7,15 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
 {
     public async Task<Recipe> AddAsync(Recipe recipe, CancellationToken token = default)
     {
-        if (await NameExistsAsync(recipe.Name, recipe.Id, token))
-            throw new NameConflictException($"A recipe named '{recipe.Name}' already exists.");
-
         context.Recipes.Add(recipe);
-        await context.SaveChangesAsync(token);
+        await context.SaveChangesOrTranslateAsync(token, nameConflictMessage: NameConflictMessage(recipe.Name));
         return recipe;
     }
 
     public async Task<Recipe> UpdateAsync(Recipe existingRecipe, Recipe updatedRecipe, CancellationToken token)
     {
-        if (await NameExistsAsync(updatedRecipe.Name, existingRecipe.Id, token))
-            throw new NameConflictException($"A recipe named '{updatedRecipe.Name}' already exists.");
-
         existingRecipe.UpdateFrom(updatedRecipe);
-        await context.SaveChangesAsync(token);
+        await context.SaveChangesOrTranslateAsync(token, nameConflictMessage: NameConflictMessage(updatedRecipe.Name));
         return existingRecipe;
     }
 
@@ -99,6 +92,5 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
             .Select(f => f.Recipe)
             .ToListAsync(token);
 
-    private async Task<bool> NameExistsAsync(string name, Guid ownId, CancellationToken token = default) =>
-        await context.Recipes.AnyAsync(r => r.Name == name && r.Id != ownId, token);
+    private static string NameConflictMessage(string name) => $"A recipe named '{name}' already exists.";
 }
