@@ -57,12 +57,7 @@ await databaseInitializer.InitializeAsync();
 
 Console.WriteLine("Rezeptverwaltung – Konsole");
 Console.Write("Benutzername: ");
-var username = Console.ReadLine()?.Trim();
-if (string.IsNullOrWhiteSpace(username))
-{
-    Console.WriteLine("Ein registrierter Benutzername ist erforderlich.");
-    return;
-}
+var username = Console.ReadLine() ?? string.Empty;
 
 UserDto user;
 try
@@ -96,7 +91,7 @@ while (true)
             await ShowCategoryMenuAsync(categoryService, user.Id);
             break;
         case OptionRecipes:
-            await ShowRecipeMenuAsync(recipeService, categoryService, ingredientService, user.Id);
+            await ShowRecipeMenuAsync(recipeService, user.Id);
             break;
         case OptionAdmin:
             if (await ShowAdminMenuAsync(userService, user.Id))
@@ -141,11 +136,11 @@ static async Task<bool> ShowAdminMenuAsync(IUserService userService, Guid curren
 static async Task CreateUserAsync(IUserService userService)
 {
     Console.Write("Neuer Benutzername: ");
-    var username = Console.ReadLine()?.Trim();
+    var username = Console.ReadLine() ?? string.Empty;
 
     try
     {
-        var user = await userService.CreateAsync(username ?? string.Empty);
+        var user = await userService.CreateAsync(username);
         Console.WriteLine($"Benutzer '{user.Username}' wurde angelegt. ID: {user.Id}");
     }
     catch (Exception exception) when (IsExpectedOperationException(exception))
@@ -157,12 +152,7 @@ static async Task CreateUserAsync(IUserService userService)
 static async Task<bool> DeleteUserAsync(IUserService userService, Guid currentUserId)
 {
     Console.Write("Zu löschender Benutzername: ");
-    var username = Console.ReadLine()?.Trim();
-    if (string.IsNullOrWhiteSpace(username))
-    {
-        Console.WriteLine("Ein Benutzername ist erforderlich.");
-        return false;
-    }
+    var username = Console.ReadLine() ?? string.Empty;
 
     try
     {
@@ -250,11 +240,7 @@ static async Task ShowCategoryMenuAsync(ICategoryService categoryService, Guid u
     }
 }
 
-static async Task ShowRecipeMenuAsync(
-    IRecipeService recipeService,
-    ICategoryService categoryService,
-    IIngredientService ingredientService,
-    Guid userId)
+static async Task ShowRecipeMenuAsync(IRecipeService recipeService, Guid userId)
 {
     while (true)
     {
@@ -275,7 +261,7 @@ static async Task ShowRecipeMenuAsync(
         switch (Console.ReadLine())
         {
             case OptionCreateRecipe:
-                await CreateRecipeAsync(recipeService, categoryService, ingredientService, userId);
+                await CreateRecipeAsync(recipeService, userId);
                 break;
             case OptionViewRecipeById:
                 await ViewRecipeAsync(recipeService, userId);
@@ -284,7 +270,7 @@ static async Task ShowRecipeMenuAsync(
                 await ViewRecipeByNameAsync(recipeService, userId);
                 break;
             case OptionUpdateRecipe:
-                await UpdateRecipeAsync(recipeService, categoryService, ingredientService, userId);
+                await UpdateRecipeAsync(recipeService, userId);
                 break;
             case OptionDeleteRecipe:
                 await DeleteRecipeAsync(recipeService, userId);
@@ -313,18 +299,14 @@ static async Task ShowRecipeMenuAsync(
     }
 }
 
-static async Task CreateRecipeAsync(
-    IRecipeService recipeService,
-    ICategoryService categoryService,
-    IIngredientService ingredientService,
-    Guid userId)
+static async Task CreateRecipeAsync(IRecipeService recipeService, Guid userId)
 {
+    var recipeDetails = ReadRecipeDetails();
+    if (recipeDetails is null)
+        return;
+
     try
     {
-        var recipeDetails = await ReadRecipeDetailsAsync(categoryService, ingredientService, userId);
-        if (recipeDetails is null)
-            return;
-
         var recipe = await recipeService.CreateAsync(userId, recipeDetails);
         Console.WriteLine($"Rezept erstellt. ID: {recipe.Id}");
     }
@@ -334,43 +316,54 @@ static async Task CreateRecipeAsync(
     }
 }
 
-static async Task<CreateRecipeDto?> ReadRecipeDetailsAsync(ICategoryService categoryService, IIngredientService ingredientService, Guid userId)
+static CreateRecipeDto? ReadRecipeDetails()
 {
     Console.Write("Rezeptname: ");
     var name = Console.ReadLine() ?? string.Empty;
     Console.Write("Beschreibung: ");
     var description = Console.ReadLine() ?? string.Empty;
 
-    var categoryNames = new List<string>();
-    while (true)
-    {
-        Console.Write($"Kategorie {categoryNames.Count + 1} (leer lassen, um abzuschließen): ");
-        var categoryName = Console.ReadLine();
-        if (string.IsNullOrWhiteSpace(categoryName))
-            break;
-
-        categoryNames.Add(categoryName);
-    }
-
-    if (categoryNames.Count == 0)
-    {
-        Console.WriteLine("Bitte mindestens eine Kategorie eingeben.");
+    var categoryIds = ReadIds("Kategorie-ID");
+    if (categoryIds is null)
         return null;
-    }
 
+    var recipeIngredients = ReadRecipeIngredients();
+    if (recipeIngredients is null)
+        return null;
+
+    var preparationSteps = ReadLines("Zubereitungsschritt");
+
+    return new CreateRecipeDto
+    {
+        Name = name,
+        Description = description,
+        Categories = categoryIds,
+        RecipeIngredients = recipeIngredients,
+        PreparationSteps = preparationSteps
+    };
+}
+
+static List<CreateRecipeIngredientDto>? ReadRecipeIngredients()
+{
     var units = Enum.GetValues<UnitDto>();
-    var ingredientEntries = new List<(string Name, decimal Quantity, UnitDto Unit)>();
+    var recipeIngredients = new List<CreateRecipeIngredientDto>();
     while (true)
     {
-        Console.Write($"Zutat {ingredientEntries.Count + 1} (leer lassen, um abzuschließen): ");
-        var ingredientName = Console.ReadLine();
-        if (string.IsNullOrWhiteSpace(ingredientName))
-            break;
+        Console.Write($"Zutat-ID {recipeIngredients.Count + 1} (leer lassen, um abzuschließen): ");
+        var input = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(input))
+            return recipeIngredients;
+
+        if (!Guid.TryParse(input, out var ingredientId))
+        {
+            Console.WriteLine($"'{input}' ist keine gültige ID.");
+            return null;
+        }
 
         Console.Write("Menge: ");
         if (!decimal.TryParse(Console.ReadLine(), NumberStyles.Number, CultureInfo.CurrentCulture, out var quantity))
         {
-            Console.WriteLine("Bitte eine gültige Menge eingeben.");
+            Console.WriteLine("Bitte eine Zahl als Menge eingeben.");
             return null;
         }
 
@@ -384,103 +377,50 @@ static async Task<CreateRecipeDto?> ReadRecipeDetailsAsync(ICategoryService cate
             return null;
         }
 
-        ingredientEntries.Add((ingredientName, quantity, units[unitChoice - 1]));
-    }
-
-    if (ingredientEntries.Count == 0)
-    {
-        Console.WriteLine("Bitte mindestens eine Zutat eingeben.");
-        return null;
-    }
-
-    var preparationSteps = new List<string>();
-    while (true)
-    {
-        Console.Write($"Zubereitungsschritt {preparationSteps.Count + 1} (leer lassen, um abzuschließen): ");
-        var preparationStep = Console.ReadLine();
-        if (string.IsNullOrWhiteSpace(preparationStep))
-            break;
-
-        preparationSteps.Add(preparationStep);
-    }
-
-    if (preparationSteps.Count == 0)
-    {
-        Console.WriteLine("Bitte mindestens einen Zubereitungsschritt eingeben.");
-        return null;
-    }
-
-    var categories = new List<CategoryDto>();
-    foreach (var categoryName in categoryNames)
-        categories.Add(await GetOrCreateCategoryAsync(categoryService, userId, categoryName));
-
-    var recipeIngredients = new List<CreateRecipeIngredientDto>();
-    foreach (var (ingredientName, quantity, unit) in ingredientEntries)
-    {
-        var ingredient = await GetOrCreateIngredientAsync(ingredientService, userId, ingredientName);
         recipeIngredients.Add(new CreateRecipeIngredientDto
         {
-            Ingredient = ingredient.Id,
+            Ingredient = ingredientId,
             Quantity = quantity,
-            Unit = unit
+            Unit = units[unitChoice - 1]
         });
     }
-
-    return new CreateRecipeDto
-    {
-        Name = name,
-        Description = description,
-        PreparationSteps = preparationSteps,
-        RecipeIngredients = recipeIngredients,
-        Categories = categories.Select(category => category.Id).ToArray()
-    };
 }
 
-static async Task<CategoryDto> GetOrCreateCategoryAsync(ICategoryService categoryService, Guid userId, string name)
+static List<Guid>? ReadIds(string label)
 {
-    var category = await categoryService.GetByNameAsync(userId, name);
-    if (category is not null)
+    var ids = new List<Guid>();
+    while (true)
     {
-        Console.WriteLine($"Kategorie '{category.Name}' ({category.Id}) wird wiederverwendet.");
-        return category;
-    }
+        Console.Write($"{label} {ids.Count + 1} (leer lassen, um abzuschließen): ");
+        var input = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(input))
+            return ids;
 
-    Console.Write("Kategoriebeschreibung: ");
-    var description = Console.ReadLine() ?? string.Empty;
-    category = await categoryService.CreateAsync(userId, new CreateCategoryDto
-    {
-        Name = name,
-        Description = description
-    });
-    Console.WriteLine($"Kategorie '{category.Name}' ({category.Id}) wurde erstellt.");
-    return category;
+        if (!Guid.TryParse(input, out var id))
+        {
+            Console.WriteLine($"'{input}' ist keine gültige ID.");
+            return null;
+        }
+
+        ids.Add(id);
+    }
 }
 
-static async Task<IngredientDto> GetOrCreateIngredientAsync(IIngredientService ingredientService, Guid userId, string name)
+static List<string> ReadLines(string label)
 {
-    var ingredient = await ingredientService.GetByNameAsync(userId, name);
-    if (ingredient is not null)
+    var lines = new List<string>();
+    while (true)
     {
-        Console.WriteLine($"Zutat '{ingredient.Name}' ({ingredient.Id}) wird wiederverwendet.");
-        return ingredient;
-    }
+        Console.Write($"{label} {lines.Count + 1} (leer lassen, um abzuschließen): ");
+        var line = Console.ReadLine();
+        if (string.IsNullOrWhiteSpace(line))
+            return lines;
 
-    Console.Write("Zutatenbeschreibung: ");
-    var description = Console.ReadLine() ?? string.Empty;
-    ingredient = await ingredientService.CreateAsync(userId, new CreateIngredientDto
-    {
-        Name = name,
-        Description = description
-    });
-    Console.WriteLine($"Zutat '{ingredient.Name}' ({ingredient.Id}) wurde erstellt.");
-    return ingredient;
+        lines.Add(line);
+    }
 }
 
-static async Task UpdateRecipeAsync(
-    IRecipeService recipeService,
-    ICategoryService categoryService,
-    IIngredientService ingredientService,
-    Guid userId)
+static async Task UpdateRecipeAsync(IRecipeService recipeService, Guid userId)
 {
     Console.Write("Rezept-ID: ");
     if (!Guid.TryParse(Console.ReadLine(), out var recipeId))
@@ -489,15 +429,12 @@ static async Task UpdateRecipeAsync(
         return;
     }
 
+    var recipeDetails = ReadRecipeDetails();
+    if (recipeDetails is null)
+        return;
+
     try
     {
-        var existingRecipe = await recipeService.GetByIdAsync(userId, recipeId);
-        Console.WriteLine($"'{existingRecipe.Name}' wird bearbeitet. Bitte die neuen Rezeptdaten eingeben.");
-
-        var recipeDetails = await ReadRecipeDetailsAsync(categoryService, ingredientService, userId);
-        if (recipeDetails is null)
-            return;
-
         var updatedRecipe = await recipeService.UpdateAsync(userId, recipeId, recipeDetails);
         Console.WriteLine($"Rezept aktualisiert. ID: {updatedRecipe.Id}");
     }
@@ -534,17 +471,7 @@ static async Task ViewAllRecipesAsync(IRecipeService recipeService, Guid userId)
     try
     {
         var recipes = await recipeService.GetAllAsync(userId, ownerUsername);
-        if (recipes.Count == 0)
-        {
-            Console.WriteLine("Für dieses Konto wurden keine Rezepte gefunden.");
-            return;
-        }
-
-        foreach (var recipe in recipes)
-        {
-            DisplayRecipe(recipe);
-            Console.WriteLine();
-        }
+        DisplayRecipes(recipes, "Für dieses Konto wurden keine Rezepte gefunden.");
     }
     catch (Exception exception) when (IsExpectedOperationException(exception))
     {
@@ -555,8 +482,8 @@ static async Task ViewAllRecipesAsync(IRecipeService recipeService, Guid userId)
 static string? ReadOptionalOwnerUsername()
 {
     Console.Write("Benutzername des Rezeptkontos (leer = eigenes Konto): ");
-    var ownerUsername = Console.ReadLine()?.Trim();
-    return string.IsNullOrEmpty(ownerUsername) ? null : ownerUsername;
+    var ownerUsername = Console.ReadLine();
+    return string.IsNullOrWhiteSpace(ownerUsername) ? null : ownerUsername;
 }
 
 static async Task ViewRecipesByCategoryAsync(IRecipeService recipeService, Guid userId)
@@ -661,14 +588,14 @@ static async Task ViewRecipeByNameAsync(IRecipeService recipeService, Guid userI
 
 static void DisplayRecipe(RecipeDto recipe)
 {
-    Console.WriteLine($"\n{recipe.Name}");
+    Console.WriteLine($"\n{recipe.Name} (ID: {recipe.Id})");
     Console.WriteLine("Kategorien:");
     foreach (var category in recipe.Categories)
-        Console.WriteLine($"- {category.Name}");
+        Console.WriteLine($"- {category.Name} (ID: {category.Id})");
 
     Console.WriteLine("Zutaten:");
     foreach (var ingredient in recipe.RecipeIngredients)
-        Console.WriteLine($"- {ingredient.Ingredient.Name}: {ingredient.Quantity} {UnitName(ingredient.Unit)}");
+        Console.WriteLine($"- {ingredient.Ingredient.Name}: {ingredient.Quantity} {UnitName(ingredient.Unit)} (ID: {ingredient.Ingredient.Id})");
 
     Console.WriteLine("Zubereitung:");
     foreach (var step in recipe.PreparationSteps)
