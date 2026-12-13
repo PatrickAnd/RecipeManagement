@@ -50,12 +50,20 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
             .Include(r => r.Categories)
             .FirstOrDefaultAsync(r => r.Name == name, token);
 
-    public async Task<IReadOnlyList<Recipe>> GetByCategoryAsync(Guid userId, string category, CancellationToken token = default) =>
+    public async Task<IReadOnlyList<Recipe>> GetByCategoryAsync(Guid userId, Category category, CancellationToken token = default) =>
         await context.Recipes
             .Include(r => r.RecipeIngredients)
                 .ThenInclude(ri => ri.Ingredient)
             .Include(r => r.Categories)
-            .Where(r => r.User.Id == userId && r.Categories.Any(c => c.Name == category))
+            .Where(r => r.User.Id == userId && r.Categories.Contains(category))
+            .ToListAsync(token);
+
+    public async Task<IReadOnlyList<Recipe>> GetByIngredientAsync(Guid userId, Ingredient ingredient, CancellationToken token = default) =>
+        await context.Recipes
+            .Include(r => r.RecipeIngredients)
+                .ThenInclude(ri => ri.Ingredient)
+            .Include(r => r.Categories)
+            .Where(r => r.User.Id == userId && r.RecipeIngredients.Any(ri => ri.Ingredient == ingredient))
             .ToListAsync(token);
 
     public async Task DeleteAsync(Recipe recipe, CancellationToken token = default)

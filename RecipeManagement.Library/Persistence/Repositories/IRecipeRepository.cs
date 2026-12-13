@@ -14,7 +14,9 @@ internal interface IRecipeRepository
 
     Task<Recipe?> GetByNameAsync(string name, CancellationToken token = default);
 
-    Task<IReadOnlyList<Recipe>> GetByCategoryAsync(Guid recipeOwnerId, string category, CancellationToken token);
+    Task<IReadOnlyList<Recipe>> GetByCategoryAsync(Guid recipeOwnerId, Category category, CancellationToken token);
+
+    Task<IReadOnlyList<Recipe>> GetByIngredientAsync(Guid recipeOwnerId, Ingredient ingredient, CancellationToken token);
 
     Task DeleteAsync(Recipe recipe, CancellationToken token);
 }

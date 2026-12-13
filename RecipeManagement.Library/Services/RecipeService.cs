@@ -67,10 +67,26 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<RecipeDto>> GetByCategoryAsync(Guid userId, string category, string? ownerUsername = null, CancellationToken token = default)
+    public async Task<IReadOnlyList<RecipeDto>> GetByCategoryAsync(Guid userId, string categoryName, string? ownerUsername = null, CancellationToken token = default)
     {
         var recipeOwnerId = await GetUser(userId, ownerUsername, token);
+        var category = await categoryRepo.GetByNameAsync(categoryName, token);
+        if(category == null || category.User.Id != recipeOwnerId)
+            throw new KeyNotFoundException($"Category '{categoryName}' was not found for this user.");
+
         var recipes = await recipeRepo.GetByCategoryAsync(recipeOwnerId, category, token);
+        return [.. recipes.Select(Mapper.ToDto)];
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<RecipeDto>> GetByIngredientAsync(Guid userId, string ingredientName, string? ownerUsername = null, CancellationToken token = default)
+    {
+        var recipeOwnerId = await GetUser(userId, ownerUsername, token);
+        var ingredient = await ingredientRepo.GetByNameAsync(ingredientName, token);
+        if (ingredient == null)
+            throw new KeyNotFoundException($"Ingredient '{ingredientName}' was not found for this user.");
+
+        var recipes = await recipeRepo.GetByIngredientAsync(recipeOwnerId, ingredient, token);
         return [.. recipes.Select(Mapper.ToDto)];
     }
 

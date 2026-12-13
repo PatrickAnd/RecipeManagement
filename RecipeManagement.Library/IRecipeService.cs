@@ -56,21 +56,6 @@ public interface IRecipeService
     /// <exception cref="KeyNotFoundException">Das validierte Benutzerkonto oder das angegebene Kontoinhaber-Konto wurde nicht gefunden.</exception>
     Task<IReadOnlyList<RecipeDto>> GetAllAsync(Guid userId, string? ownerUsername = null, CancellationToken token = default);
 
-    /// <summary>Ruft die Rezepte einer Kategorie für das validierte Benutzerkonto oder einen angegebenen Kontoinhaber ab.</summary>
-    /// <param name="userId">ID des Benutzerkontos, das den Zugriff anfragt.</param>
-    /// <param name="category">Name der Kategorie, nach der gefiltert wird.</param>
-    /// <param name="ownerUsername">
-    /// Optionaler Benutzername des Kontos, dessen Rezepte durchsucht werden. Ohne Angabe wird das validierte Benutzerkonto verwendet.
-    /// </param>
-    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <returns>Die Rezepte des Kontos, die der angegebenen Kategorie zugeordnet sind; andernfalls eine leere Liste.</returns>
-    /// <exception cref="KeyNotFoundException">Das validierte Benutzerkonto oder das angegebene Kontoinhaber-Konto wurde nicht gefunden.</exception>
-    Task<IReadOnlyList<RecipeDto>> GetByCategoryAsync(
-        Guid userId,
-        string category,
-        string? ownerUsername = null,
-        CancellationToken token = default);
-
     /// <summary>Ruft ein Rezept anhand seines Namens für den angegebenen Benutzer ab.</summary>
     /// <param name="userId">ID des Benutzerkontos, dem das Rezept zugeordnet ist.</param>
     /// <param name="name">Name des gesuchten Rezepts.</param>
@@ -78,4 +63,38 @@ public interface IRecipeService
     /// <returns>Das Rezept oder <see langword="null"/>, wenn kein Rezept mit diesem Namen existiert.</returns>
     /// <exception cref="Exceptions.AccessDeniedException">Ein Rezept mit diesem Namen existiert, gehört aber einem anderen Benutzer.</exception>
     Task<RecipeDto?> GetByNameAsync(Guid userId, string name, CancellationToken token = default);
+
+    /// <summary>Ruft Rezepte ab, die der angegebenen Kategorie des validierten Kontos oder eines anderen Kontos zugeordnet sind.</summary>
+    /// <param name="userId">ID des Benutzerkontos, das den Zugriff anfragt.</param>
+    /// <param name="categoryName">Name der Kategorie, nach der gefiltert wird.</param>
+    /// <param name="ownerUsername">
+    /// Optionaler Benutzername des Kontos, dessen Rezepte durchsucht werden. Ohne Angabe wird das validierte Benutzerkonto verwendet.
+    /// </param>
+    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
+    /// <returns>Die passenden Rezepte oder eine leere Liste, wenn keine Rezepte der Kategorie zugeordnet sind.</returns>
+    /// <exception cref="KeyNotFoundException">
+    /// Das validierte Benutzerkonto, das angegebene Kontoinhaber-Konto oder eine diesem Konto nicht zugeordnete Kategorie wurde nicht gefunden.
+    /// </exception>
+    Task<IReadOnlyList<RecipeDto>> GetByCategoryAsync(
+        Guid userId,
+        string categoryName,
+        string? ownerUsername = null,
+        CancellationToken token = default);
+
+    /// <summary>Ruft Rezepte des validierten Kontos oder eines angegebenen Kontos ab, die eine Zutat enthalten.</summary>
+    /// <param name="userId">ID des Benutzerkontos, das den Zugriff anfragt.</param>
+    /// <param name="ingredientName">Name der global verfügbaren Zutat, nach der gefiltert wird.</param>
+    /// <param name="ownerUsername">
+    /// Optionaler Benutzername des Kontos, dessen Rezepte durchsucht werden. Ohne Angabe wird das validierte Benutzerkonto verwendet.
+    /// </param>
+    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
+    /// <returns>Die passenden Rezepte oder eine leere Liste, wenn keine Rezepte die Zutat enthalten.</returns>
+    /// <exception cref="KeyNotFoundException">
+    /// Das validierte Benutzerkonto, das angegebene Kontoinhaber-Konto oder die Zutat wurde nicht gefunden.
+    /// </exception>
+    Task<IReadOnlyList<RecipeDto>> GetByIngredientAsync(
+        Guid userId,
+        string ingredientName,
+        string? ownerUsername = null,
+        CancellationToken token = default);
 }
