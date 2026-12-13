@@ -1,10 +1,28 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using RecipeManagement.Library.Domain;
 
 namespace RecipeManagement.Library.Persistence;
 
 internal class DatabaseInitializer(RecipeDbContext context) : IDatabaseInitializer
 {
+    private const string AdminAccount = "admin";
+
     /// <inheritdoc />
-    public async Task InitializeAsync(CancellationToken token = default) =>
+    public async Task InitializeAsync(CancellationToken token = default)
+    {
         await context.Database.MigrateAsync(token);
+
+        var adminAccount = await context.Users.FirstOrDefaultAsync(user => user.Username == AdminAccount, token);
+
+        if (adminAccount == null)
+        {
+            context.Users.Add(new User(AdminAccount) { IsSystemAccount = true });
+            await context.SaveChangesAsync(token);
+        }
+        else if(!adminAccount.IsSystemAccount)
+        {
+            adminAccount.IsSystemAccount = true;
+            await context.SaveChangesAsync(token);
+        }
+    }
 }

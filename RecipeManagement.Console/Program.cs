@@ -166,11 +166,11 @@ static async Task<bool> DeleteUserAsync(IUserService userService, Guid currentUs
 
     try
     {
-        var user = await userService.GetByUsernameAsync(username);
-        await userService.DeleteAsync(user.Id);
-        Console.WriteLine($"Benutzer '{user.Username}' wurde gelöscht.");
+        var userToDelete = await userService.GetByUsernameAsync(username);
+        await userService.DeleteAsync(currentUserId, username);
+        Console.WriteLine($"Benutzer '{userToDelete.Username}' wurde gelöscht.");
 
-        if (user.Id == currentUserId)
+        if (userToDelete.Id == currentUserId)
         {
             Console.WriteLine("Das eigene Benutzerkonto wurde gelöscht. Die Anwendung wird beendet.");
             return true;
@@ -865,4 +865,4 @@ static string UnitName(UnitDto unit) => unit switch
 };
 
 static bool IsExpectedOperationException(Exception exception) =>
-    exception is ArgumentException or NameConflictException or KeyNotFoundException or AccessDeniedException;
+    exception is ArgumentException or NameConflictException or KeyNotFoundException or AccessDeniedException or InvalidOperationException;

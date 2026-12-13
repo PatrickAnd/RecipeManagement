@@ -17,8 +17,15 @@ internal class UserService(IUserRepository repository) : IUserService
     }
 
     /// <inheritdoc />
-    public async Task DeleteAsync(Guid id, CancellationToken token = default) =>
-        await repository.DeleteAsync(id, token);
+    public async Task DeleteAsync(Guid id, string username, CancellationToken token = default)
+    {
+        await repository.GetByIdAsync(id, token);
+        var user = await repository.GetByUsernameAsync(username, token);
+        if (user.IsSystemAccount)
+            throw new InvalidOperationException("Cannot delete system account.");
+
+        await repository.DeleteAsync(user, token);
+    }
 
     /// <inheritdoc />
     public async Task<UserDto> GetAsync(Guid id, CancellationToken token = default)

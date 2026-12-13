@@ -8,6 +8,8 @@ internal class User
 
     public Guid Id { get; init; }
 
+    public bool IsSystemAccount { get; set; }
+
     public string Username { get; init; } = string.Empty;
 
     public ICollection<Recipe> Recipes { get; init; } = [];
