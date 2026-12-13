@@ -4,7 +4,7 @@ namespace RecipeManagement.Library;
 
 public interface IIngredientService
 {
-    Task<IngredientDto> CreateAsync(Guid userId, IngredientDto ingredient, CancellationToken cancellationToken = default);
+    Task<IngredientDto> CreateAsync(Guid userId, CreateIngredientDto ingredient, CancellationToken cancellationToken = default);
 
     Task<IngredientDto?> GetByNameAsync(Guid userId, string name, CancellationToken cancellationToken = default);
 }

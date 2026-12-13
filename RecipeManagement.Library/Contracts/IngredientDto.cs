@@ -1,10 +1,8 @@
 ﻿namespace RecipeManagement.Library.Contracts;
 
-public class IngredientDto
+/// <summary>Enthält die Eingabe- oder Ergebnisdaten einer Zutat.</summary>
+public class IngredientDto : CreateIngredientDto
 {
+    /// <summary>Ruft die eindeutige ID der Zutat ab.</summary>
     public Guid Id { get; internal set; }
-
-    public string Name { get; set; } = string.Empty;
-
-    public string Description { get; set; } = string.Empty;
 }

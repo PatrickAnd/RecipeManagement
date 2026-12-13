@@ -37,7 +37,7 @@ internal static class Mapper
         _ => throw new ArgumentOutOfRangeException(nameof(dto), dto, null)
     };
 
-    public static Ingredient ToDomain(IngredientDto dto) =>
+    public static Ingredient ToDomain(CreateIngredientDto dto) =>
         new()
         {
             Name = dto.Name,

@@ -6,7 +6,7 @@ namespace RecipeManagement.Library.Services;
 
 internal class IngredientService(IIngredientRepository ingredientRepo, IUserRepository userRepo) : IIngredientService
 {
-    public async Task<IngredientDto> CreateAsync(Guid userId, IngredientDto dto, CancellationToken cancellationToken)
+    public async Task<IngredientDto> CreateAsync(Guid userId, CreateIngredientDto dto, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(dto.Name))
             throw new ArgumentException("Ingredient name cannot be blank.", nameof(dto));
