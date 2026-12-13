@@ -4,11 +4,11 @@ namespace RecipeManagement.Library.Persistence.Repositories;
 
 internal interface IUserRepository
 {
-    Task<User> AddAsync(User user, CancellationToken cancellationToken);
+    Task<User> AddAsync(User user, CancellationToken token);
 
-    Task<User> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+    Task<User> GetByIdAsync(Guid id, CancellationToken token);
 
-    Task<User> GetByUsernameAsync(string username, CancellationToken cancellationToken);
+    Task<User> GetByUsernameAsync(string username, CancellationToken token);
 
-    Task DeleteAsync(Guid id, CancellationToken cancellationToken);
+    Task DeleteAsync(Guid id, CancellationToken token);
 }

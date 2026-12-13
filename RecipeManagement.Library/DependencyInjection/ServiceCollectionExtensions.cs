@@ -12,6 +12,8 @@ namespace RecipeManagement.Library.DependencyInjection;
 public static class ServiceCollectionExtensions
 {
     /// <summary>Registriert die Rezeptverwaltungsdienste und konfiguriert die SQLite-Persistenz.</summary>
+    /// <param name="services">Der Dienstesammlung, der die Bibliotheksdienste hinzugefügt werden.</param>
+    /// <param name="configure">Aktion zum Festlegen der Persistenzoptionen.</param>
     public static IServiceCollection AddRecipeManagement(this IServiceCollection services, Action<PersistenceOptions> configure)
     {
         services.Configure(configure)

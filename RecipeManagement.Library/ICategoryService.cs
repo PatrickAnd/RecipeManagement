@@ -6,27 +6,43 @@ namespace RecipeManagement.Library;
 public interface ICategoryService
 {
     /// <summary>Legt für den angegebenen Benutzer eine Kategorie an.</summary>
+    /// <param name="userId">ID des Benutzerkontos, dem die Kategorie zugeordnet wird.</param>
+    /// <param name="category">Daten der anzulegenden Kategorie.</param>
+    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="ArgumentException">Der Kategoriename ist leer oder besteht nur aus Leerraum.</exception>
     /// <exception cref="KeyNotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.NameConflictException">Eine Kategorie mit diesem Namen ist bereits vorhanden.</exception>
-    Task<CategoryDto> CreateAsync(Guid userId, CreateCategoryDto category, CancellationToken cancellationToken = default);
+    Task<CategoryDto> CreateAsync(Guid userId, CreateCategoryDto category, CancellationToken token = default);
 
     /// <summary>Ändert die angegebene Kategorie des Benutzers.</summary>
+    /// <param name="userId">ID des Benutzerkontos, dem die Kategorie zugeordnet ist.</param>
+    /// <param name="categoryId">ID der zu ändernden Kategorie.</param>
+    /// <param name="category">Neue Daten der Kategorie.</param>
+    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="ArgumentException">Der Kategoriename ist leer oder besteht nur aus Leerraum.</exception>
     /// <exception cref="KeyNotFoundException">Das Benutzerkonto oder die eigene Kategorie wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.NameConflictException">Eine Kategorie mit diesem Namen ist bereits vorhanden.</exception>
-    Task<CategoryDto> UpdateAsync(Guid userId, Guid categoryId, CreateCategoryDto category, CancellationToken cancellationToken = default);
+    Task<CategoryDto> UpdateAsync(Guid userId, Guid categoryId, CreateCategoryDto category, CancellationToken token = default);
 
     /// <summary>Löscht die angegebene Kategorie des Benutzers.</summary>
+    /// <param name="userId">ID des Benutzerkontos, dem die Kategorie zugeordnet ist.</param>
+    /// <param name="categoryId">ID der zu löschenden Kategorie.</param>
+    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="KeyNotFoundException">Die Kategorie wurde nicht gefunden oder gehört nicht zum Benutzer.</exception>
-    Task DeleteAsync(Guid userId, Guid categoryId, CancellationToken cancellationToken = default);
+    Task DeleteAsync(Guid userId, Guid categoryId, CancellationToken token = default);
 
     /// <summary>Ruft eine Kategorie anhand ihrer ID für den angegebenen Benutzer ab.</summary>
+    /// <param name="userId">ID des Benutzerkontos, dem die Kategorie zugeordnet ist.</param>
+    /// <param name="categoryId">ID der abzurufenden Kategorie.</param>
+    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="KeyNotFoundException">Die Kategorie wurde nicht gefunden oder gehört nicht zum Benutzer.</exception>
-    Task<CategoryDto> GetAsync(Guid userId, Guid categoryId, CancellationToken cancellationToken = default);
+    Task<CategoryDto> GetAsync(Guid userId, Guid categoryId, CancellationToken token = default);
 
     /// <summary>Ruft eine Kategorie anhand ihres Namens für den angegebenen Benutzer ab.</summary>
+    /// <param name="userId">ID des Benutzerkontos, dem die Kategorie zugeordnet ist.</param>
+    /// <param name="name">Name der gesuchten Kategorie.</param>
+    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <returns>Die Kategorie oder <see langword="null"/>, wenn keine Kategorie mit diesem Namen existiert.</returns>
     /// <exception cref="Exceptions.AccessDeniedException">Eine Kategorie mit diesem Namen existiert, gehört aber einem anderen Benutzer.</exception>
-    Task<CategoryDto?> GetByNameAsync(Guid userId, string name, CancellationToken cancellationToken = default);
+    Task<CategoryDto?> GetByNameAsync(Guid userId, string name, CancellationToken token = default);
 }

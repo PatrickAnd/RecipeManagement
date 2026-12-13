@@ -25,7 +25,7 @@ await scope.ServiceProvider
 var benutzerService = scope.ServiceProvider.GetRequiredService<IUserService>();
 ```
 
-`ServiceCollectionExtensions.AddRecipeManagement(IServiceCollection, Action<PersistenceOptions>)` registriert die Services und die SQLite-Persistenz. `PersistenceOptions.ConnectionString` enthält die SQLite-Verbindungszeichenfolge. `IDatabaseInitializer.InitializeAsync(CancellationToken)` wendet ausstehende EF-Core-Migrationen an. Diese Initialisierung ist der einzige direkte Bibliothekszugriff außerhalb der Serviceschnittstellen.
+`ServiceCollectionExtensions.AddRecipeManagement(IServiceCollection, Action<PersistenceOptions>)` registriert die Services und die SQLite-Persistenz. `PersistenceOptions.ConnectionString` enthält die SQLite-Verbindungszeichenfolge. `IDatabaseInitializer.InitializeAsync(token)` wendet ausstehende EF-Core-Migrationen an. Diese Initialisierung ist der einzige direkte Bibliothekszugriff außerhalb der Serviceschnittstellen.
 
 Alle Service-Methoden sind asynchron und akzeptieren optional einen `CancellationToken`.
 

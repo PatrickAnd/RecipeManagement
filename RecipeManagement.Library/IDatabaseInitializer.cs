@@ -4,5 +4,6 @@
 public interface IDatabaseInitializer
 {
     /// <summary>Wendet ausstehende Datenbankmigrationen an.</summary>
-    Task InitializeAsync(CancellationToken cancellationToken = default);
+    /// <param name="token">Token zum Abbrechen der Initialisierung.</param>
+    Task InitializeAsync(CancellationToken token = default);
 }

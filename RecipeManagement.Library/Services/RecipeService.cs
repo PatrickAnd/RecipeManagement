@@ -10,66 +10,52 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
     ICategoryRepository categoryRepo, IIngredientRepository ingredientRepo) : IRecipeService
 {
     /// <inheritdoc />
-    public async Task<RecipeDto> CreateAsync(Guid userId, CreateRecipeDto dto, CancellationToken cancellationToken = default)
+    public async Task<RecipeDto> CreateAsync(Guid userId, CreateRecipeDto dto, CancellationToken token = default)
     {
-        var recipe = await BuildRecipeAsync(userId, dto, cancellationToken: cancellationToken);
-        var createdRecipe = await recipeRepo.AddAsync(recipe, cancellationToken);
+        var recipe = await BuildRecipeAsync(userId, dto, token: token);
+        var createdRecipe = await recipeRepo.AddAsync(recipe, token);
         return Mapper.ToDto(createdRecipe);
     }
 
     /// <inheritdoc />
-    public async Task<RecipeDto> UpdateAsync(Guid userId, Guid id, CreateRecipeDto recipe, CancellationToken cancellationToken = default)
+    public async Task<RecipeDto> UpdateAsync(Guid userId, Guid id, CreateRecipeDto recipe, CancellationToken token = default)
     {
-        var existingRecipe = await recipeRepo.GetByIdAsync(id, userId, cancellationToken);
+        var existingRecipe = await recipeRepo.GetByIdAsync(id, userId, token);
 
-        var updatedRecipe = await BuildRecipeAsync(userId, recipe, id, cancellationToken);
-        var savedRecipe = await recipeRepo.UpdateAsync(existingRecipe, updatedRecipe, cancellationToken);
+        var updatedRecipe = await BuildRecipeAsync(userId, recipe, id, token);
+        var savedRecipe = await recipeRepo.UpdateAsync(existingRecipe, updatedRecipe, token);
         return Mapper.ToDto(savedRecipe);
     }
 
     /// <inheritdoc />
-    public async Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(Guid userId, Guid id, CancellationToken token = default)
     {
-        var recipe = await recipeRepo.GetByIdAsync(id, userId, cancellationToken);
-        await recipeRepo.DeleteAsync(recipe, cancellationToken);
+        var recipe = await recipeRepo.GetByIdAsync(id, userId, token);
+        await recipeRepo.DeleteAsync(recipe, token);
     }
 
     /// <inheritdoc />
-    public async Task<RecipeDto> GetByIdAsync(Guid userId, Guid id, string? ownerUsername = null, CancellationToken cancellationToken = default)
+    public async Task<RecipeDto> GetByIdAsync(Guid userId, Guid id, string? ownerUsername = null, CancellationToken token = default)
     {
-        await userRepo.GetByIdAsync(userId, cancellationToken);
-        var recipeOwnerId = userId;
-        if (ownerUsername != null)
-        {
-            var owner = await userRepo.GetByUsernameAsync(ownerUsername, cancellationToken);
-            recipeOwnerId = owner.Id;
-        }
-
-        var recipe = await recipeRepo.GetByIdAsync(id, recipeOwnerId, cancellationToken);
+        var recipeOwnerId = await GetUser(userId, ownerUsername, token);
+        var recipe = await recipeRepo.GetByIdAsync(id, recipeOwnerId, token);
 
         return Mapper.ToDto(recipe);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<RecipeDto>> GetAllAsync(Guid userId, string? ownerUsername = null, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<RecipeDto>> GetAllAsync(Guid userId, string? ownerUsername = null, CancellationToken token = default)
     {
-        await userRepo.GetByIdAsync(userId, cancellationToken);
-        var recipeOwnerId = userId;
-        if (ownerUsername != null)
-        {
-            var owner = await userRepo.GetByUsernameAsync(ownerUsername, cancellationToken);
-            recipeOwnerId = owner.Id;
-        }
-
-        var recipes = await recipeRepo.GetAllAsync(recipeOwnerId, cancellationToken);
+        var recipeOwnerId = await GetUser(userId, ownerUsername, token);
+        var recipes = await recipeRepo.GetAllAsync(recipeOwnerId, token);
 
         return [.. recipes.Select(Mapper.ToDto)];
     }
 
     /// <inheritdoc />
-    public async Task<RecipeDto?> GetByNameAsync(Guid userId, string name, CancellationToken cancellationToken = default)
+    public async Task<RecipeDto?> GetByNameAsync(Guid userId, string name, CancellationToken token = default)
     {
-        var recipe = await recipeRepo.GetByNameAsync(name, cancellationToken);
+        var recipe = await recipeRepo.GetByNameAsync(name, token);
 
         if (recipe == null)
             return null;
@@ -116,14 +102,14 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         if (dto.Categories.Count == 0)
             throw new ArgumentException("Recipe must have at least one category.", nameof(dto));
 
-        var user = await userRepo.GetByIdAsync(userId, cancellationToken);
-        var categories = await categoryRepo.GetByIdsAsync(userId, [.. dto.Categories], cancellationToken);
+        var user = await userRepo.GetByIdAsync(userId, token);
+        var categories = await categoryRepo.GetByIdsAsync(userId, [.. dto.Categories], token);
         if (categories.Count != dto.Categories.Distinct().Count())
             throw new ArgumentException(
                 "One or more categories do not exist or do not belong to this user.", nameof(dto));
 
         var ingredients = await ingredientRepo.GetByIdsAsync(
-            [.. dto.RecipeIngredients.Select(i => i.Ingredient)], cancellationToken);
+            [.. dto.RecipeIngredients.Select(i => i.Ingredient)], token);
         if (ingredients.Count != dto.RecipeIngredients.Select(i => i.Ingredient).Distinct().Count())
             throw new ArgumentException("One or more ingredients do not exist.", nameof(dto));
 
