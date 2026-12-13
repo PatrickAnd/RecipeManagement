@@ -19,4 +19,8 @@ internal interface IRecipeRepository
     Task<IReadOnlyList<Recipe>> GetByIngredientAsync(Guid recipeOwnerId, Ingredient ingredient, CancellationToken token);
 
     Task DeleteAsync(Recipe recipe, CancellationToken token);
+
+    Task ToggleFavorite(Recipe recipe, User user, CancellationToken token);
+
+    Task<IEnumerable<Recipe>> GetFavoriteRecipesAsync(User user, CancellationToken token);
 }

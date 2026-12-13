@@ -13,9 +13,6 @@ public partial class Initial : Migration
     private const string RecipesTable = "Recipes";
     private const string CategoryRecipeTable = "CategoryRecipe";
     private const string RecipeIngredientTable = "RecipeIngredient";
-
-    private const string Identifier = "Id";
-    private const string TextType = "TEXT";
     private const string Collation = "NOCASE";
 
     /// <inheritdoc />
@@ -25,9 +22,9 @@ public partial class Initial : Migration
             name: IngredientsTable,
             columns: table => new
             {
-                Id = table.Column<Guid>(type: TextType, nullable: false),
-                Name = table.Column<string>(type: TextType, nullable: false, collation: Collation),
-                Description = table.Column<string>(type: TextType, nullable: false)
+                Id = table.Column<Guid>(type: Constants.TextType, nullable: false),
+                Name = table.Column<string>(type: Constants.TextType, nullable: false, collation: Collation),
+                Description = table.Column<string>(type: Constants.TextType, nullable: false)
             },
             constraints: table => table.PrimaryKey("PK_Ingredients", x => x.Id));
 
@@ -35,8 +32,8 @@ public partial class Initial : Migration
             name: UsersTable,
             columns: table => new
             {
-                Id = table.Column<Guid>(type: TextType, nullable: false),
-                Username = table.Column<string>(type: TextType, nullable: false, collation: Collation)
+                Id = table.Column<Guid>(type: Constants.TextType, nullable: false),
+                Username = table.Column<string>(type: Constants.TextType, nullable: false, collation: Collation)
             },
             constraints: table => table.PrimaryKey("PK_Users", x => x.Id));
 
@@ -44,10 +41,10 @@ public partial class Initial : Migration
             name: CategoriesTable,
             columns: table => new
             {
-                Id = table.Column<Guid>(type: TextType, nullable: false),
-                UserId = table.Column<Guid>(type: TextType, nullable: false),
-                Name = table.Column<string>(type: TextType, nullable: false, collation: Collation),
-                Description = table.Column<string>(type: TextType, nullable: false)
+                Id = table.Column<Guid>(type: Constants.TextType, nullable: false),
+                UserId = table.Column<Guid>(type: Constants.TextType, nullable: false),
+                Name = table.Column<string>(type: Constants.TextType, nullable: false, collation: Collation),
+                Description = table.Column<string>(type: Constants.TextType, nullable: false)
             },
             constraints: table =>
             {
@@ -56,7 +53,7 @@ public partial class Initial : Migration
                     name: "FK_Categories_Users_UserId",
                     column: x => x.UserId,
                     principalTable: UsersTable,
-                    principalColumn: Identifier,
+                    principalColumn: Constants.Identifier,
                     onDelete: ReferentialAction.Cascade);
             });
 
@@ -64,11 +61,11 @@ public partial class Initial : Migration
             name: RecipesTable,
             columns: table => new
             {
-                Id = table.Column<Guid>(type: TextType, nullable: false),
-                UserId = table.Column<Guid>(type: TextType, nullable: false),
-                Name = table.Column<string>(type: TextType, nullable: false, collation: Collation),
-                Description = table.Column<string>(type: TextType, nullable: false),
-                PreparationSteps = table.Column<string>(type: TextType, nullable: false)
+                Id = table.Column<Guid>(type: Constants.TextType, nullable: false),
+                UserId = table.Column<Guid>(type: Constants.TextType, nullable: false),
+                Name = table.Column<string>(type: Constants.TextType, nullable: false, collation: Collation),
+                Description = table.Column<string>(type: Constants.TextType, nullable: false),
+                PreparationSteps = table.Column<string>(type: Constants.TextType, nullable: false)
             },
             constraints: table =>
             {
@@ -77,7 +74,7 @@ public partial class Initial : Migration
                     name: "FK_Recipes_Users_UserId",
                     column: x => x.UserId,
                     principalTable: UsersTable,
-                    principalColumn: Identifier,
+                    principalColumn: Constants.Identifier,
                     onDelete: ReferentialAction.Cascade);
             });
 
@@ -85,8 +82,8 @@ public partial class Initial : Migration
             name: CategoryRecipeTable,
             columns: table => new
             {
-                CategoriesId = table.Column<Guid>(type: TextType, nullable: false),
-                RecipeId = table.Column<Guid>(type: TextType, nullable: false)
+                CategoriesId = table.Column<Guid>(type: Constants.TextType, nullable: false),
+                RecipeId = table.Column<Guid>(type: Constants.TextType, nullable: false)
             },
             constraints: table =>
             {
@@ -95,13 +92,13 @@ public partial class Initial : Migration
                     name: "FK_CategoryRecipe_Categories_CategoriesId",
                     column: x => x.CategoriesId,
                     principalTable: CategoriesTable,
-                    principalColumn: Identifier,
+                    principalColumn: Constants.Identifier,
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
                     name: "FK_CategoryRecipe_Recipes_RecipeId",
                     column: x => x.RecipeId,
                     principalTable: RecipesTable,
-                    principalColumn: Identifier,
+                    principalColumn: Constants.Identifier,
                     onDelete: ReferentialAction.Cascade);
             });
 
@@ -109,11 +106,11 @@ public partial class Initial : Migration
             name: RecipeIngredientTable,
             columns: table => new
             {
-                Id = table.Column<Guid>(type: TextType, nullable: false),
-                IngredientId = table.Column<Guid>(type: TextType, nullable: false),
-                Quantity = table.Column<decimal>(type: TextType, nullable: false),
+                Id = table.Column<Guid>(type: Constants.TextType, nullable: false),
+                IngredientId = table.Column<Guid>(type: Constants.TextType, nullable: false),
+                Quantity = table.Column<decimal>(type: Constants.TextType, nullable: false),
                 Unit = table.Column<int>(type: "INTEGER", nullable: false),
-                RecipeId = table.Column<Guid>(type: TextType, nullable: false)
+                RecipeId = table.Column<Guid>(type: Constants.TextType, nullable: false)
             },
             constraints: table =>
             {
@@ -122,13 +119,13 @@ public partial class Initial : Migration
                     name: "FK_RecipeIngredient_Ingredients_IngredientId",
                     column: x => x.IngredientId,
                     principalTable: IngredientsTable,
-                    principalColumn: Identifier,
+                    principalColumn: Constants.Identifier,
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
                     name: "FK_RecipeIngredient_Recipes_RecipeId",
                     column: x => x.RecipeId,
                     principalTable: RecipesTable,
-                    principalColumn: Identifier,
+                    principalColumn: Constants.Identifier,
                     onDelete: ReferentialAction.Cascade);
             });
 

@@ -27,6 +27,8 @@ const string OptionDeleteRecipe = "5";
 const string OptionViewAllRecipes = "6";
 const string OptionViewRecipesByCategory = "7";
 const string OptionViewRecipesByIngredient = "8";
+const string OptionFavoriteRecipe = "9";
+const string OptionViewFavoriteRecipes = "10";
 
 var databasePath = args.Length > 0
     ? Path.GetFullPath(args[0])
@@ -191,6 +193,8 @@ static async Task ShowRecipeMenuAsync(
         Console.WriteLine($"{OptionViewAllRecipes}. Alle Rezepte eines Kontos anzeigen");
         Console.WriteLine($"{OptionViewRecipesByCategory}. Rezepte nach Kategorie anzeigen");
         Console.WriteLine($"{OptionViewRecipesByIngredient}. Rezepte nach Zutat anzeigen");
+        Console.WriteLine($"{OptionFavoriteRecipe}. Favoritenstatus eines Rezepts umschalten");
+        Console.WriteLine($"{OptionViewFavoriteRecipes}. Favoriten anzeigen");
         Console.WriteLine($"{OptionBack}. Zurück zum Hauptmenü");
         Console.Write("Rezeptoption auswählen: ");
 
@@ -219,6 +223,12 @@ static async Task ShowRecipeMenuAsync(
                 break;
             case OptionViewRecipesByIngredient:
                 await ViewRecipesByIngredientAsync(recipeService, userId);
+                break;
+            case OptionFavoriteRecipe:
+                await FavoriteRecipeAsync(recipeService, userId);
+                break;
+            case OptionViewFavoriteRecipes:
+                await ViewFavoriteRecipesAsync(recipeService, userId);
                 break;
             case OptionBack:
                 return;
@@ -506,6 +516,35 @@ static async Task ViewRecipesByIngredientAsync(IRecipeService recipeService, Gui
     catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Rezepte konnten nicht abgerufen werden: {exception.Message}");
+    }
+}
+
+static async Task FavoriteRecipeAsync(IRecipeService recipeService, Guid userId)
+{
+    Console.Write("Rezeptname: ");
+    var recipeName = Console.ReadLine() ?? string.Empty;
+
+    try
+    {
+        await recipeService.FavoriteRecipe(userId, recipeName);
+        Console.WriteLine($"Favoritenstatus für Rezept '{recipeName}' wurde umgeschaltet.");
+    }
+    catch (Exception exception) when (IsExpectedOperationException(exception))
+    {
+        Console.WriteLine($"Favoritenstatus konnte nicht geändert werden: {exception.Message}");
+    }
+}
+
+static async Task ViewFavoriteRecipesAsync(IRecipeService recipeService, Guid userId)
+{
+    try
+    {
+        var recipes = await recipeService.GetFavoriteRecipes(userId);
+        DisplayRecipes(recipes, "Es wurden keine Favoriten gefunden.");
+    }
+    catch (Exception exception) when (IsExpectedOperationException(exception))
+    {
+        Console.WriteLine($"Favoriten konnten nicht abgerufen werden: {exception.Message}");
     }
 }
 

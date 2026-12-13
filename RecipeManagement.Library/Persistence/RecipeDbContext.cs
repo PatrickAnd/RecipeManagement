@@ -15,6 +15,8 @@ internal class RecipeDbContext(DbContextOptions<RecipeDbContext> options) : DbCo
 
     public DbSet<Category> Categories => Set<Category>();
 
+    public DbSet<RecipeFavorite> FavoriteRecipes => Set<RecipeFavorite>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<User>()
@@ -36,6 +38,14 @@ internal class RecipeDbContext(DbContextOptions<RecipeDbContext> options) : DbCo
         modelBuilder.Entity<Recipe>()
             .Property(r => r.Name)
             .UseCollation(CaseInsensitive);
+
+        modelBuilder.Entity<RecipeFavorite>()
+            .Property(r => r.Id)
+            .ValueGeneratedOnAdd();
+
+        modelBuilder.Entity<RecipeFavorite>()
+            .HasIndex(f => new { f.UserId, f.RecipeId })
+            .IsUnique();
 
         modelBuilder.Entity<Recipe>()
             .HasIndex(r => r.Name)

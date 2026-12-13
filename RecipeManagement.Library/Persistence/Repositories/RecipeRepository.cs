@@ -72,6 +72,33 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
         await context.SaveChangesAsync(token);
     }
 
+    public async Task ToggleFavorite(Recipe recipe, User user, CancellationToken token = default)
+    {
+        var favorite = await context.FavoriteRecipes
+            .FirstOrDefaultAsync(f => f.User == user && f.Recipe == recipe, token);
+
+        if (favorite == null)
+        {
+            var newFavorite = new RecipeFavorite(user, recipe);
+            context.FavoriteRecipes.Add(newFavorite);
+        }
+        else
+            context.FavoriteRecipes.Remove(favorite);
+
+        await context.SaveChangesAsync(token);
+    }
+
+    public async Task<IEnumerable<Recipe>> GetFavoriteRecipesAsync(User user, CancellationToken token = default) =>
+        await context.FavoriteRecipes
+            .Include(f => f.Recipe)
+                .ThenInclude(r => r.RecipeIngredients)
+                    .ThenInclude(ri => ri.Ingredient)
+            .Include(f => f.Recipe)
+                .ThenInclude(r => r.Categories)
+            .Where(f => f.User == user)
+            .Select(f => f.Recipe)
+            .ToListAsync(token);
+
     private async Task<bool> NameExistsAsync(string name, Guid ownId, CancellationToken token = default) =>
         await context.Recipes.AnyAsync(r => r.Name == name && r.Id != ownId, token);
 }

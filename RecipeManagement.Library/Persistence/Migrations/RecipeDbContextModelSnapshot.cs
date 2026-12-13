@@ -115,6 +115,28 @@ namespace RecipeManagement.Library.Persistence.Migrations
                     b.ToTable("Recipes");
                 });
 
+            modelBuilder.Entity("RecipeManagement.Library.Domain.RecipeFavorite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("RecipeId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipeId");
+
+                    b.HasIndex("UserId", "RecipeId")
+                        .IsUnique();
+
+                    b.ToTable("FavoriteRecipes");
+                });
+
             modelBuilder.Entity("RecipeManagement.Library.Domain.RecipeIngredient", b =>
                 {
                     b.Property<Guid>("Id")
@@ -198,6 +220,25 @@ namespace RecipeManagement.Library.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("RecipeManagement.Library.Domain.RecipeFavorite", b =>
+                {
+                    b.HasOne("RecipeManagement.Library.Domain.Recipe", "Recipe")
+                        .WithMany()
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RecipeManagement.Library.Domain.User", "User")
+                        .WithMany("FavoriteRecipes")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Recipe");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("RecipeManagement.Library.Domain.RecipeIngredient", b =>
                 {
                     b.HasOne("RecipeManagement.Library.Domain.Ingredient", "Ingredient")
@@ -223,6 +264,8 @@ namespace RecipeManagement.Library.Persistence.Migrations
             modelBuilder.Entity("RecipeManagement.Library.Domain.User", b =>
                 {
                     b.Navigation("Categories");
+
+                    b.Navigation("FavoriteRecipes");
 
                     b.Navigation("Recipes");
                 });

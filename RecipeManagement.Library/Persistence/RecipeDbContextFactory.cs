@@ -3,16 +3,14 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace RecipeManagement.Library.Persistence;
 
-internal class RecipeDbContextFactory
-    : IDesignTimeDbContextFactory<RecipeDbContext>
+internal class RecipeDbContextFactory : IDesignTimeDbContextFactory<RecipeDbContext>
 {
     public RecipeDbContext CreateDbContext(string[] args)
     {
-        var options = new DbContextOptionsBuilder<RecipeDbContext>()
-            .UseSqlite("Data Source=recipes.db")
-            .Options;
+        var builder = new DbContextOptionsBuilder<RecipeDbContext>()
+            .UseSqlite("Data Source=recipes.db");
 
-        return new RecipeDbContext(options);
+        return new RecipeDbContext(builder.Options);
     }
 
 }

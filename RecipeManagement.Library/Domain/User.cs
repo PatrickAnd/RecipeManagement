@@ -13,4 +13,6 @@ internal class User
     public ICollection<Recipe> Recipes { get; init; } = [];
 
     public ICollection<Category> Categories { get; init; } = [];
+
+    public ICollection<RecipeFavorite> FavoriteRecipes { get; init; } = [];
 }

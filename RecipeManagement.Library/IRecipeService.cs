@@ -97,4 +97,18 @@ public interface IRecipeService
         string ingredientName,
         string? ownerUsername = null,
         CancellationToken token = default);
+
+    /// <summary>Schaltet den Favoritenstatus eines Rezepts für den angegebenen Benutzer um.</summary>
+    /// <param name="userId">ID des Benutzerkontos, dessen Favoritenstatus geändert wird.</param>
+    /// <param name="recipe">Name des Rezepts, dessen Favoritenstatus umgeschaltet wird.</param>
+    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
+    /// <exception cref="KeyNotFoundException">Das Benutzerkonto oder das Rezept wurde nicht gefunden.</exception>
+    Task FavoriteRecipe(Guid userId, string recipe, CancellationToken token = default);
+
+    /// <summary>Ruft die Favoriten des angegebenen Benutzers ab.</summary>
+    /// <param name="userId">ID des Benutzerkontos, dessen Favoriten abgerufen werden.</param>
+    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
+    /// <returns>Die Favoriten des Benutzers oder eine leere Liste, wenn keine Favoriten vorhanden sind.</returns>
+    /// <exception cref="KeyNotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
+    Task<IReadOnlyList<RecipeDto>> GetFavoriteRecipes(Guid userId, CancellationToken token = default);
 }
