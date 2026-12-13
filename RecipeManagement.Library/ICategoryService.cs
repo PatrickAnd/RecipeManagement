@@ -9,7 +9,10 @@ public interface ICategoryService
     /// <param name="userId">ID des Benutzerkontos, dem die Kategorie zugeordnet wird.</param>
     /// <param name="category">Daten der anzulegenden Kategorie.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <exception cref="ArgumentException">Der Kategoriename ist leer oder besteht nur aus Leerraum.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="category"/> ist <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// Der Kategoriename ist leer oder länger als 100 Zeichen, oder die Beschreibung ist länger als 2000 Zeichen.
+    /// </exception>
     /// <exception cref="KeyNotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.NameConflictException">Eine Kategorie mit diesem Namen ist bereits vorhanden.</exception>
     Task<CategoryDto> CreateAsync(Guid userId, CreateCategoryDto category, CancellationToken token = default);
@@ -19,7 +22,10 @@ public interface ICategoryService
     /// <param name="categoryId">ID der zu ändernden Kategorie.</param>
     /// <param name="category">Neue Daten der Kategorie.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <exception cref="ArgumentException">Der Kategoriename ist leer oder besteht nur aus Leerraum.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="category"/> ist <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// Der Kategoriename ist leer oder länger als 100 Zeichen, oder die Beschreibung ist länger als 2000 Zeichen.
+    /// </exception>
     /// <exception cref="KeyNotFoundException">Das Benutzerkonto oder die eigene Kategorie wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.NameConflictException">Eine Kategorie mit diesem Namen ist bereits vorhanden.</exception>
     Task<CategoryDto> UpdateAsync(Guid userId, Guid categoryId, CreateCategoryDto category, CancellationToken token = default);
@@ -44,6 +50,7 @@ public interface ICategoryService
     /// <param name="name">Name der gesuchten Kategorie.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <returns>Die Kategorie oder <see langword="null"/>, wenn keine Kategorie mit diesem Namen existiert.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> ist <see langword="null"/>.</exception>
     /// <exception cref="Exceptions.AccessDeniedException">Eine Kategorie mit diesem Namen existiert, gehört aber einem anderen Benutzer.</exception>
     Task<CategoryDto?> GetByNameAsync(Guid userId, string name, CancellationToken token = default);
 }

@@ -247,16 +247,19 @@ public class RecipeServiceTests : IntegrationTestBase
         var another = await CreateRecipeAsync("update-owner-two", "recipe-two");
         var duplicateName = BuildRecipeInput(another.Recipe.Name, setup.Category.Id, setup.Ingredient.Id);
         var invalidUpdate = new CreateRecipeDto { Name = "invalid-update" };
+        var validUpdate = BuildRecipeInput("missing-update", setup.Category.Id, setup.Ingredient.Id);
 
         // Act
         var duplicateCreate = () => Recipes.CreateAsync(setup.User.Id, duplicateName);
         var duplicateUpdate = () => Recipes.UpdateAsync(setup.User.Id, setup.Recipe.Id, duplicateName);
-        var missingUpdate = () => Recipes.UpdateAsync(setup.User.Id, Guid.NewGuid(), invalidUpdate);
+        var missingUpdate = () => Recipes.UpdateAsync(setup.User.Id, Guid.NewGuid(), validUpdate);
+        var invalidInputUpdate = () => Recipes.UpdateAsync(setup.User.Id, setup.Recipe.Id, invalidUpdate);
 
         // Assert
         await duplicateCreate.Should().ThrowAsync<NameConflictException>();
         await duplicateUpdate.Should().ThrowAsync<NameConflictException>();
         await missingUpdate.Should().ThrowAsync<KeyNotFoundException>();
+        await invalidInputUpdate.Should().ThrowAsync<ArgumentException>();
     }
 
     [Test]

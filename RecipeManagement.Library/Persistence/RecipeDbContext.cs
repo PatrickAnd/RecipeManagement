@@ -25,6 +25,7 @@ internal class RecipeDbContext(DbContextOptions<RecipeDbContext> options) : DbCo
 
         modelBuilder.Entity<User>()
             .Property(u => u.Username)
+            .HasMaxLength(FieldLimits.UsernameMaxLength)
             .UseCollation(CaseInsensitive);
 
         modelBuilder.Entity<User>()
@@ -37,7 +38,17 @@ internal class RecipeDbContext(DbContextOptions<RecipeDbContext> options) : DbCo
 
         modelBuilder.Entity<Recipe>()
             .Property(r => r.Name)
+            .HasMaxLength(FieldLimits.NameMaxLength)
             .UseCollation(CaseInsensitive);
+
+        modelBuilder.Entity<Recipe>()
+            .Property(r => r.Description)
+            .HasMaxLength(FieldLimits.DescriptionMaxLength);
+
+        modelBuilder.Entity<Recipe>()
+            .PrimitiveCollection(r => r.PreparationSteps)
+            .ElementType()
+            .HasMaxLength(FieldLimits.PreparationStepMaxLength);
 
         modelBuilder.Entity<RecipeFavorite>()
             .Property(r => r.Id)
@@ -57,7 +68,12 @@ internal class RecipeDbContext(DbContextOptions<RecipeDbContext> options) : DbCo
 
         modelBuilder.Entity<Ingredient>()
             .Property(i => i.Name)
+            .HasMaxLength(FieldLimits.NameMaxLength)
             .UseCollation(CaseInsensitive);
+
+        modelBuilder.Entity<Ingredient>()
+            .Property(i => i.Description)
+            .HasMaxLength(FieldLimits.DescriptionMaxLength);
 
         modelBuilder.Entity<Ingredient>()
             .HasIndex(i => i.Name)
@@ -73,7 +89,12 @@ internal class RecipeDbContext(DbContextOptions<RecipeDbContext> options) : DbCo
 
         modelBuilder.Entity<Category>()
             .Property(c => c.Name)
+            .HasMaxLength(FieldLimits.NameMaxLength)
             .UseCollation(CaseInsensitive);
+
+        modelBuilder.Entity<Category>()
+            .Property(c => c.Description)
+            .HasMaxLength(FieldLimits.DescriptionMaxLength);
 
         modelBuilder.Entity<Category>()
             .HasIndex(c => c.Name)

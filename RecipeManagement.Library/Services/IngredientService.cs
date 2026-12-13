@@ -1,29 +1,30 @@
 ﻿using RecipeManagement.Library.Contracts;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services.Mapping;
+using RecipeManagement.Library.Services.Validation;
 
 namespace RecipeManagement.Library.Services;
 
-internal class IngredientService(IIngredientRepository ingredientRepo, IUserRepository userRepo) : IIngredientService
+internal class IngredientService(IIngredientRepository ingredientRepo, IUserRepository userRepo,
+    IInputValidator<CreateIngredientDto> ingredientValidator) : IIngredientService
 {
     /// <inheritdoc />
-    public async Task<IngredientDto> CreateAsync(Guid userId, CreateIngredientDto dto, CancellationToken token)
+    public async Task<IngredientDto> CreateAsync(Guid userId, CreateIngredientDto ingredient, CancellationToken token)
     {
-        if (string.IsNullOrWhiteSpace(dto.Name))
-            throw new ArgumentException("Ingredient name cannot be blank.", nameof(dto));
-
+        var input = ingredientValidator.Normalize(ingredient);
         await userRepo.GetByIdAsync(userId, token);
 
-        var ingredient = Mapper.ToDomain(dto);
-        var createdIngredient = await ingredientRepo.AddAsync(ingredient, token);
+        var newIngredient = Mapper.ToDomain(input);
+        var createdIngredient = await ingredientRepo.AddAsync(newIngredient, token);
         return Mapper.ToDto(createdIngredient);
     }
 
     /// <inheritdoc />
     public async Task<IngredientDto?> GetByNameAsync(Guid userId, string name, CancellationToken token)
     {
+        var ingredientName = TextRules.Lookup(name, nameof(name));
         await userRepo.GetByIdAsync(userId, token);
-        var ingredient = await ingredientRepo.GetByNameAsync(name, token);
+        var ingredient = await ingredientRepo.GetByNameAsync(ingredientName, token);
         return ingredient == null ? null : Mapper.ToDto(ingredient);
     }
 }

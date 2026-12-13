@@ -72,7 +72,7 @@ public class RecipeServiceTests : UnitTestBase
         var missingIngredient = () => Recipes.CreateAsync(User.Id, BuildRecipe("bad-ingredient", Category.Id, Guid.NewGuid()));
         var duplicateName = () => Recipes.CreateAsync(User.Id, BuildRecipe(otherRecipe.Name, Category.Id, Ingredient.Id));
         var duplicateUpdate = () => Recipes.UpdateAsync(User.Id, existing.Id, BuildRecipe(otherRecipe.Name, Category.Id, Ingredient.Id));
-        var missingUpdate = () => Recipes.UpdateAsync(User.Id, Guid.NewGuid(), new CreateRecipeDto());
+        var missingUpdate = () => Recipes.UpdateAsync(User.Id, Guid.NewGuid(), validInput);
 
         // Assert
         await blankName.Should().ThrowAsync<ArgumentException>();

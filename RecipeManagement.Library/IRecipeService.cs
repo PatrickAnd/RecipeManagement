@@ -9,8 +9,10 @@ public interface IRecipeService
     /// <param name="userId">ID des Benutzerkontos, dem das Rezept zugeordnet wird.</param>
     /// <param name="recipe">Daten des anzulegenden Rezepts.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="recipe"/> ist <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
-    /// Rezeptdaten sind ungültig oder eine Zutat beziehungsweise Kategorie fehlt oder gehört nicht zum Benutzer.
+    /// Rezeptdaten sind ungültig (siehe README, Abschnitt Eingabevalidierung), eine Zutat kommt mehrfach vor
+    /// oder eine Zutat beziehungsweise Kategorie fehlt oder gehört nicht zum Benutzer.
     /// </exception>
     /// <exception cref="KeyNotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.NameConflictException">Ein Rezept mit diesem Namen ist bereits vorhanden.</exception>
@@ -21,8 +23,10 @@ public interface IRecipeService
     /// <param name="recipeId">ID des zu ändernden Rezepts.</param>
     /// <param name="recipe">Neue Daten des Rezepts.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="recipe"/> ist <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
-    /// Rezeptdaten sind ungültig oder eine Zutat beziehungsweise Kategorie fehlt oder gehört nicht zum Benutzer.
+    /// Rezeptdaten sind ungültig (siehe README, Abschnitt Eingabevalidierung), eine Zutat kommt mehrfach vor
+    /// oder eine Zutat beziehungsweise Kategorie fehlt oder gehört nicht zum Benutzer.
     /// </exception>
     /// <exception cref="KeyNotFoundException">Das Benutzerkonto oder das eigene Rezept wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.NameConflictException">Ein Rezept mit diesem Namen ist bereits vorhanden.</exception>
@@ -63,6 +67,7 @@ public interface IRecipeService
     /// <param name="name">Name des gesuchten Rezepts.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <returns>Das Rezept oder <see langword="null"/>, wenn kein Rezept mit diesem Namen existiert.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> ist <see langword="null"/>.</exception>
     /// <exception cref="KeyNotFoundException">Das anfragende Benutzerkonto wurde nicht gefunden.</exception>
     Task<RecipeDto?> GetByNameAsync(Guid userId, string name, CancellationToken token = default);
 
@@ -74,6 +79,7 @@ public interface IRecipeService
     /// </param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <returns>Die passenden Rezepte oder eine leere Liste, wenn keine Rezepte der Kategorie zugeordnet sind.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="categoryName"/> ist <see langword="null"/>.</exception>
     /// <exception cref="KeyNotFoundException">
     /// Das validierte Benutzerkonto, das angegebene Kontoinhaber-Konto oder eine diesem Konto nicht zugeordnete Kategorie wurde nicht gefunden.
     /// </exception>
@@ -91,6 +97,7 @@ public interface IRecipeService
     /// </param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <returns>Die passenden Rezepte oder eine leere Liste, wenn keine Rezepte die Zutat enthalten.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="ingredientName"/> ist <see langword="null"/>.</exception>
     /// <exception cref="KeyNotFoundException">
     /// Das validierte Benutzerkonto, das angegebene Kontoinhaber-Konto oder die Zutat wurde nicht gefunden.
     /// </exception>
@@ -104,6 +111,7 @@ public interface IRecipeService
     /// <param name="userId">ID des Benutzerkontos, dessen Favoritenstatus geändert wird.</param>
     /// <param name="recipe">Name des Rezepts, dessen Favoritenstatus umgeschaltet wird.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="recipe"/> ist <see langword="null"/>.</exception>
     /// <exception cref="KeyNotFoundException">Das Benutzerkonto oder das Rezept wurde nicht gefunden.</exception>
     Task FavoriteRecipeAsync(Guid userId, string recipe, CancellationToken token = default);
 

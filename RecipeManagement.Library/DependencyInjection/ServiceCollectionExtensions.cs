@@ -1,10 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using RecipeManagement.Library.Contracts;
 using RecipeManagement.Library.Persistence;
 using RecipeManagement.Library.Persistence.Configuration;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services;
+using RecipeManagement.Library.Services.Validation;
 
 namespace RecipeManagement.Library.DependencyInjection;
 
@@ -26,8 +28,7 @@ public static class ServiceCollectionExtensions
             options.UseSqlite(persistenceOptions.ConnectionString);
         });
 
-        services
-            .AddScoped<IDatabaseInitializer, DatabaseInitializer>()
+        services.AddScoped<IDatabaseInitializer, DatabaseInitializer>()
             .AddScoped<IRecipeService, RecipeService>()
             .AddScoped<IRecipeRepository, RecipeRepository>()
             .AddScoped<IIngredientService, IngredientService>()
@@ -35,7 +36,11 @@ public static class ServiceCollectionExtensions
             .AddScoped<ICategoryService, CategoryService>()
             .AddScoped<ICategoryRepository, CategoryRepository>()
             .AddScoped<IUserService, UserService>()
-            .AddScoped<IUserRepository, UserRepository>();
+            .AddScoped<IUserRepository, UserRepository>()
+            .AddSingleton<IInputValidator<CreateRecipeDto>, RecipeInputValidator>()
+            .AddSingleton<IInputValidator<CreateCategoryDto>, CategoryInputValidator>()
+            .AddSingleton<IInputValidator<CreateIngredientDto>, IngredientInputValidator>()
+            .AddSingleton<IUsernameValidator, UsernameValidator>();
 
         return services;
     }

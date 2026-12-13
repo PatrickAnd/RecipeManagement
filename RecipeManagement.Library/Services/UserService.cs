@@ -1,26 +1,26 @@
 ﻿using RecipeManagement.Library.Contracts;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services.Mapping;
+using RecipeManagement.Library.Services.Validation;
 
 namespace RecipeManagement.Library.Services;
 
-internal class UserService(IUserRepository repository) : IUserService
+internal class UserService(IUserRepository repository, IUsernameValidator usernameValidator) : IUserService
 {
     /// <inheritdoc />
     public async Task<UserDto> CreateAsync(string username, CancellationToken token = default)
     {
-        if (string.IsNullOrWhiteSpace(username))
-            throw new ArgumentException("Username cannot be blank.", nameof(username));
-
-        var createdUser = await repository.AddAsync(new(username), token);
+        var normalizedUsername = usernameValidator.Normalize(username);
+        var createdUser = await repository.AddAsync(new(normalizedUsername), token);
         return Mapper.ToDto(createdUser);
     }
 
     /// <inheritdoc />
     public async Task DeleteAsync(Guid id, string username, CancellationToken token = default)
     {
+        var targetUsername = TextRules.Lookup(username, nameof(username));
         await repository.GetByIdAsync(id, token);
-        var user = await repository.GetByUsernameAsync(username, token);
+        var user = await repository.GetByUsernameAsync(targetUsername, token);
         if (user.IsSystemAccount)
             throw new InvalidOperationException("Cannot delete system account.");
 
@@ -37,7 +37,7 @@ internal class UserService(IUserRepository repository) : IUserService
     /// <inheritdoc />
     public async Task<UserDto> GetByUsernameAsync(string username, CancellationToken token = default)
     {
-        var user = await repository.GetByUsernameAsync(username, token);
+        var user = await repository.GetByUsernameAsync(TextRules.Lookup(username, nameof(username)), token);
         return Mapper.ToDto(user);
     }
 }

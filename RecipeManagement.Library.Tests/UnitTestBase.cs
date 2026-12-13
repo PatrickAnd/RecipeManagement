@@ -6,6 +6,7 @@ using RecipeManagement.Library.Domain;
 using RecipeManagement.Library.Persistence;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services;
+using RecipeManagement.Library.Services.Validation;
 
 namespace RecipeManagement.Library.Tests;
 
@@ -41,10 +42,11 @@ public abstract class UnitTestBase
         CategoryRepository = new CategoryRepository(Context);
         IngredientRepository = new IngredientRepository(Context);
         RecipeRepository = new RecipeRepository(Context);
-        Users = new UserService(UserRepository);
-        Categories = new CategoryService(CategoryRepository, UserRepository);
-        Ingredients = new IngredientService(IngredientRepository, UserRepository);
-        Recipes = new RecipeService(RecipeRepository, UserRepository, CategoryRepository, IngredientRepository);
+        Users = new UserService(UserRepository, new UsernameValidator());
+        Categories = new CategoryService(CategoryRepository, UserRepository, new CategoryInputValidator());
+        Ingredients = new IngredientService(IngredientRepository, UserRepository, new IngredientInputValidator());
+        Recipes = new RecipeService(RecipeRepository, UserRepository, CategoryRepository, IngredientRepository,
+            new RecipeInputValidator());
         await new DatabaseInitializer(Context).InitializeAsync();
 
         User = await Users.CreateAsync("unit-owner");
