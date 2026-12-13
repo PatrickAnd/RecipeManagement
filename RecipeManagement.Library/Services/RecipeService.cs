@@ -21,28 +21,28 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
     }
 
     /// <inheritdoc />
-    public async Task<RecipeDto> UpdateAsync(Guid userId, Guid id, CreateRecipeDto recipe, CancellationToken token = default)
+    public async Task<RecipeDto> UpdateAsync(Guid userId, Guid recipeId, CreateRecipeDto recipe, CancellationToken token = default)
     {
         var input = recipeValidator.Normalize(recipe);
-        var existingRecipe = await recipeRepo.GetByIdAsync(id, userId, token);
+        var existingRecipe = await recipeRepo.GetByIdAsync(recipeId, userId, token);
 
-        var updatedRecipe = await BuildRecipeAsync(userId, input, id, token);
+        var updatedRecipe = await BuildRecipeAsync(userId, input, recipeId, token);
         var savedRecipe = await recipeRepo.UpdateAsync(existingRecipe, updatedRecipe, token);
         return Mapper.ToDto(savedRecipe);
     }
 
     /// <inheritdoc />
-    public async Task DeleteAsync(Guid userId, Guid id, CancellationToken token = default)
+    public async Task DeleteAsync(Guid userId, Guid recipeId, CancellationToken token = default)
     {
-        var recipe = await recipeRepo.GetByIdAsync(id, userId, token);
+        var recipe = await recipeRepo.GetByIdAsync(recipeId, userId, token);
         await recipeRepo.DeleteAsync(recipe, token);
     }
 
     /// <inheritdoc />
-    public async Task<RecipeDto> GetByIdAsync(Guid userId, Guid id, string? ownerUsername = null, CancellationToken token = default)
+    public async Task<RecipeDto> GetByIdAsync(Guid userId, Guid recipeId, string? ownerUsername = null, CancellationToken token = default)
     {
         var recipeOwnerId = await GetUser(userId, ownerUsername, token);
-        var recipe = await recipeRepo.GetByIdAsync(id, recipeOwnerId, token);
+        var recipe = await recipeRepo.GetByIdAsync(recipeId, recipeOwnerId, token);
 
         return Mapper.ToDto(recipe);
     }
@@ -86,7 +86,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         var recipeOwnerId = await GetUser(userId, ownerUsername, token);
         var ingredient = await ingredientRepo.GetByNameAsync(name, token);
         if (ingredient == null)
-            throw new NotFoundException($"Ingredient '{ingredientName}' was not found for this user.");
+            throw new NotFoundException($"Ingredient '{ingredientName}' was not found.");
 
         var recipes = await recipeRepo.GetByIngredientAsync(recipeOwnerId, ingredient, token);
         return [.. recipes.Select(Mapper.ToDto)];

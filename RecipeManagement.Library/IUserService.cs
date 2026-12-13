@@ -14,13 +14,13 @@ public interface IUserService
     Task<UserDto> CreateAsync(string username, CancellationToken token = default);
 
     /// <summary>Löscht den angegebenen Benutzer, wenn das anfragende Benutzerkonto registriert ist.</summary>
-    /// <param name="id">ID des registrierten Benutzerkontos, das die Löschung anfordert.</param>
+    /// <param name="userId">ID des registrierten Benutzerkontos, das die Löschung anfordert.</param>
     /// <param name="username">Benutzername des zu löschenden Kontos.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="ArgumentNullException"><paramref name="username"/> ist <see langword="null"/>.</exception>
     /// <exception cref="Exceptions.NotFoundException">Das anfragende Benutzerkonto oder das Konto mit dem angegebenen Benutzernamen wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.RuleViolationException">Das angegebene Konto ist ein geschütztes Systemkonto und kann nicht gelöscht werden.</exception>
-    Task DeleteAsync(Guid id, string username, CancellationToken token = default);
+    Task DeleteAsync(Guid userId, string username, CancellationToken token = default);
 
     /// <summary>Ruft einen Benutzer anhand seiner ID ab.</summary>
     /// <param name="id">ID des abzurufenden Benutzers.</param>

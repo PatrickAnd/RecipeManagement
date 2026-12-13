@@ -22,5 +22,5 @@ internal interface IRecipeRepository
 
     Task ToggleFavorite(Recipe recipe, User user, CancellationToken token);
 
-    Task<IEnumerable<Recipe>> GetFavoriteRecipesAsync(User user, CancellationToken token);
+    Task<IReadOnlyList<Recipe>> GetFavoriteRecipesAsync(User user, CancellationToken token);
 }

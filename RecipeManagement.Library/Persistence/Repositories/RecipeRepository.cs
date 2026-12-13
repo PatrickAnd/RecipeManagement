@@ -82,7 +82,7 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
         await context.SaveChangesAsync(token);
     }
 
-    public async Task<IEnumerable<Recipe>> GetFavoriteRecipesAsync(User user, CancellationToken token = default) =>
+    public async Task<IReadOnlyList<Recipe>> GetFavoriteRecipesAsync(User user, CancellationToken token = default) =>
         await context.FavoriteRecipes
             .Include(f => f.Recipe)
                 .ThenInclude(r => r.RecipeIngredients)

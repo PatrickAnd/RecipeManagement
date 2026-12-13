@@ -9,7 +9,7 @@ internal class IngredientService(IIngredientRepository ingredientRepo, IUserRepo
     IInputValidator<CreateIngredientDto> ingredientValidator) : IIngredientService
 {
     /// <inheritdoc />
-    public async Task<IngredientDto> CreateAsync(Guid userId, CreateIngredientDto ingredient, CancellationToken token)
+    public async Task<IngredientDto> CreateAsync(Guid userId, CreateIngredientDto ingredient, CancellationToken token = default)
     {
         var input = ingredientValidator.Normalize(ingredient);
         await userRepo.GetByIdAsync(userId, token);
@@ -20,7 +20,7 @@ internal class IngredientService(IIngredientRepository ingredientRepo, IUserRepo
     }
 
     /// <inheritdoc />
-    public async Task<IngredientDto?> GetByNameAsync(Guid userId, string name, CancellationToken token)
+    public async Task<IngredientDto?> GetByNameAsync(Guid userId, string name, CancellationToken token = default)
     {
         var ingredientName = TextRules.Lookup(name, nameof(name));
         await userRepo.GetByIdAsync(userId, token);
