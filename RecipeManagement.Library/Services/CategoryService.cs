@@ -1,5 +1,6 @@
 ﻿using RecipeManagement.Library.Contracts;
 using RecipeManagement.Library.Domain;
+using RecipeManagement.Library.Exceptions;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services.Mapping;
 
@@ -26,7 +27,7 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
     {
         var category = await categoryRepo.GetByIdAsync(id, userId, cancellationToken);
 
-        await categoryRepo.DeleteAsync(id, cancellationToken);
+        await categoryRepo.DeleteAsync(category, cancellationToken);
     }
 
     public async Task<CategoryDto> GetAsync(Guid userId, Guid id, CancellationToken cancellationToken = default)
@@ -42,7 +43,7 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
         if (category == null)
             return null;
         if (category.User.Id != userId)
-            throw new InvalidOperationException("User does not have permission to view this category.");
+            throw new AccessDeniedException("User does not have permission to view this category.");
 
         return Mapper.ToDto(category);
     }
@@ -51,7 +52,7 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(dto.Name))
-            throw new InvalidOperationException("Category name cannot be blank.");
+            throw new ArgumentException("Category name cannot be blank.", nameof(dto));
 
         var user = await userRepo.GetByIdAsync(userId, cancellationToken);
         return Mapper.ToDomain(dto, user, id);

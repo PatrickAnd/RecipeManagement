@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RecipeManagement.Library.Domain;
+using RecipeManagement.Library.Exceptions;
 
 namespace RecipeManagement.Library.Persistence.Repositories;
 
@@ -8,7 +9,7 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
     public async Task<Recipe> AddAsync(Recipe recipe, CancellationToken cancellationToken = default)
     {
         if (await NameExistsAsync(recipe.Name, recipe.Id, cancellationToken))
-            throw new InvalidOperationException($"A recipe named '{recipe.Name}' already exists.");
+            throw new NameConflictException($"A recipe named '{recipe.Name}' already exists.");
 
         context.Recipes.Add(recipe);
         await context.SaveChangesAsync(cancellationToken);
@@ -18,7 +19,7 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
     public async Task<Recipe> UpdateAsync(Recipe existingRecipe, Recipe updatedRecipe, CancellationToken cancellationToken)
     {
         if (await NameExistsAsync(updatedRecipe.Name, existingRecipe.Id, cancellationToken))
-            throw new InvalidOperationException($"A recipe named '{updatedRecipe.Name}' already exists.");
+            throw new NameConflictException($"A recipe named '{updatedRecipe.Name}' already exists.");
 
         existingRecipe.UpdateFrom(updatedRecipe);
         await context.SaveChangesAsync(cancellationToken);
@@ -30,7 +31,8 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
             .Include(r => r.RecipeIngredients)
                 .ThenInclude(ri => ri.Ingredient)
             .Include(r => r.Categories)
-            .FirstAsync(r => r.Id == id && r.User.Id == userId, cancellationToken);
+            .FirstOrDefaultAsync(r => r.Id == id && r.User.Id == userId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Recipe '{id}' was not found for this user.");
 
     public async Task<Recipe?> GetByNameAsync(string name, CancellationToken cancellationToken = default) =>
         await context.Recipes
@@ -42,7 +44,8 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
 
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var recipe = await context.Recipes.FirstAsync(r => r.Id == id, cancellationToken);
+        var recipe = await context.Recipes.FirstOrDefaultAsync(r => r.Id == id, cancellationToken)
+            ?? throw new KeyNotFoundException($"Recipe '{id}' was not found.");
         context.Recipes.Remove(recipe);
         await context.SaveChangesAsync(cancellationToken);
     }

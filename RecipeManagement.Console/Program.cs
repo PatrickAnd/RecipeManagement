@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using RecipeManagement.Library;
 using RecipeManagement.Library.Contracts;
 using RecipeManagement.Library.DependencyInjection;
+using RecipeManagement.Library.Exceptions;
 
 const string OptionAddIngredient = "1";
 const string OptionViewIngredientByName = "2";
@@ -54,14 +55,14 @@ try
     user = await userService.GetByUsernameAsync(username);
     Console.WriteLine($"Resuming existing user '{user.Username}'.");
 }
-catch (InvalidOperationException)
+catch (KeyNotFoundException)
 {
     try
     {
         user = await userService.CreateAsync(username);
         Console.WriteLine($"Created new user '{user.Username}'.");
     }
-    catch (InvalidOperationException exception)
+    catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Could not create user: {exception.Message}");
         return;
@@ -145,7 +146,7 @@ static async Task CreateRecipeAsync(IRecipeService recipeService, ICategoryServi
         var recipe = await recipeService.CreateAsync(userId, recipeDetails);
         Console.WriteLine($"Recipe created. ID: {recipe.Id}");
     }
-    catch (InvalidOperationException exception)
+    catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Could not create recipe: {exception.Message}");
     }
@@ -314,7 +315,7 @@ static async Task UpdateRecipeAsync(IRecipeService recipeService, ICategoryServi
         var updatedRecipe = await recipeService.UpdateAsync(userId, recipeId, recipeDetails);
         Console.WriteLine($"Recipe updated. ID: {updatedRecipe.Id}");
     }
-    catch (InvalidOperationException exception)
+    catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Could not update recipe: {exception.Message}");
     }
@@ -334,7 +335,7 @@ static async Task ViewRecipeAsync(IRecipeService recipeService, Guid userId)
         var recipe = await recipeService.GetAsync(userId, recipeId);
         DisplayRecipe(recipe);
     }
-    catch (InvalidOperationException exception)
+    catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Could not retrieve recipe: {exception.Message}");
     }
@@ -356,7 +357,7 @@ static async Task ViewRecipeByNameAsync(IRecipeService recipeService, Guid userI
 
         DisplayRecipe(recipe);
     }
-    catch (InvalidOperationException exception)
+    catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Could not retrieve recipe: {exception.Message}");
     }
@@ -392,7 +393,7 @@ static async Task DeleteRecipeAsync(IRecipeService recipeService, Guid userId)
         await recipeService.DeleteAsync(userId, recipeId);
         Console.WriteLine("Recipe deleted.");
     }
-    catch (InvalidOperationException exception)
+    catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Could not delete recipe: {exception.Message}");
     }
@@ -414,7 +415,7 @@ static async Task CreateIngredientAsync(IIngredientService ingredientService, Gu
         });
         Console.WriteLine($"Ingredient created. ID: {ingredient.Id}");
     }
-    catch (InvalidOperationException exception)
+    catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Could not create ingredient: {exception.Message}");
     }
@@ -436,7 +437,7 @@ static async Task ViewIngredientByNameAsync(IIngredientService ingredientService
 
         Console.WriteLine($"\n{ingredient.Name}\n{ingredient.Description}\nID: {ingredient.Id}");
     }
-    catch (InvalidOperationException exception)
+    catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Could not retrieve ingredient: {exception.Message}");
     }
@@ -458,7 +459,7 @@ static async Task CreateCategoryAsync(ICategoryService categoryService, Guid use
         });
         Console.WriteLine($"Category created. ID: {category.Id}");
     }
-    catch (InvalidOperationException exception)
+    catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Could not create category: {exception.Message}");
     }
@@ -478,7 +479,7 @@ static async Task ViewCategoryAsync(ICategoryService categoryService, Guid userI
         var category = await categoryService.GetAsync(userId, categoryId);
         Console.WriteLine($"\n{category.Name}\n{category.Description}\nID: {category.Id}");
     }
-    catch (InvalidOperationException exception)
+    catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Could not retrieve category: {exception.Message}");
     }
@@ -500,7 +501,7 @@ static async Task ViewCategoryByNameAsync(ICategoryService categoryService, Guid
 
         Console.WriteLine($"\n{category.Name}\n{category.Description}\nID: {category.Id}");
     }
-    catch (InvalidOperationException exception)
+    catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Could not retrieve category: {exception.Message}");
     }
@@ -529,7 +530,7 @@ static async Task UpdateCategoryAsync(ICategoryService categoryService, Guid use
         });
         Console.WriteLine($"Category updated. ID: {category.Id}");
     }
-    catch (InvalidOperationException exception)
+    catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Could not update category: {exception.Message}");
     }
@@ -549,8 +550,11 @@ static async Task DeleteCategoryAsync(ICategoryService categoryService, Guid use
         await categoryService.DeleteAsync(userId, categoryId);
         Console.WriteLine("Category deleted.");
     }
-    catch (InvalidOperationException exception)
+    catch (Exception exception) when (IsExpectedOperationException(exception))
     {
         Console.WriteLine($"Could not delete category: {exception.Message}");
     }
 }
+
+static bool IsExpectedOperationException(Exception exception) =>
+    exception is ArgumentException or NameConflictException or KeyNotFoundException or AccessDeniedException;

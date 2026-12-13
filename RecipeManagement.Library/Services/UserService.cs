@@ -9,7 +9,7 @@ internal class UserService(IUserRepository repository) : IUserService
     public async Task<UserDto> CreateAsync(string username, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(username))
-            throw new InvalidOperationException("Username cannot be blank.");
+            throw new ArgumentException("Username cannot be blank.", nameof(username));
 
         var createdUser = await repository.AddAsync(new(username), cancellationToken);
         return Mapper.ToDto(createdUser);

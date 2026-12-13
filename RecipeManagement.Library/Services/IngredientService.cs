@@ -9,7 +9,7 @@ internal class IngredientService(IIngredientRepository ingredientRepo, IUserRepo
     public async Task<IngredientDto> CreateAsync(Guid userId, IngredientDto dto, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(dto.Name))
-            throw new InvalidOperationException("Ingredient name cannot be blank.");
+            throw new ArgumentException("Ingredient name cannot be blank.", nameof(dto));
 
         await userRepo.GetByIdAsync(userId, cancellationToken);
 
