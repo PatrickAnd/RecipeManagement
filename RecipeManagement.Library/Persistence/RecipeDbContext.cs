@@ -106,7 +106,7 @@ internal class RecipeDbContext(DbContextOptions<RecipeDbContext> options) : DbCo
             .UsingEntity<CategoryRecipe>(
                 right => right.HasOne(join => join.Category)
                     .WithMany()
-                    .HasForeignKey(join => join.CategoriesId)
+                    .HasForeignKey(join => join.CategoryId)
                     .OnDelete(DeleteBehavior.Restrict),
                 left => left.HasOne(join => join.Recipe)
                     .WithMany()

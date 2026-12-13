@@ -47,13 +47,13 @@ namespace RecipeManagement.Library.Persistence.Migrations
 
             modelBuilder.Entity("RecipeManagement.Library.Domain.CategoryRecipe", b =>
                 {
-                    b.Property<Guid>("CategoriesId")
+                    b.Property<Guid>("CategoryId")
                         .HasColumnType("TEXT");
 
                     b.Property<Guid>("RecipeId")
                         .HasColumnType("TEXT");
 
-                    b.HasKey("CategoriesId", "RecipeId");
+                    b.HasKey("CategoryId", "RecipeId");
 
                     b.HasIndex("RecipeId");
 
@@ -201,7 +201,7 @@ namespace RecipeManagement.Library.Persistence.Migrations
                 {
                     b.HasOne("RecipeManagement.Library.Domain.Category", "Category")
                         .WithMany()
-                        .HasForeignKey("CategoriesId")
+                        .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 

@@ -1,6 +1,5 @@
 ﻿using RecipeManagement.Library.Contracts;
 using RecipeManagement.Library.Domain;
-using RecipeManagement.Library.Exceptions;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services.Mapping;
 
@@ -55,15 +54,10 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
     /// <inheritdoc />
     public async Task<RecipeDto?> GetByNameAsync(Guid userId, string name, CancellationToken token = default)
     {
+        await userRepo.GetByIdAsync(userId, token);
         var recipe = await recipeRepo.GetByNameAsync(name, token);
 
-        if (recipe == null)
-            return null;
-
-        if (recipe.User.Id != userId)
-            throw new AccessDeniedException("User does not have permission to view this recipe.");
-
-        return Mapper.ToDto(recipe);
+        return recipe == null ? null : Mapper.ToDto(recipe);
     }
 
     /// <inheritdoc />
@@ -90,7 +84,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         return [.. recipes.Select(Mapper.ToDto)];
     }
 
-    public async Task FavoriteRecipe(Guid userId, string recipeName, CancellationToken token = default)
+    public async Task FavoriteRecipeAsync(Guid userId, string recipeName, CancellationToken token = default)
     {
         var user = await userRepo.GetByIdAsync(userId, token);
         var recipe = await recipeRepo.GetByNameAsync(recipeName, token);
@@ -101,7 +95,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<RecipeDto>> GetFavoriteRecipes(Guid userId, CancellationToken token = default)
+    public async Task<IReadOnlyList<RecipeDto>> GetFavoriteRecipesAsync(Guid userId, CancellationToken token = default)
     {
         var user = await userRepo.GetByIdAsync(userId, token);
         var recipes = await recipeRepo.GetFavoriteRecipesAsync(user, token);

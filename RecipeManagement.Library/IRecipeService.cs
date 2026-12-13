@@ -56,12 +56,14 @@ public interface IRecipeService
     /// <exception cref="KeyNotFoundException">Das validierte Benutzerkonto oder das angegebene Kontoinhaber-Konto wurde nicht gefunden.</exception>
     Task<IReadOnlyList<RecipeDto>> GetAllAsync(Guid userId, string? ownerUsername = null, CancellationToken token = default);
 
-    /// <summary>Ruft ein Rezept anhand seines Namens für den angegebenen Benutzer ab.</summary>
-    /// <param name="userId">ID des Benutzerkontos, dem das Rezept zugeordnet ist.</param>
+    /// <summary>
+    /// Ruft ein Rezept anhand seines global eindeutigen Namens ab, unabhängig davon, welchem Benutzerkonto es gehört.
+    /// </summary>
+    /// <param name="userId">ID des Benutzerkontos, das den Zugriff anfragt.</param>
     /// <param name="name">Name des gesuchten Rezepts.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <returns>Das Rezept oder <see langword="null"/>, wenn kein Rezept mit diesem Namen existiert.</returns>
-    /// <exception cref="Exceptions.AccessDeniedException">Ein Rezept mit diesem Namen existiert, gehört aber einem anderen Benutzer.</exception>
+    /// <exception cref="KeyNotFoundException">Das anfragende Benutzerkonto wurde nicht gefunden.</exception>
     Task<RecipeDto?> GetByNameAsync(Guid userId, string name, CancellationToken token = default);
 
     /// <summary>Ruft Rezepte ab, die der angegebenen Kategorie des validierten Kontos oder eines anderen Kontos zugeordnet sind.</summary>
@@ -103,12 +105,12 @@ public interface IRecipeService
     /// <param name="recipe">Name des Rezepts, dessen Favoritenstatus umgeschaltet wird.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="KeyNotFoundException">Das Benutzerkonto oder das Rezept wurde nicht gefunden.</exception>
-    Task FavoriteRecipe(Guid userId, string recipe, CancellationToken token = default);
+    Task FavoriteRecipeAsync(Guid userId, string recipe, CancellationToken token = default);
 
     /// <summary>Ruft die Favoriten des angegebenen Benutzers ab.</summary>
     /// <param name="userId">ID des Benutzerkontos, dessen Favoriten abgerufen werden.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <returns>Die Favoriten des Benutzers oder eine leere Liste, wenn keine Favoriten vorhanden sind.</returns>
     /// <exception cref="KeyNotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
-    Task<IReadOnlyList<RecipeDto>> GetFavoriteRecipes(Guid userId, CancellationToken token = default);
+    Task<IReadOnlyList<RecipeDto>> GetFavoriteRecipesAsync(Guid userId, CancellationToken token = default);
 }

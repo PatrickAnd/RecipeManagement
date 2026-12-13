@@ -24,10 +24,10 @@ public class RecipeServiceTests : UnitTestBase
         var byIngredient = await Recipes.GetByIngredientAsync(User.Id, Ingredient.Name);
         var byOwnerUsername = await Recipes.GetByIdAsync(reader.Id, recipe.Id, User.Username);
         var allForOwner = await Recipes.GetAllAsync(reader.Id, User.Username);
-        await Recipes.FavoriteRecipe(reader.Id, updated.Name);
-        var favorite = await Recipes.GetFavoriteRecipes(reader.Id);
-        await Recipes.FavoriteRecipe(reader.Id, updated.Name);
-        var noLongerFavorite = await Recipes.GetFavoriteRecipes(reader.Id);
+        await Recipes.FavoriteRecipeAsync(reader.Id, updated.Name);
+        var favorite = await Recipes.GetFavoriteRecipesAsync(reader.Id);
+        await Recipes.FavoriteRecipeAsync(reader.Id, updated.Name);
+        var noLongerFavorite = await Recipes.GetFavoriteRecipesAsync(reader.Id);
 
         // Assert
         updated.Description.Should().Be("Updated");
@@ -104,13 +104,14 @@ public class RecipeServiceTests : UnitTestBase
         var wrongOwnerRecipe = () => Recipes.GetByIdAsync(reader.Id, recipe.Id);
         var missingOwner = () => Recipes.GetAllAsync(reader.Id, "missing-owner");
         var missingName = await Recipes.GetByNameAsync(User.Id, "unknown-recipe");
-        var forbiddenName = () => Recipes.GetByNameAsync(reader.Id, recipe.Name);
+        var otherUsersRecipeByName = await Recipes.GetByNameAsync(reader.Id, recipe.Name);
+        var missingNameRequester = () => Recipes.GetByNameAsync(Guid.NewGuid(), recipe.Name);
         var missingCategory = () => Recipes.GetByCategoryAsync(User.Id, "unknown-category");
         var wrongOwnerCategory = () => Recipes.GetByCategoryAsync(reader.Id, Category.Name);
         var missingIngredient = () => Recipes.GetByIngredientAsync(User.Id, "unknown-ingredient");
-        var missingFavoriteRecipe = () => Recipes.FavoriteRecipe(reader.Id, "unknown-recipe");
-        var missingFavoriteUser = () => Recipes.FavoriteRecipe(Guid.NewGuid(), recipe.Name);
-        var missingFavoritesUser = () => Recipes.GetFavoriteRecipes(Guid.NewGuid());
+        var missingFavoriteRecipe = () => Recipes.FavoriteRecipeAsync(reader.Id, "unknown-recipe");
+        var missingFavoriteUser = () => Recipes.FavoriteRecipeAsync(Guid.NewGuid(), recipe.Name);
+        var missingFavoritesUser = () => Recipes.GetFavoriteRecipesAsync(Guid.NewGuid());
         var missingDelete = () => Recipes.DeleteAsync(User.Id, Guid.NewGuid());
 
         // Assert
@@ -118,7 +119,8 @@ public class RecipeServiceTests : UnitTestBase
         await wrongOwnerRecipe.Should().ThrowAsync<KeyNotFoundException>();
         await missingOwner.Should().ThrowAsync<KeyNotFoundException>();
         missingName.Should().BeNull();
-        await forbiddenName.Should().ThrowAsync<AccessDeniedException>();
+        otherUsersRecipeByName.Should().BeEquivalentTo(recipe);
+        await missingNameRequester.Should().ThrowAsync<KeyNotFoundException>();
         await missingCategory.Should().ThrowAsync<KeyNotFoundException>();
         await wrongOwnerCategory.Should().ThrowAsync<KeyNotFoundException>();
         await missingIngredient.Should().ThrowAsync<KeyNotFoundException>();

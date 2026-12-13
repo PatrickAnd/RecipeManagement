@@ -87,10 +87,10 @@ public class RecipeServiceTests : IntegrationTestBase
         var reader = await Users.CreateAsync("favorite-reader");
 
         // Act
-        await Recipes.FavoriteRecipe(reader.Id, "Brownie");
-        var afterAdding = await Recipes.GetFavoriteRecipes(reader.Id);
-        await Recipes.FavoriteRecipe(reader.Id, "Brownie");
-        var afterRemoving = await Recipes.GetFavoriteRecipes(reader.Id);
+        await Recipes.FavoriteRecipeAsync(reader.Id, "Brownie");
+        var afterAdding = await Recipes.GetFavoriteRecipesAsync(reader.Id);
+        await Recipes.FavoriteRecipeAsync(reader.Id, "Brownie");
+        var afterRemoving = await Recipes.GetFavoriteRecipesAsync(reader.Id);
 
         // Assert
         afterAdding.Should().ContainSingle(recipe => recipe.Name == "Brownie");
@@ -185,7 +185,7 @@ public class RecipeServiceTests : IntegrationTestBase
     }
 
     [Test]
-    public async Task GetByNameReturnsNullAndEnforcesOwnership()
+    public async Task GetByNameReturnsNullOrRecipesOfAnyOwner()
     {
         // Arrange
         var setup = await CreateRecipeAsync("name-owner", "named-recipe");
@@ -193,11 +193,13 @@ public class RecipeServiceTests : IntegrationTestBase
 
         // Act
         var missing = await Recipes.GetByNameAsync(setup.User.Id, "not-present");
-        var forbidden = () => Recipes.GetByNameAsync(otherUser.Id, setup.Recipe.Name);
+        var otherUsersRecipe = await Recipes.GetByNameAsync(otherUser.Id, setup.Recipe.Name);
+        var missingRequester = () => Recipes.GetByNameAsync(Guid.NewGuid(), setup.Recipe.Name);
 
         // Assert
         missing.Should().BeNull();
-        await forbidden.Should().ThrowAsync<AccessDeniedException>();
+        otherUsersRecipe.Should().BeEquivalentTo(setup.Recipe);
+        await missingRequester.Should().ThrowAsync<KeyNotFoundException>();
     }
 
     [Test]
@@ -293,12 +295,12 @@ public class RecipeServiceTests : IntegrationTestBase
         // Arrange
         var setup = await CreateRecipeAsync("favorite-errors-owner", "favorite-errors-recipe");
         var user = await Users.CreateAsync("favorite-errors-user");
-        var emptyFavorites = await Recipes.GetFavoriteRecipes(user.Id);
+        var emptyFavorites = await Recipes.GetFavoriteRecipesAsync(user.Id);
 
         // Act
-        var favoriteMissingRecipe = () => Recipes.FavoriteRecipe(user.Id, "not-present");
-        var favoriteMissingUser = () => Recipes.FavoriteRecipe(Guid.NewGuid(), setup.Recipe.Name);
-        var getMissingUserFavorites = () => Recipes.GetFavoriteRecipes(Guid.NewGuid());
+        var favoriteMissingRecipe = () => Recipes.FavoriteRecipeAsync(user.Id, "not-present");
+        var favoriteMissingUser = () => Recipes.FavoriteRecipeAsync(Guid.NewGuid(), setup.Recipe.Name);
+        var getMissingUserFavorites = () => Recipes.GetFavoriteRecipesAsync(Guid.NewGuid());
 
         // Assert
         emptyFavorites.Should().BeEmpty();

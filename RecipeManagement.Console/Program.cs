@@ -600,7 +600,7 @@ static async Task FavoriteRecipeAsync(IRecipeService recipeService, Guid userId)
 
     try
     {
-        await recipeService.FavoriteRecipe(userId, recipeName);
+        await recipeService.FavoriteRecipeAsync(userId, recipeName);
         Console.WriteLine($"Favoritenstatus für Rezept '{recipeName}' wurde umgeschaltet.");
     }
     catch (Exception exception) when (IsExpectedOperationException(exception))
@@ -613,7 +613,7 @@ static async Task ViewFavoriteRecipesAsync(IRecipeService recipeService, Guid us
 {
     try
     {
-        var recipes = await recipeService.GetFavoriteRecipes(userId);
+        var recipes = await recipeService.GetFavoriteRecipesAsync(userId);
         DisplayRecipes(recipes, "Es wurden keine Favoriten gefunden.");
     }
     catch (Exception exception) when (IsExpectedOperationException(exception))

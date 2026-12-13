@@ -17,14 +17,14 @@ public class CategoryRecipeTests
         // Act
         var link = new CategoryRecipe
         {
-            CategoriesId = category.Id,
+            CategoryId = category.Id,
             Category = category,
             RecipeId = recipe.Id,
             Recipe = recipe
         };
 
         // Assert
-        link.CategoriesId.Should().Be(category.Id);
+        link.CategoryId.Should().Be(category.Id);
         link.Category.Should().BeSameAs(category);
         link.RecipeId.Should().Be(recipe.Id);
         link.Recipe.Should().BeSameAs(recipe);

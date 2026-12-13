@@ -51,7 +51,7 @@ Erstellt und verwaltet Rezepte eines Benutzers. `userId` bezeichnet den Eigentü
 | `CreateAsync(Guid userId, CreateRecipeDto recipe, CancellationToken)` | Erstellt ein Rezept und gibt das gespeicherte `RecipeDto` zurück. Rezeptname, Kategorien, Zutaten und Zubereitungsschritte müssen vorhanden sein; Kategorien müssen dem Benutzer gehören. Ungültige Eingaben führen zu `ArgumentException`, ein bereits verwendeter Rezeptname zu `NameConflictException`. |
 | `UpdateAsync(Guid userId, Guid id, CreateRecipeDto recipe, CancellationToken)` | Aktualisiert ein eigenes Rezept und gibt es zurück. Bei fehlendem oder fremdem Rezept wird `KeyNotFoundException` ausgelöst. |
 | `GetAsync(Guid userId, Guid id, CancellationToken)` | Gibt ein eigenes Rezept zurück; bei fehlendem oder fremdem Rezept wird `KeyNotFoundException` ausgelöst. |
-| `GetByNameAsync(Guid userId, string name, CancellationToken)` | Gibt ein eigenes Rezept zurück oder `null`, wenn kein Rezept mit diesem Namen existiert. Gehört ein namensgleiches Rezept einem anderen Benutzer, wird `AccessDeniedException` ausgelöst. |
+| `GetByNameAsync(Guid userId, string name, CancellationToken)` | Gibt das Rezept mit diesem global eindeutigen Namen zurück, auch wenn es einem anderen Benutzer gehört, oder `null`, wenn kein Rezept mit diesem Namen existiert. Bei unbekanntem anfragendem Benutzer wird `KeyNotFoundException` ausgelöst. |
 | `DeleteAsync(Guid userId, Guid id, CancellationToken)` | Löscht ein eigenes Rezept; bei fehlendem oder fremdem Rezept wird `KeyNotFoundException` ausgelöst. |
 
 ### `ICategoryService`
@@ -98,6 +98,6 @@ Die Service-Schnittstellen verwenden ausschließlich die folgenden öffentlichen
 Die fachlichen Ausnahmen liegen im Namespace `RecipeManagement.Library.Exceptions` und können gezielt abgefangen werden:
 
 - `NameConflictException`: Ein global eindeutiger Benutzer-, Rezept-, Zutaten- oder Kategoriename ist bereits vergeben.
-- `AccessDeniedException`: Ein namensbasiert gefundenes Rezept oder eine Kategorie gehört einem anderen Benutzer.
+- `AccessDeniedException`: Eine namensbasiert gefundene Kategorie gehört einem anderen Benutzer.
 
 Weitere erwartete Fehler verwenden .NET-Ausnahmen: `ArgumentException` für ungültige Eingaben und `KeyNotFoundException` für nicht gefundene beziehungsweise nicht zugängliche IDs. Unerwartete Persistenzfehler werden nicht verschluckt.

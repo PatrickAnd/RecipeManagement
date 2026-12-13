@@ -2,7 +2,7 @@ namespace RecipeManagement.Library.Domain;
 
 internal class CategoryRecipe
 {
-    public Guid CategoriesId { get; set; }
+    public Guid CategoryId { get; set; }
 
     public Category Category { get; set; } = null!;
 
