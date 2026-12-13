@@ -17,21 +17,6 @@ namespace RecipeManagement.Library.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
-            modelBuilder.Entity("CategoryRecipe", b =>
-                {
-                    b.Property<Guid>("CategoriesId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid>("RecipeId")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("CategoriesId", "RecipeId");
-
-                    b.HasIndex("RecipeId");
-
-                    b.ToTable("CategoryRecipe");
-                });
-
             modelBuilder.Entity("RecipeManagement.Library.Domain.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -58,6 +43,21 @@ namespace RecipeManagement.Library.Persistence.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("RecipeManagement.Library.Domain.CategoryRecipe", b =>
+                {
+                    b.Property<Guid>("CategoriesId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("RecipeId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("CategoriesId", "RecipeId");
+
+                    b.HasIndex("RecipeId");
+
+                    b.ToTable("CategoryRecipe");
                 });
 
             modelBuilder.Entity("RecipeManagement.Library.Domain.Ingredient", b =>
@@ -186,21 +186,6 @@ namespace RecipeManagement.Library.Persistence.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("CategoryRecipe", b =>
-                {
-                    b.HasOne("RecipeManagement.Library.Domain.Category", null)
-                        .WithMany()
-                        .HasForeignKey("CategoriesId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("RecipeManagement.Library.Domain.Recipe", null)
-                        .WithMany()
-                        .HasForeignKey("RecipeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("RecipeManagement.Library.Domain.Category", b =>
                 {
                     b.HasOne("RecipeManagement.Library.Domain.User", "User")
@@ -210,6 +195,25 @@ namespace RecipeManagement.Library.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("RecipeManagement.Library.Domain.CategoryRecipe", b =>
+                {
+                    b.HasOne("RecipeManagement.Library.Domain.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoriesId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RecipeManagement.Library.Domain.Recipe", "Recipe")
+                        .WithMany()
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Recipe");
                 });
 
             modelBuilder.Entity("RecipeManagement.Library.Domain.Recipe", b =>
@@ -247,7 +251,7 @@ namespace RecipeManagement.Library.Persistence.Migrations
                     b.HasOne("RecipeManagement.Library.Domain.Ingredient", "Ingredient")
                         .WithMany()
                         .HasForeignKey("IngredientId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("RecipeManagement.Library.Domain.Recipe", null)

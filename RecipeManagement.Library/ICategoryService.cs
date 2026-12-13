@@ -29,6 +29,7 @@ public interface ICategoryService
     /// <param name="categoryId">ID der zu löschenden Kategorie.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="KeyNotFoundException">Die Kategorie wurde nicht gefunden oder gehört nicht zum Benutzer.</exception>
+    /// <exception cref="InvalidOperationException">Die Kategorie wird von mindestens einem Rezept verwendet.</exception>
     Task DeleteAsync(Guid userId, Guid categoryId, CancellationToken token = default);
 
     /// <summary>Ruft eine Kategorie anhand ihrer ID für den angegebenen Benutzer ab.</summary>

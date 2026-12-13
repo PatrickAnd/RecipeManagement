@@ -92,6 +92,7 @@ internal class RecipeDbContext(DbContextOptions<RecipeDbContext> options) : DbCo
         modelBuilder.Entity<RecipeIngredient>()
             .HasOne(ri => ri.Ingredient)
             .WithMany()
+            .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
 
         modelBuilder.Entity<RecipeIngredient>()
@@ -101,7 +102,16 @@ internal class RecipeDbContext(DbContextOptions<RecipeDbContext> options) : DbCo
 
         modelBuilder.Entity<Recipe>()
             .HasMany(r => r.Categories)
-            .WithMany();
+            .WithMany()
+            .UsingEntity<CategoryRecipe>(
+                right => right.HasOne(join => join.Category)
+                    .WithMany()
+                    .HasForeignKey(join => join.CategoriesId)
+                    .OnDelete(DeleteBehavior.Restrict),
+                left => left.HasOne(join => join.Recipe)
+                    .WithMany()
+                    .HasForeignKey(join => join.RecipeId)
+                    .OnDelete(DeleteBehavior.Cascade));
     }
 
 

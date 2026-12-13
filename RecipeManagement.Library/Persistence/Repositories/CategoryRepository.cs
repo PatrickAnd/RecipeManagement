@@ -45,4 +45,7 @@ internal class CategoryRepository(RecipeDbContext context) : ICategoryRepository
         context.Categories.Remove(category);
         await context.SaveChangesAsync(token);
     }
+
+    public async Task<bool> IsInUseAsync(Guid categoryId, CancellationToken token = default) =>
+        await context.Recipes.AnyAsync(r => r.Categories.Any(c => c.Id == categoryId), token);
 }
