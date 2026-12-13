@@ -7,7 +7,7 @@ namespace RecipeManagement.Library.Tests.Contracts;
 public class CategoryDtoTests
 {
     [Test]
-    public void ExtendsCreateCategoryDataWithId()
+    public void StoresIdNameAndDescription()
     {
         // Arrange
         var id = Guid.NewGuid();
@@ -16,9 +16,24 @@ public class CategoryDtoTests
         var dto = new CategoryDto { Id = id, Name = "Dinner", Description = "Evening meals" };
 
         // Assert
-        dto.Should().BeAssignableTo<CreateCategoryDto>();
         dto.Id.Should().Be(id);
         dto.Name.Should().Be("Dinner");
         dto.Description.Should().Be("Evening meals");
+    }
+
+    [Test]
+    public void ComparesByValueAndCopiesWithWith()
+    {
+        // Arrange
+        var dto = new CategoryDto { Id = Guid.NewGuid(), Name = "Dinner", Description = "Evening meals" };
+
+        // Act
+        var same = dto with { };
+        var renamed = dto with { Name = "Lunch" };
+
+        // Assert
+        same.Should().Be(dto);
+        renamed.Should().NotBe(dto);
+        dto.Name.Should().Be("Dinner");
     }
 }

@@ -11,7 +11,7 @@ internal class IngredientInputValidator : IInputValidator<CreateIngredientDto>
     {
         ArgumentNullException.ThrowIfNull(input, paramName);
 
-        return new CreateIngredientDto
+        return input with
         {
             Name = TextRules.Required(input.Name, FieldLimits.NameMaxLength, "Ingredient name", paramName),
             Description = TextRules.Optional(input.Description, FieldLimits.DescriptionMaxLength, "Ingredient description", paramName)

@@ -11,7 +11,7 @@ internal class CategoryInputValidator : IInputValidator<CreateCategoryDto>
     {
         ArgumentNullException.ThrowIfNull(input, paramName);
 
-        return new CreateCategoryDto
+        return input with
         {
             Name = TextRules.Required(input.Name, FieldLimits.NameMaxLength, "Category name", paramName),
             Description = TextRules.Optional(input.Description, FieldLimits.DescriptionMaxLength, "Category description", paramName)

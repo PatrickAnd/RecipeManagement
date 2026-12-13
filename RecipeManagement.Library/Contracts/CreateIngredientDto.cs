@@ -1,11 +1,11 @@
 ﻿namespace RecipeManagement.Library.Contracts;
 
 /// <summary>Enthält die Eingabedaten zum Erstellen einer Zutat.</summary>
-public class CreateIngredientDto
+public sealed record CreateIngredientDto
 {
-    /// <summary>Ruft den Namen der Zutat ab oder legt ihn fest.</summary>
-    public string Name { get; set; } = string.Empty;
+    /// <summary>Ruft den Namen der Zutat ab.</summary>
+    public string Name { get; init; } = string.Empty;
 
-    /// <summary>Ruft die Beschreibung der Zutat ab oder legt sie fest.</summary>
-    public string Description { get; set; } = string.Empty;
+    /// <summary>Ruft die Beschreibung der Zutat ab.</summary>
+    public string Description { get; init; } = string.Empty;
 }

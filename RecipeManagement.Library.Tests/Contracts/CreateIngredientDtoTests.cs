@@ -9,12 +9,8 @@ public class CreateIngredientDtoTests
     [Test]
     public void StoresIngredientNameAndDescription()
     {
-        // Arrange
-        var dto = new CreateIngredientDto();
-
         // Act
-        dto.Name = "Rice";
-        dto.Description = "Long grain";
+        var dto = new CreateIngredientDto { Name = "Rice", Description = "Long grain" };
 
         // Assert
         dto.Name.Should().Be("Rice");
