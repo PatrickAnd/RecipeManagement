@@ -1,24 +1,32 @@
-﻿using System.Globalization;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using RecipeManagement.Library;
 using RecipeManagement.Library.Contracts;
 using RecipeManagement.Library.DependencyInjection;
 using RecipeManagement.Library.Exceptions;
+using System.Globalization;
 
-const string OptionAddIngredient = "1";
-const string OptionViewIngredientByName = "2";
-const string OptionAddCategory = "3";
-const string OptionViewCategoryById = "4";
-const string OptionViewCategoryByName = "5";
-const string OptionDeleteCategory = "6";
-const string OptionUpdateCategory = "7";
-const string OptionCreateRecipe = "8";
-const string OptionViewRecipeById = "9";
-const string OptionViewRecipeByName = "10";
-const string OptionUpdateRecipe = "11";
-const string OptionDeleteRecipe = "12";
-const string OptionViewAllRecipes = "13";
-const string OptionExit = "0";
+const string OptionIngredients = "1";
+const string OptionCategories = "2";
+const string OptionRecipes = "3";
+const string OptionBack = "0";
+
+const string OptionCreateIngredient = "1";
+const string OptionFindIngredient = "2";
+
+const string OptionCreateCategory = "1";
+const string OptionViewCategoryById = "2";
+const string OptionViewCategoryByName = "3";
+const string OptionUpdateCategory = "4";
+const string OptionDeleteCategory = "5";
+
+const string OptionCreateRecipe = "1";
+const string OptionViewRecipeById = "2";
+const string OptionViewRecipeByName = "3";
+const string OptionUpdateRecipe = "4";
+const string OptionDeleteRecipe = "5";
+const string OptionViewAllRecipes = "6";
+const string OptionViewRecipesByCategory = "7";
+const string OptionViewRecipesByIngredient = "8";
 
 var databasePath = args.Length > 0
     ? Path.GetFullPath(args[0])
@@ -75,68 +83,149 @@ Console.WriteLine($"Angemeldet als {user.Username} ({user.Id})");
 while (true)
 {
     Console.WriteLine();
-    Console.WriteLine($"{OptionAddIngredient}. Zutat hinzufügen");
-    Console.WriteLine($"{OptionViewIngredientByName}. Zutat nach Namen anzeigen");
-    Console.WriteLine($"{OptionAddCategory}. Kategorie hinzufügen");
-    Console.WriteLine($"{OptionViewCategoryById}. Kategorie nach ID anzeigen");
-    Console.WriteLine($"{OptionViewCategoryByName}. Kategorie nach Namen anzeigen");
-    Console.WriteLine($"{OptionDeleteCategory}. Kategorie anhand der ID löschen");
-    Console.WriteLine($"{OptionUpdateCategory}. Kategorie anhand der ID bearbeiten");
-    Console.WriteLine($"{OptionCreateRecipe}. Rezept erstellen");
-    Console.WriteLine($"{OptionViewRecipeById}. Rezept nach ID anzeigen");
-    Console.WriteLine($"{OptionViewRecipeByName}. Rezept nach Namen anzeigen");
-    Console.WriteLine($"{OptionUpdateRecipe}. Rezept anhand der ID bearbeiten");
-    Console.WriteLine($"{OptionDeleteRecipe}. Rezept anhand der ID löschen");
-    Console.WriteLine($"{OptionViewAllRecipes}. Alle Rezepte eines Kontos anzeigen");
-    Console.WriteLine($"{OptionExit}. Beenden");
-    Console.Write("Auswahl: ");
+    Console.WriteLine($"{OptionIngredients}. Zutaten");
+    Console.WriteLine($"{OptionCategories}. Kategorien");
+    Console.WriteLine($"{OptionRecipes}. Rezepte");
+    Console.WriteLine($"{OptionBack}. Beenden");
+    Console.Write("Bereich auswählen: ");
 
     switch (Console.ReadLine())
     {
-        case OptionAddIngredient:
-            await CreateIngredientAsync(ingredientService, user.Id);
+        case OptionIngredients:
+            await ShowIngredientMenuAsync(ingredientService, user.Id);
             break;
-        case OptionViewIngredientByName:
-            await ViewIngredientByNameAsync(ingredientService, user.Id);
+        case OptionCategories:
+            await ShowCategoryMenuAsync(categoryService, user.Id);
             break;
-        case OptionAddCategory:
-            await CreateCategoryAsync(categoryService, user.Id);
+        case OptionRecipes:
+            await ShowRecipeMenuAsync(recipeService, categoryService, ingredientService, user.Id);
             break;
-        case OptionViewCategoryById:
-            await ViewCategoryAsync(categoryService, user.Id);
-            break;
-        case OptionViewCategoryByName:
-            await ViewCategoryByNameAsync(categoryService, user.Id);
-            break;
-        case OptionDeleteCategory:
-            await DeleteCategoryAsync(categoryService, user.Id);
-            break;
-        case OptionUpdateCategory:
-            await UpdateCategoryAsync(categoryService, user.Id);
-            break;
-        case OptionCreateRecipe:
-            await CreateRecipeAsync(recipeService, categoryService, ingredientService, user.Id);
-            break;
-        case OptionViewRecipeById:
-            await ViewRecipeAsync(recipeService, user.Id);
-            break;
-        case OptionViewRecipeByName:
-            await ViewRecipeByNameAsync(recipeService, user.Id);
-            break;
-        case OptionUpdateRecipe:
-            await UpdateRecipeAsync(recipeService, categoryService, ingredientService, user.Id);
-            break;
-        case OptionDeleteRecipe:
-            await DeleteRecipeAsync(recipeService, user.Id);
-            break;
-        case OptionViewAllRecipes:
-            await ViewAllRecipesAsync(recipeService, user.Id);
-            break;
-        case OptionExit:
+        case OptionBack:
             return;
         default:
-            Console.WriteLine($"Bitte 0 oder eine Option von 1 bis {OptionViewAllRecipes} auswählen.");
+            Console.WriteLine("Bitte 0, 1, 2 oder 3 auswählen.");
             break;
+    }
+}
+
+static async Task ShowIngredientMenuAsync(IIngredientService ingredientService, Guid userId)
+{
+    while (true)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"{OptionCreateIngredient}. Zutat hinzufügen");
+        Console.WriteLine($"{OptionFindIngredient}. Zutat nach Namen anzeigen");
+        Console.WriteLine($"{OptionBack}. Zurück zum Hauptmenü");
+        Console.Write("Zutatenoption auswählen: ");
+
+        switch (Console.ReadLine())
+        {
+            case OptionCreateIngredient:
+                await CreateIngredientAsync(ingredientService, userId);
+                break;
+            case OptionFindIngredient:
+                await ViewIngredientByNameAsync(ingredientService, userId);
+                break;
+            case OptionBack:
+                return;
+            default:
+                Console.WriteLine("Bitte eine angezeigte Option auswählen.");
+                break;
+        }
+    }
+}
+
+static async Task ShowCategoryMenuAsync(ICategoryService categoryService, Guid userId)
+{
+    while (true)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"{OptionCreateCategory}. Kategorie hinzufügen");
+        Console.WriteLine($"{OptionViewCategoryById}. Kategorie nach ID anzeigen");
+        Console.WriteLine($"{OptionViewCategoryByName}. Kategorie nach Namen anzeigen");
+        Console.WriteLine($"{OptionUpdateCategory}. Kategorie bearbeiten");
+        Console.WriteLine($"{OptionDeleteCategory}. Kategorie löschen");
+        Console.WriteLine($"{OptionBack}. Zurück zum Hauptmenü");
+        Console.Write("Kategorienoption auswählen: ");
+
+        switch (Console.ReadLine())
+        {
+            case OptionCreateCategory:
+                await CreateCategoryAsync(categoryService, userId);
+                break;
+            case OptionViewCategoryById:
+                await ViewCategoryAsync(categoryService, userId);
+                break;
+            case OptionViewCategoryByName:
+                await ViewCategoryByNameAsync(categoryService, userId);
+                break;
+            case OptionUpdateCategory:
+                await UpdateCategoryAsync(categoryService, userId);
+                break;
+            case OptionDeleteCategory:
+                await DeleteCategoryAsync(categoryService, userId);
+                break;
+            case OptionBack:
+                return;
+            default:
+                Console.WriteLine("Bitte eine angezeigte Option auswählen.");
+                break;
+        }
+    }
+}
+
+static async Task ShowRecipeMenuAsync(
+    IRecipeService recipeService,
+    ICategoryService categoryService,
+    IIngredientService ingredientService,
+    Guid userId)
+{
+    while (true)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"{OptionCreateRecipe}. Rezept erstellen");
+        Console.WriteLine($"{OptionViewRecipeById}. Rezept nach ID anzeigen");
+        Console.WriteLine($"{OptionViewRecipeByName}. Rezept nach Namen anzeigen");
+        Console.WriteLine($"{OptionUpdateRecipe}. Rezept bearbeiten");
+        Console.WriteLine($"{OptionDeleteRecipe}. Rezept löschen");
+        Console.WriteLine($"{OptionViewAllRecipes}. Alle Rezepte eines Kontos anzeigen");
+        Console.WriteLine($"{OptionViewRecipesByCategory}. Rezepte nach Kategorie anzeigen");
+        Console.WriteLine($"{OptionViewRecipesByIngredient}. Rezepte nach Zutat anzeigen");
+        Console.WriteLine($"{OptionBack}. Zurück zum Hauptmenü");
+        Console.Write("Rezeptoption auswählen: ");
+
+        switch (Console.ReadLine())
+        {
+            case OptionCreateRecipe:
+                await CreateRecipeAsync(recipeService, categoryService, ingredientService, userId);
+                break;
+            case OptionViewRecipeById:
+                await ViewRecipeAsync(recipeService, userId);
+                break;
+            case OptionViewRecipeByName:
+                await ViewRecipeByNameAsync(recipeService, userId);
+                break;
+            case OptionUpdateRecipe:
+                await UpdateRecipeAsync(recipeService, categoryService, ingredientService, userId);
+                break;
+            case OptionDeleteRecipe:
+                await DeleteRecipeAsync(recipeService, userId);
+                break;
+            case OptionViewAllRecipes:
+                await ViewAllRecipesAsync(recipeService, userId);
+                break;
+            case OptionViewRecipesByCategory:
+                await ViewRecipesByCategoryAsync(recipeService, userId);
+                break;
+            case OptionViewRecipesByIngredient:
+                await ViewRecipesByIngredientAsync(recipeService, userId);
+                break;
+            case OptionBack:
+                return;
+            default:
+                Console.WriteLine("Bitte eine angezeigte Option auswählen.");
+                break;
+        }
     }
 }
 
@@ -384,6 +473,55 @@ static string? ReadOptionalOwnerUsername()
     Console.Write("Benutzername des Rezeptkontos (leer = eigenes Konto): ");
     var ownerUsername = Console.ReadLine()?.Trim();
     return string.IsNullOrEmpty(ownerUsername) ? null : ownerUsername;
+}
+
+static async Task ViewRecipesByCategoryAsync(IRecipeService recipeService, Guid userId)
+{
+    Console.Write("Kategoriename: ");
+    var categoryName = Console.ReadLine() ?? string.Empty;
+    var ownerUsername = ReadOptionalOwnerUsername();
+
+    try
+    {
+        var recipes = await recipeService.GetByCategoryAsync(userId, categoryName, ownerUsername);
+        DisplayRecipes(recipes, "Für diese Kategorie wurden keine Rezepte gefunden.");
+    }
+    catch (Exception exception) when (IsExpectedOperationException(exception))
+    {
+        Console.WriteLine($"Rezepte konnten nicht abgerufen werden: {exception.Message}");
+    }
+}
+
+static async Task ViewRecipesByIngredientAsync(IRecipeService recipeService, Guid userId)
+{
+    Console.Write("Zutatenname: ");
+    var ingredientName = Console.ReadLine() ?? string.Empty;
+    var ownerUsername = ReadOptionalOwnerUsername();
+
+    try
+    {
+        var recipes = await recipeService.GetByIngredientAsync(userId, ingredientName, ownerUsername);
+        DisplayRecipes(recipes, "Für diese Zutat wurden keine Rezepte gefunden.");
+    }
+    catch (Exception exception) when (IsExpectedOperationException(exception))
+    {
+        Console.WriteLine($"Rezepte konnten nicht abgerufen werden: {exception.Message}");
+    }
+}
+
+static void DisplayRecipes(IReadOnlyList<RecipeDto> recipes, string emptyMessage)
+{
+    if (recipes.Count == 0)
+    {
+        Console.WriteLine(emptyMessage);
+        return;
+    }
+
+    foreach (var recipe in recipes)
+    {
+        DisplayRecipe(recipe);
+        Console.WriteLine();
+    }
 }
 
 static async Task ViewRecipeByNameAsync(IRecipeService recipeService, Guid userId)
