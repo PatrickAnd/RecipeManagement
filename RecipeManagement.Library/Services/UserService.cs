@@ -17,13 +17,14 @@ internal class UserService(
     private const string InvalidCredentialsMessage = "Invalid username or password.";
 
     /// <inheritdoc />
-    public async Task<UserDto> CreateAsync(string username, string password, CancellationToken token = default)
+    public async Task<UserDto> CreateAsync(AuthenticatedUser user, string username, string password, CancellationToken token = default)
     {
         var normalizedUsername = usernameValidator.Normalize(username);
         var validPassword = passwordValidator.Normalize(password);
         if (SystemAccount.IsReserved(normalizedUsername))
             throw new RuleViolationException($"Username '{normalizedUsername}' is reserved for the system account.");
 
+        await repository.GetRegisteredAsync(user, token);
         var createdUser = await repository.AddAsync(new(normalizedUsername, passwordHasher.Hash(validPassword)), token);
         return Mapper.ToDto(createdUser);
     }
@@ -75,13 +76,6 @@ internal class UserService(
     }
 
     /// <inheritdoc />
-    public async Task<UserDto> GetAsync(Guid id, CancellationToken token = default)
-    {
-        var user = await repository.GetByIdAsync(id, token);
-        return Mapper.ToDto(user);
-    }
-
-    /// <inheritdoc />
     public async Task<IReadOnlyList<UserDto>> GetAllAsync(AuthenticatedUser user, CancellationToken token = default)
     {
         await repository.GetRegisteredAsync(user, token);
@@ -90,11 +84,12 @@ internal class UserService(
     }
 
     /// <inheritdoc />
-    public async Task<UserDto> GetByUsernameAsync(string username, CancellationToken token = default)
+    public async Task<UserDto> GetByUsernameAsync(AuthenticatedUser user, string username, CancellationToken token = default)
     {
+        await repository.GetRegisteredAsync(user, token);
         var name = TextRules.Lookup(username, nameof(username));
-        var user = await repository.GetByUsernameAsync(name, token)
+        var foundUser = await repository.GetByUsernameAsync(name, token)
             ?? throw new NotFoundException($"User '{name}' was not found.");
-        return Mapper.ToDto(user);
+        return Mapper.ToDto(foundUser);
     }
 }

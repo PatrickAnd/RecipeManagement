@@ -11,8 +11,8 @@ public class ListMethodsTests : UnitTestBase
     public async Task UsersAreListedSortedByUsername()
     {
         // Arrange
-        await Users.CreateAsync("z-list-user", Password);
-        await Users.CreateAsync("b-list-user", Password);
+        await Users.CreateAsync(Admin, "z-list-user", Password);
+        await Users.CreateAsync(Admin, "b-list-user", Password);
 
         // Act
         var users = await Users.GetAllAsync(User);
@@ -27,7 +27,7 @@ public class ListMethodsTests : UnitTestBase
     public async Task IngredientsAreListedGloballySortedByName()
     {
         // Arrange
-        var otherUser = await Users.CreateAsync("ingredient-list-user", Password);
+        var otherUser = await Users.CreateAsync(Admin, "ingredient-list-user", Password);
         await Ingredients.CreateAsync(LogIn(otherUser), new CreateIngredientDto { Name = "z-list-ingredient" });
         await Ingredients.CreateAsync(User, new CreateIngredientDto { Name = "a-list-ingredient" });
 
@@ -44,7 +44,7 @@ public class ListMethodsTests : UnitTestBase
     public async Task CategoriesOfAllUsersAreListedSortedByName()
     {
         // Arrange
-        var otherUser = await Users.CreateAsync("category-list-user", Password);
+        var otherUser = await Users.CreateAsync(Admin, "category-list-user", Password);
         await Categories.CreateAsync(LogIn(otherUser), new CreateCategoryDto { Name = "z-list-category" });
         await Categories.CreateAsync(User, new CreateCategoryDto { Name = "a-list-category" });
 

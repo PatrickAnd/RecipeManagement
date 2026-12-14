@@ -14,13 +14,11 @@ public class UserServiceTests : IntegrationTestBase
         var user = await RegisterAsync("api-user");
 
         // Act
-        var byId = await Users.GetAsync(user.Id);
-        var byUsername = await Users.GetByUsernameAsync(user.Username);
+        var byUsername = await Users.GetByUsernameAsync(user, user.Username);
         await Users.DeleteAsync(user, user.Id);
-        var missingUser = () => Users.GetAsync(user.Id);
+        var missingUser = () => Users.GetByUsernameAsync(Admin, user.Username);
 
         // Assert
-        byId.Should().BeEquivalentTo(user);
         byUsername.Should().BeEquivalentTo(user);
         await missingUser.Should().ThrowAsync<NotFoundException>();
     }
@@ -31,11 +29,13 @@ public class UserServiceTests : IntegrationTestBase
         // Arrange
         var deletedUser = await CreateDeletedUserAsync();
         var existing = await RegisterAsync("existing-user");
-        var admin = await Users.GetByUsernameAsync("admin");
+        var admin = await Users.GetByUsernameAsync(existing, "admin");
 
         // Act
-        var blankUsername = () => Users.CreateAsync(" ", Password);
-        var duplicateUsername = () => Users.CreateAsync("EXISTING-USER", Password);
+        var blankUsername = () => Users.CreateAsync(Admin, " ", Password);
+        var duplicateUsername = () => Users.CreateAsync(Admin, "EXISTING-USER", Password);
+        var createByDeletedUser = () => Users.CreateAsync(deletedUser, "created-by-deleted-user", Password);
+        var lookupByDeletedUser = () => Users.GetByUsernameAsync(deletedUser, existing.Username);
         var missingRequester = () => Users.DeleteAsync(deletedUser, existing.Id);
         var missingTarget = () => Users.DeleteAsync(existing, Guid.NewGuid());
         var protectedAccount = () => Users.DeleteAsync(existing, admin.Id);
@@ -43,6 +43,8 @@ public class UserServiceTests : IntegrationTestBase
         // Assert
         await blankUsername.Should().ThrowAsync<ArgumentException>();
         await duplicateUsername.Should().ThrowAsync<NameConflictException>();
+        await createByDeletedUser.Should().ThrowAsync<NotFoundException>();
+        await lookupByDeletedUser.Should().ThrowAsync<NotFoundException>();
         await missingRequester.Should().ThrowAsync<NotFoundException>();
         await missingTarget.Should().ThrowAsync<NotFoundException>();
         await protectedAccount.Should().ThrowAsync<RuleViolationException>()

@@ -12,7 +12,7 @@ public class RecipeServiceTests : UnitTestBase
     {
         // Arrange
         var recipe = await CreateRecipeAsync(User, "unit-recipe", Category.Id, Ingredient.Id);
-        var reader = await Users.CreateAsync("recipe-reader", Password);
+        var reader = await Users.CreateAsync(Admin, "recipe-reader", Password);
         var updatedInput = BuildRecipe("updated-unit-recipe", Category.Id, Ingredient.Id, "Updated");
 
         // Act
@@ -53,7 +53,7 @@ public class RecipeServiceTests : UnitTestBase
     {
         // Arrange
         var existing = await CreateRecipeAsync(User, "already-existing", Category.Id, Ingredient.Id);
-        var otherUser = await Users.CreateAsync("other-recipe-owner", Password);
+        var otherUser = await Users.CreateAsync(Admin, "other-recipe-owner", Password);
         var otherCategory = await Categories.CreateAsync(LogIn(otherUser), new CreateCategoryDto { Name = "other-category" });
         var otherRecipe = await CreateRecipeAsync(LogIn(otherUser), "other-existing-recipe", otherCategory.Id, Ingredient.Id);
         var validInput = BuildRecipe("candidate", Category.Id, Ingredient.Id);
@@ -99,8 +99,8 @@ public class RecipeServiceTests : UnitTestBase
     {
         // Arrange
         var recipe = await CreateRecipeAsync(User, "lookup-recipe", Category.Id, Ingredient.Id);
-        var reader = await Users.CreateAsync("lookup-reader", Password);
-        var otherUser = await Users.CreateAsync("lookup-other-owner", Password);
+        var reader = await Users.CreateAsync(Admin, "lookup-reader", Password);
+        var otherUser = await Users.CreateAsync(Admin, "lookup-other-owner", Password);
         var otherCategory = await Categories.CreateAsync(LogIn(otherUser), new CreateCategoryDto { Name = "lookup-other-category" });
         var otherIngredient = await Ingredients.CreateAsync(LogIn(otherUser), new CreateIngredientDto { Name = "lookup-other-ingredient" });
         var otherRecipe = await CreateRecipeAsync(LogIn(otherUser), "lookup-other-recipe", otherCategory.Id, otherIngredient.Id);

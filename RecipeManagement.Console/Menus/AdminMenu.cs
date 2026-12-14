@@ -16,7 +16,7 @@ internal sealed class AdminMenu(IUserService users, ConsolePrompt prompt, Sessio
     {
         var username = prompt.ReadText("Neuer Benutzername: ");
         var password = prompt.ReadPassword("Passwort: ");
-        var user = await users.CreateAsync(username, password);
+        var user = await users.CreateAsync(session.User, username, password);
         prompt.WriteLine($"Benutzer '{user.Username}' wurde angelegt.");
     }
 

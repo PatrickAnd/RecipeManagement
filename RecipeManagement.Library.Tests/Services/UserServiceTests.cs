@@ -14,7 +14,7 @@ public class UserServiceTests : UnitTestBase
         var username = "service-user";
 
         // Act
-        var result = await Users.CreateAsync(username, Password);
+        var result = await Users.CreateAsync(Admin, username, Password);
 
         // Assert
         result.Id.Should().NotBeEmpty();
@@ -29,7 +29,7 @@ public class UserServiceTests : UnitTestBase
         var service = Users;
 
         // Act
-        var act = () => service.CreateAsync(username, Password);
+        var act = () => service.CreateAsync(Admin, username, Password);
 
         // Assert
         await act.Should().ThrowAsync<ArgumentException>().WithParameterName("username");
@@ -39,10 +39,10 @@ public class UserServiceTests : UnitTestBase
     public async Task CreateAsyncRejectsDuplicateUsername()
     {
         // Arrange
-        await Users.CreateAsync("duplicate-user", Password);
+        await Users.CreateAsync(Admin, "duplicate-user", Password);
 
         // Act
-        var act = () => Users.CreateAsync("DUPLICATE-USER", Password);
+        var act = () => Users.CreateAsync(Admin, "DUPLICATE-USER", Password);
 
         // Assert
         await act.Should().ThrowAsync<NameConflictException>();
@@ -59,7 +59,7 @@ public class UserServiceTests : UnitTestBase
         await Context.SaveChangesAsync();
 
         // Act
-        var act = () => Users.CreateAsync(username, Password);
+        var act = () => Users.CreateAsync(Admin, username, Password);
 
         // Assert
         await act.Should().ThrowAsync<RuleViolationException>();
@@ -69,7 +69,7 @@ public class UserServiceTests : UnitTestBase
     public async Task DeletingUserRemovesTheirRecipesAndCategories()
     {
         // Arrange
-        var user = await Users.CreateAsync("leaving-user", Password);
+        var user = await Users.CreateAsync(Admin, "leaving-user", Password);
         var category = await Categories.CreateAsync(LogIn(user), new CreateCategoryDto { Name = "leaving-category" });
         var recipe = await CreateRecipeAsync(LogIn(user), "leaving-recipe", category.Id, Ingredient.Id);
 
@@ -87,7 +87,7 @@ public class UserServiceTests : UnitTestBase
     public async Task DeletingUserIsRejectedWhileOtherUsersRecipesUseTheirCategories()
     {
         // Arrange
-        var otherUser = await Users.CreateAsync("category-borrower", Password);
+        var otherUser = await Users.CreateAsync(Admin, "category-borrower", Password);
         await CreateRecipeAsync(LogIn(otherUser), "borrowed-category-recipe", Category.Id, Ingredient.Id);
 
         // Act
@@ -95,7 +95,7 @@ public class UserServiceTests : UnitTestBase
 
         // Assert
         await deleteCreator.Should().ThrowAsync<RuleViolationException>().WithMessage("*other users' recipes use*");
-        (await Users.GetAsync(User.Id)).Should().BeEquivalentTo(User);
+        (await Users.GetByUsernameAsync(Admin, User.Username)).Should().BeEquivalentTo(User);
         (await Categories.GetAsync(LogIn(otherUser), Category.Id)).Should().BeEquivalentTo(Category);
     }
 
@@ -103,26 +103,24 @@ public class UserServiceTests : UnitTestBase
     public async Task GetAndDeleteAsyncSupportRegularUsersAndProtectSystemAccount()
     {
         // Arrange
-        var user = await Users.CreateAsync("deletable-user", Password);
+        var user = await Users.CreateAsync(Admin, "deletable-user", Password);
         var systemUser = (await UserRepository.GetByUsernameAsync("admin", CancellationToken.None))!;
 
         // Act
-        var byId = await Users.GetAsync(user.Id);
-        var byName = await Users.GetByUsernameAsync(user.Username);
+        var byName = await Users.GetByUsernameAsync(User, user.Username);
         await Users.DeleteAsync(User, user.Id);
-        var missingUser = () => Users.GetAsync(user.Id);
+        var missingUser = () => Users.GetByUsernameAsync(User, user.Username);
         var protectedDelete = () => Users.DeleteAsync(User, systemUser.Id);
         var missingRequester = () => Users.DeleteAsync(LogIn(Guid.NewGuid()), user.Id);
         var missingTarget = () => Users.DeleteAsync(User, Guid.NewGuid());
 
         // Assert
-        byId.Should().BeEquivalentTo(user);
         byName.Should().BeEquivalentTo(user);
         await missingUser.Should().ThrowAsync<NotFoundException>();
         await protectedDelete.Should().ThrowAsync<RuleViolationException>();
         await missingRequester.Should().ThrowAsync<NotFoundException>();
         await missingTarget.Should().ThrowAsync<NotFoundException>();
-        (await Users.GetAsync(User.Id)).Username.Should().Be(User.Username);
+        (await Users.GetByUsernameAsync(Admin, User.Username)).Id.Should().Be(User.Id);
     }
 
     private static readonly string[] InvalidPasswords = ["", "        ", "seven77", new string('x', 129)];
@@ -131,7 +129,7 @@ public class UserServiceTests : UnitTestBase
     public async Task CreateAsyncRejectsInvalidPassword(string password)
     {
         // Act
-        var act = () => Users.CreateAsync("password-user", password);
+        var act = () => Users.CreateAsync(Admin, "password-user", password);
 
         // Assert
         await act.Should().ThrowAsync<ArgumentException>().WithParameterName("password");
@@ -141,7 +139,7 @@ public class UserServiceTests : UnitTestBase
     public async Task CreateAsyncStoresOnlyAHashOfThePassword()
     {
         // Act
-        var created = await Users.CreateAsync("hashed-user", Password);
+        var created = await Users.CreateAsync(Admin, "hashed-user", Password);
         var stored = await UserRepository.GetByIdAsync(created.Id, CancellationToken.None);
 
         // Assert
@@ -217,6 +215,37 @@ public class UserServiceTests : UnitTestBase
         // Assert
         login.Id.Should().Be(User.Id);
         login.Username.Should().Be(User.Username);
+    }
+
+    [Test]
+    public async Task CreateAsyncRequiresARegisteredLogin()
+    {
+        // Arrange
+        var unknownLogin = LogIn(Guid.NewGuid());
+
+        // Act
+        var withoutLogin = () => Users.CreateAsync(null!, "no-login-user", Password);
+        var withUnknownLogin = () => Users.CreateAsync(unknownLogin, "unknown-login-user", Password);
+        var byRegularUser = await Users.CreateAsync(User, "created-by-user", Password);
+
+        // Assert
+        await withoutLogin.Should().ThrowAsync<ArgumentNullException>().WithParameterName("user");
+        await withUnknownLogin.Should().ThrowAsync<NotFoundException>();
+        (await Users.GetAllAsync(Admin)).Select(user => user.Username).Should()
+            .NotContain(["no-login-user", "unknown-login-user"]);
+        byRegularUser.Username.Should().Be("created-by-user");
+    }
+
+    [Test]
+    public async Task GetByUsernameAsyncRequiresARegisteredLogin()
+    {
+        // Act
+        var withoutLogin = () => Users.GetByUsernameAsync(null!, User.Username);
+        var withUnknownLogin = () => Users.GetByUsernameAsync(LogIn(Guid.NewGuid()), User.Username);
+
+        // Assert
+        await withoutLogin.Should().ThrowAsync<ArgumentNullException>().WithParameterName("user");
+        await withUnknownLogin.Should().ThrowAsync<NotFoundException>();
     }
 
     [Test]

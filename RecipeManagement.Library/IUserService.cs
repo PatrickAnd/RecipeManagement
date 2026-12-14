@@ -6,19 +6,22 @@ namespace RecipeManagement.Library;
 public interface IUserService
 {
     /// <summary>Legt einen Benutzer mit dem angegebenen Benutzernamen und Passwort an.</summary>
+    /// <param name="user">Angemeldetes Benutzerkonto.</param>
     /// <param name="username">Name des anzulegenden Benutzers.</param>
     /// <param name="password">Passwort des Benutzers. Gespeichert wird nur ein gesalzener Hash.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="username"/> oder <paramref name="password"/> ist <see langword="null"/>.
+    /// <paramref name="user"/>, <paramref name="username"/> oder <paramref name="password"/> ist
+    /// <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// Der Benutzername ist leer oder länger als 50 Zeichen, oder das Passwort ist leer, kürzer als 8 oder länger als
     /// 128 Zeichen.
     /// </exception>
+    /// <exception cref="Exceptions.NotFoundException">Das anfragende Benutzerkonto wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.RuleViolationException">Der Benutzername ist für das Systemkonto reserviert.</exception>
     /// <exception cref="Exceptions.NameConflictException">Der Benutzername ist bereits vergeben.</exception>
-    Task<UserDto> CreateAsync(string username, string password, CancellationToken token = default);
+    Task<UserDto> CreateAsync(AuthenticatedUser user, string username, string password, CancellationToken token = default);
 
     /// <summary>Meldet einen Benutzer mit Benutzername und Passwort an.</summary>
     /// <param name="username">Benutzername des Kontos.</param>
@@ -56,12 +59,6 @@ public interface IUserService
     /// </exception>
     Task DeleteAsync(AuthenticatedUser user, Guid targetUserId, CancellationToken token = default);
 
-    /// <summary>Ruft einen Benutzer anhand seiner ID ab.</summary>
-    /// <param name="id">ID des abzurufenden Benutzers.</param>
-    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <exception cref="Exceptions.NotFoundException">Ein Benutzer mit dieser ID wurde nicht gefunden.</exception>
-    Task<UserDto> GetAsync(Guid id, CancellationToken token = default);
-
     /// <summary>Ruft alle Benutzer ab, sortiert nach Benutzername.</summary>
     /// <param name="user">Angemeldetes Benutzerkonto, das den Zugriff anfragt.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
@@ -69,9 +66,14 @@ public interface IUserService
     Task<IReadOnlyList<UserDto>> GetAllAsync(AuthenticatedUser user, CancellationToken token = default);
 
     /// <summary>Ruft einen Benutzer anhand seines Benutzernamens ab.</summary>
+    /// <param name="user">Angemeldetes Benutzerkonto.</param>
     /// <param name="username">Benutzername des abzurufenden Kontos.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="username"/> ist <see langword="null"/>.</exception>
-    /// <exception cref="Exceptions.NotFoundException">Ein Benutzer mit diesem Namen wurde nicht gefunden.</exception>
-    Task<UserDto> GetByUsernameAsync(string username, CancellationToken token = default);
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="user"/> oder <paramref name="username"/> ist <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="Exceptions.NotFoundException">
+    /// Das anfragende Benutzerkonto oder ein Benutzer mit diesem Namen wurde nicht gefunden.
+    /// </exception>
+    Task<UserDto> GetByUsernameAsync(AuthenticatedUser user, string username, CancellationToken token = default);
 }

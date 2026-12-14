@@ -44,7 +44,7 @@ public class ConflictHandlingTests : UnitTestBase
     public async Task NameConflictKeepsTheDatabaseErrorAsInnerException()
     {
         // Act
-        var act = () => Users.CreateAsync(User.Username, Password);
+        var act = () => Users.CreateAsync(Admin, User.Username, Password);
 
         // Assert
         var thrown = await act.Should().ThrowAsync<NameConflictException>();

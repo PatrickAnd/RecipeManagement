@@ -38,7 +38,7 @@ public class CategoryServiceTests : UnitTestBase
     public async Task CreateUpdateGetAndDeleteValidateNamesAndUsage()
     {
         // Arrange
-        var otherUser = await Users.CreateAsync("other-category-owner", Password);
+        var otherUser = await Users.CreateAsync(Admin, "other-category-owner", Password);
         var otherCategory = await Categories.CreateAsync(User, new CreateCategoryDto { Name = "existing-category" });
         await CreateRecipeAsync(User, "category-use-recipe", Category.Id, Ingredient.Id);
 
@@ -71,7 +71,7 @@ public class CategoryServiceTests : UnitTestBase
     public async Task CategoriesAreSharedButOnlyTheirCreatorMayChangeThem()
     {
         // Arrange
-        var otherUser = await Users.CreateAsync("category-sharing-user", Password);
+        var otherUser = await Users.CreateAsync(Admin, "category-sharing-user", Password);
 
         // Act
         var readById = await Categories.GetAsync(LogIn(otherUser), Category.Id);

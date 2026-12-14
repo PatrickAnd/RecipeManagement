@@ -17,6 +17,7 @@ public abstract class IntegrationTestBase
     protected IIngredientService Ingredients { get; private set; } = null!;
     protected ICategoryService Categories { get; private set; } = null!;
     protected IRecipeService Recipes { get; private set; } = null!;
+    protected AuthenticatedUser Admin { get; private set; } = null!;
 
     [SetUp]
     public async Task SetUpAsync()
@@ -36,6 +37,7 @@ public abstract class IntegrationTestBase
         Ingredients = scopedServices.GetRequiredService<IIngredientService>();
         Categories = scopedServices.GetRequiredService<ICategoryService>();
         Recipes = scopedServices.GetRequiredService<IRecipeService>();
+        Admin = await Users.AuthenticateAsync("admin", AdminPassword);
     }
 
     [TearDown]
@@ -48,7 +50,7 @@ public abstract class IntegrationTestBase
 
     protected async Task<AuthenticatedUser> RegisterAsync(string username)
     {
-        await Users.CreateAsync(username, Password);
+        await Users.CreateAsync(Admin, username, Password);
         return await Users.AuthenticateAsync(username, Password);
     }
 

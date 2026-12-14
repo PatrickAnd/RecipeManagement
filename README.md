@@ -44,10 +44,12 @@ await using var scope = provider.CreateAsyncScope();
 var services = scope.ServiceProvider;
 
 var initializer = services.GetRequiredService<IDatabaseInitializer>();
-await initializer.InitializeAsync(await initializer.RequiresAdminPasswordAsync() ? AdminPasswortAbfragen() : null);
+var adminPasswort = AdminPasswortAbfragen();
+await initializer.InitializeAsync(adminPasswort);
 
 var users = services.GetRequiredService<IUserService>();
-await users.CreateAsync("anna", "annas-passwort");
+var admin = await users.AuthenticateAsync("admin", adminPasswort);
+await users.CreateAsync(admin, "anna", "annas-passwort");
 var anna = await users.AuthenticateAsync("anna", "annas-passwort");
 
 var mehl = await services.GetRequiredService<IIngredientService>()
@@ -66,7 +68,7 @@ await recipes.CreateAsync(anna, new CreateRecipeDto
 var kuchenRezepte = await recipes.GetByCategoryAsync(anna, kuchen.Id);
 ```
 
-`AdminPasswortAbfragen()` steht für die Abfrage des Admin-Passworts im Host; sie ist nur bei der Ersteinrichtung nötig. Alle Methoden mit ihren Regeln und Ausnahmen beschreibt die [API-Referenz](docs/API.md).
+`AdminPasswortAbfragen()` steht für die Abfrage des Admin-Passworts im Host. Bei der Ersteinrichtung legt `InitializeAsync` damit das Passwort fest, danach ignoriert es den Wert; neue Konten legt hier das angemeldete Konto `admin` an. Alle Methoden mit ihren Regeln und Ausnahmen beschreibt die [API-Referenz](docs/API.md).
 
 ## Architektur
 
@@ -139,7 +141,7 @@ Angewandte Prinzipien:
 
 ## Bekannte Grenzen
 
-- **Keine Rollen.** `IUserService.CreateAsync` legt Konten ohne Anmeldung an, und jeder angemeldete Benutzer kann andere Konten löschen; nur `admin` ist geschützt.
+- **Keine Rollen.** Jeder angemeldete Benutzer kann Konten anlegen und andere Konten löschen; nur `admin` ist geschützt.
 - **Kein Zurücksetzen von Passwörtern** und keine Sperre nach wiederholten Fehlversuchen.
 - **Anmeldung nur im Prozess.** `AuthenticatedUser` ist ein Objekt im Speicher ohne Ablaufzeit. Eine Web-API bräuchte darüber eine eigene Sitzungs- oder Token-Schicht.
 - **Zutaten** können angelegt, aber weder geändert noch gelöscht werden.

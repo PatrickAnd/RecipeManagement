@@ -11,7 +11,7 @@ public class InputNormalizationTests : UnitTestBase
     public async Task CreateAsyncStoresTrimmedNames()
     {
         // Act
-        var user = await Users.CreateAsync("  trimmed-user  ", Password);
+        var user = await Users.CreateAsync(Admin, "  trimmed-user  ", Password);
         var category = await Categories.CreateAsync(User, new CreateCategoryDto { Name = " trimmed-category " });
         var ingredient = await Ingredients.CreateAsync(User, new CreateIngredientDto { Name = " trimmed-ingredient " });
         var recipe = await Recipes.CreateAsync(User, BuildRecipe("  trimmed-recipe ", category.Id, ingredient.Id));
@@ -33,7 +33,7 @@ public class InputNormalizationTests : UnitTestBase
         var recipe = () => Recipes.CreateAsync(User, BuildRecipe("Soup ", Category.Id, Ingredient.Id));
         var category = () => Categories.CreateAsync(User, new CreateCategoryDto { Name = $" {Category.Name}" });
         var ingredient = () => Ingredients.CreateAsync(User, new CreateIngredientDto { Name = $"{Ingredient.Name}  " });
-        var user = () => Users.CreateAsync($" {User.Username} ", Password);
+        var user = () => Users.CreateAsync(Admin, $" {User.Username} ", Password);
 
         // Assert
         await recipe.Should().ThrowAsync<NameConflictException>();
@@ -52,7 +52,7 @@ public class InputNormalizationTests : UnitTestBase
         var recipeByName = await Recipes.GetByNameAsync(User, " lookup-soup ");
         var categoryByName = await Categories.GetByNameAsync(User, $" {Category.Name} ");
         var ingredientByName = await Ingredients.GetByNameAsync(User, $" {Ingredient.Name} ");
-        var userByName = await Users.GetByUsernameAsync($" {User.Username} ");
+        var userByName = await Users.GetByUsernameAsync(User, $" {User.Username} ");
 
         // Assert
         recipeByName!.Id.Should().Be(recipe.Id);
@@ -68,7 +68,7 @@ public class InputNormalizationTests : UnitTestBase
         var recipe = () => Recipes.GetByNameAsync(User, null!);
         var category = () => Categories.GetByNameAsync(User, null!);
         var ingredient = () => Ingredients.GetByNameAsync(User, null!);
-        var user = () => Users.GetByUsernameAsync(null!);
+        var user = () => Users.GetByUsernameAsync(User, null!);
 
         // Assert
         await recipe.Should().ThrowAsync<ArgumentNullException>().WithParameterName("name");
@@ -86,7 +86,7 @@ public class InputNormalizationTests : UnitTestBase
         var createCategory = () => Categories.CreateAsync(User, null!);
         var updateCategory = () => Categories.UpdateAsync(User, Category.Id, null!);
         var createIngredient = () => Ingredients.CreateAsync(User, null!);
-        var createUser = () => Users.CreateAsync(null!, Password);
+        var createUser = () => Users.CreateAsync(Admin, null!, Password);
 
         // Assert
         await createRecipe.Should().ThrowAsync<ArgumentNullException>().WithParameterName("recipe");

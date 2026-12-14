@@ -28,6 +28,7 @@ public abstract class UnitTestBase
     protected ICategoryService Categories { get; private set; } = null!;
     protected IIngredientService Ingredients { get; private set; } = null!;
     protected IRecipeService Recipes { get; private set; } = null!;
+    protected AuthenticatedUser Admin { get; private set; } = null!;
     protected AuthenticatedUser User { get; private set; } = null!;
     protected CategoryDto Category { get; private set; } = null!;
     protected IngredientDto Ingredient { get; private set; } = null!;
@@ -53,8 +54,9 @@ public abstract class UnitTestBase
         Recipes = new RecipeService(RecipeRepository, UserRepository, CategoryRepository, IngredientRepository,
             new RecipeInputValidator());
         await CreateDatabaseInitializer().InitializeAsync(AdminPassword);
+        Admin = await Users.AuthenticateAsync("admin", AdminPassword);
 
-        User = LogIn(await Users.CreateAsync("unit-owner", Password));
+        User = LogIn(await Users.CreateAsync(Admin, "unit-owner", Password));
         Category = await Categories.CreateAsync(User, new CreateCategoryDto { Name = "unit-category" });
         Ingredient = await Ingredients.CreateAsync(User, new CreateIngredientDto { Name = "unit-ingredient" });
     }

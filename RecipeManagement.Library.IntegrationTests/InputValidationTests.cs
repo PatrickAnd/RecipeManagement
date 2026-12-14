@@ -53,9 +53,9 @@ public class InputValidationTests : IntegrationTestBase
         var category = await Categories.CreateAsync(user, new CreateCategoryDto { Name = " spaced-category " });
 
         // Act
-        var duplicateUser = () => Users.CreateAsync("spaced-owner", Password);
+        var duplicateUser = () => Users.CreateAsync(Admin, "spaced-owner", Password);
         var duplicateCategory = () => Categories.CreateAsync(user, new CreateCategoryDto { Name = "spaced-category" });
-        var found = await Users.GetByUsernameAsync("spaced-owner ");
+        var found = await Users.GetByUsernameAsync(user, "spaced-owner ");
 
         // Assert
         user.Username.Should().Be("spaced-owner");
