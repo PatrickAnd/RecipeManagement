@@ -11,13 +11,13 @@ public class RecipeServiceTests : IntegrationTestBase
     public async Task CreateRetrieveAndFilterRecipeThroughPublicServices()
     {
         // Arrange
-        var user = await Users.CreateAsync("recipe-owner");
-        var category = await Categories.CreateAsync(user.Id, new CreateCategoryDto
+        var user = await RegisterAsync("recipe-owner");
+        var category = await Categories.CreateAsync(user, new CreateCategoryDto
         {
             Name = "Dinner",
             Description = "Evening meals"
         });
-        var ingredient = await Ingredients.CreateAsync(user.Id, new CreateIngredientDto
+        var ingredient = await Ingredients.CreateAsync(user, new CreateIngredientDto
         {
             Name = "Rice",
             Description = "Long grain rice"
@@ -37,12 +37,12 @@ public class RecipeServiceTests : IntegrationTestBase
         };
 
         // Act
-        var created = await Recipes.CreateAsync(user.Id, recipeInput);
-        var byId = await Recipes.GetByIdAsync(user.Id, created.Id);
-        var byName = await Recipes.GetByNameAsync(user.Id, created.Name);
-        var all = await Recipes.GetAllAsync(user.Id);
-        var byCategory = await Recipes.GetByCategoryAsync(user.Id, category.Id);
-        var byIngredient = await Recipes.GetByIngredientAsync(user.Id, ingredient.Id);
+        var created = await Recipes.CreateAsync(user, recipeInput);
+        var byId = await Recipes.GetByIdAsync(user, created.Id);
+        var byName = await Recipes.GetByNameAsync(user, created.Name);
+        var all = await Recipes.GetAllAsync(user);
+        var byCategory = await Recipes.GetByCategoryAsync(user, category.Id);
+        var byIngredient = await Recipes.GetByIngredientAsync(user, ingredient.Id);
 
         // Assert
         byId.Name.Should().Be("Rice bowl");
@@ -60,18 +60,18 @@ public class RecipeServiceTests : IntegrationTestBase
     public async Task FavoriteToggleAddsAndRemovesRecipeForUser()
     {
         // Arrange
-        var owner = await Users.CreateAsync("favorite-owner");
-        var category = await Categories.CreateAsync(owner.Id, new CreateCategoryDto
+        var owner = await RegisterAsync("favorite-owner");
+        var category = await Categories.CreateAsync(owner, new CreateCategoryDto
         {
             Name = "Dessert",
             Description = "Sweet dishes"
         });
-        var ingredient = await Ingredients.CreateAsync(owner.Id, new CreateIngredientDto
+        var ingredient = await Ingredients.CreateAsync(owner, new CreateIngredientDto
         {
             Name = "Cocoa",
             Description = "Unsweetened cocoa"
         });
-        var brownie = await Recipes.CreateAsync(owner.Id, new CreateRecipeDto
+        var brownie = await Recipes.CreateAsync(owner, new CreateRecipeDto
         {
             Name = "Brownie",
             Description = "Chocolate brownie",
@@ -84,13 +84,13 @@ public class RecipeServiceTests : IntegrationTestBase
                 Unit = UnitDto.Piece
             }]
         });
-        var reader = await Users.CreateAsync("favorite-reader");
+        var reader = await RegisterAsync("favorite-reader");
 
         // Act
-        var added = await Recipes.ToggleFavoriteAsync(reader.Id, brownie.Id);
-        var afterAdding = await Recipes.GetFavoriteRecipesAsync(reader.Id);
-        var stillFavorite = await Recipes.ToggleFavoriteAsync(reader.Id, brownie.Id);
-        var afterRemoving = await Recipes.GetFavoriteRecipesAsync(reader.Id);
+        var added = await Recipes.ToggleFavoriteAsync(reader, brownie.Id);
+        var afterAdding = await Recipes.GetFavoriteRecipesAsync(reader);
+        var stillFavorite = await Recipes.ToggleFavoriteAsync(reader, brownie.Id);
+        var afterRemoving = await Recipes.GetFavoriteRecipesAsync(reader);
 
         // Assert
         added.Should().BeTrue();
@@ -103,18 +103,18 @@ public class RecipeServiceTests : IntegrationTestBase
     public async Task DeletingRecipePreservesSharedIngredientAndRejectsCategoryDeletionWhileUsed()
     {
         // Arrange
-        var user = await Users.CreateAsync("deletion-owner");
-        var category = await Categories.CreateAsync(user.Id, new CreateCategoryDto
+        var user = await RegisterAsync("deletion-owner");
+        var category = await Categories.CreateAsync(user, new CreateCategoryDto
         {
             Name = "Breakfast",
             Description = "Morning meals"
         });
-        var ingredient = await Ingredients.CreateAsync(user.Id, new CreateIngredientDto
+        var ingredient = await Ingredients.CreateAsync(user, new CreateIngredientDto
         {
             Name = "Oats",
             Description = "Rolled oats"
         });
-        var recipe = await Recipes.CreateAsync(user.Id, new CreateRecipeDto
+        var recipe = await Recipes.CreateAsync(user, new CreateRecipeDto
         {
             Name = "Porridge",
             Description = "Warm oats",
@@ -132,23 +132,23 @@ public class RecipeServiceTests : IntegrationTestBase
         RuleViolationException? categoryDeletionException = null;
         try
         {
-            await Categories.DeleteAsync(user.Id, category.Id);
+            await Categories.DeleteAsync(user, category.Id);
         }
         catch (RuleViolationException exception)
         {
             categoryDeletionException = exception;
         }
 
-        await Recipes.DeleteAsync(user.Id, recipe.Id);
-        var retainedIngredient = await Ingredients.GetByNameAsync(user.Id, ingredient.Name);
-        await Categories.DeleteAsync(user.Id, category.Id);
+        await Recipes.DeleteAsync(user, recipe.Id);
+        var retainedIngredient = await Ingredients.GetByNameAsync(user, ingredient.Name);
+        await Categories.DeleteAsync(user, category.Id);
 
         // Assert
         categoryDeletionException.Should().NotBeNull();
         categoryDeletionException!.Message.Should().Contain("assigned to one or more recipes");
         retainedIngredient.Should().NotBeNull();
-        (await Recipes.GetAllAsync(user.Id)).Should().BeEmpty();
-        (await Categories.GetByNameAsync(user.Id, category.Name)).Should().BeNull();
+        (await Recipes.GetAllAsync(user)).Should().BeEmpty();
+        (await Categories.GetByNameAsync(user, category.Name)).Should().BeNull();
     }
 
     [Test]
@@ -156,7 +156,7 @@ public class RecipeServiceTests : IntegrationTestBase
     {
         // Arrange
         var setup = await CreateRecipeAsync("recipe-api-owner", "original-recipe");
-        var reader = await Users.CreateAsync("recipe-api-reader");
+        var reader = await RegisterAsync("recipe-api-reader");
         var updatedInput = new CreateRecipeDto
         {
             Name = "updated-recipe",
@@ -172,10 +172,10 @@ public class RecipeServiceTests : IntegrationTestBase
         };
 
         // Act
-        var updated = await Recipes.UpdateAsync(setup.User.Id, setup.Recipe.Id, updatedInput);
-        var byIdForReader = await Recipes.GetByIdAsync(reader.Id, updated.Id);
-        var allForReader = await Recipes.GetAllAsync(reader.Id, setup.User.Id);
-        var byName = await Recipes.GetByNameAsync(setup.User.Id, updated.Name);
+        var updated = await Recipes.UpdateAsync(setup.User, setup.Recipe.Id, updatedInput);
+        var byIdForReader = await Recipes.GetByIdAsync(reader, updated.Id);
+        var allForReader = await Recipes.GetAllAsync(reader, setup.User.Id);
+        var byName = await Recipes.GetByNameAsync(setup.User, updated.Name);
 
         // Assert
         updated.Description.Should().Be("Updated description");
@@ -190,13 +190,14 @@ public class RecipeServiceTests : IntegrationTestBase
     public async Task GetByNameReturnsNullOrRecipesOfAnyOwner()
     {
         // Arrange
+        var deletedUser = await CreateDeletedUserAsync();
         var setup = await CreateRecipeAsync("name-owner", "named-recipe");
-        var otherUser = await Users.CreateAsync("name-reader");
+        var otherUser = await RegisterAsync("name-reader");
 
         // Act
-        var missing = await Recipes.GetByNameAsync(setup.User.Id, "not-present");
-        var otherUsersRecipe = await Recipes.GetByNameAsync(otherUser.Id, setup.Recipe.Name);
-        var missingRequester = () => Recipes.GetByNameAsync(Guid.NewGuid(), setup.Recipe.Name);
+        var missing = await Recipes.GetByNameAsync(setup.User, "not-present");
+        var otherUsersRecipe = await Recipes.GetByNameAsync(otherUser, setup.Recipe.Name);
+        var missingRequester = () => Recipes.GetByNameAsync(deletedUser, setup.Recipe.Name);
 
         // Assert
         missing.Should().BeNull();
@@ -208,28 +209,29 @@ public class RecipeServiceTests : IntegrationTestBase
     public async Task ValidateRequiredDataAndReferences()
     {
         // Arrange
-        var user = await Users.CreateAsync("invalid-recipe-owner");
-        var category = await Categories.CreateAsync(user.Id, new CreateCategoryDto { Name = "Valid category" });
-        var ingredient = await Ingredients.CreateAsync(user.Id, new CreateIngredientDto { Name = "Valid ingredient" });
+        var deletedUser = await CreateDeletedUserAsync();
+        var user = await RegisterAsync("invalid-recipe-owner");
+        var category = await Categories.CreateAsync(user, new CreateCategoryDto { Name = "Valid category" });
+        var ingredient = await Ingredients.CreateAsync(user, new CreateIngredientDto { Name = "Valid ingredient" });
         var valid = BuildRecipeInput("valid-recipe", category.Id, ingredient.Id);
 
         // Act
-        var blankName = () => Recipes.CreateAsync(user.Id, BuildRecipeInput(" ", category.Id, ingredient.Id));
-        var noSteps = () => Recipes.CreateAsync(user.Id, new CreateRecipeDto
+        var blankName = () => Recipes.CreateAsync(user, BuildRecipeInput(" ", category.Id, ingredient.Id));
+        var noSteps = () => Recipes.CreateAsync(user, new CreateRecipeDto
         {
             Name = "no-steps", Categories = [category.Id], RecipeIngredients = valid.RecipeIngredients
         });
-        var noIngredients = () => Recipes.CreateAsync(user.Id, new CreateRecipeDto
+        var noIngredients = () => Recipes.CreateAsync(user, new CreateRecipeDto
         {
             Name = "no-ingredients", PreparationSteps = ["Cook"], Categories = [category.Id]
         });
-        var noCategories = () => Recipes.CreateAsync(user.Id, new CreateRecipeDto
+        var noCategories = () => Recipes.CreateAsync(user, new CreateRecipeDto
         {
             Name = "no-categories", PreparationSteps = ["Cook"], RecipeIngredients = valid.RecipeIngredients
         });
-        var missingOwner = () => Recipes.CreateAsync(Guid.NewGuid(), valid);
-        var missingCategory = () => Recipes.CreateAsync(user.Id, BuildRecipeInput("bad-category", Guid.NewGuid(), ingredient.Id));
-        var missingIngredient = () => Recipes.CreateAsync(user.Id, BuildRecipeInput("bad-ingredient", category.Id, Guid.NewGuid()));
+        var missingOwner = () => Recipes.CreateAsync(deletedUser, valid);
+        var missingCategory = () => Recipes.CreateAsync(user, BuildRecipeInput("bad-category", Guid.NewGuid(), ingredient.Id));
+        var missingIngredient = () => Recipes.CreateAsync(user, BuildRecipeInput("bad-ingredient", category.Id, Guid.NewGuid()));
 
         // Assert
         await blankName.Should().ThrowAsync<ArgumentException>();
@@ -252,10 +254,10 @@ public class RecipeServiceTests : IntegrationTestBase
         var validUpdate = BuildRecipeInput("missing-update", setup.Category.Id, setup.Ingredient.Id);
 
         // Act
-        var duplicateCreate = () => Recipes.CreateAsync(setup.User.Id, duplicateName);
-        var duplicateUpdate = () => Recipes.UpdateAsync(setup.User.Id, setup.Recipe.Id, duplicateName);
-        var missingUpdate = () => Recipes.UpdateAsync(setup.User.Id, Guid.NewGuid(), validUpdate);
-        var invalidInputUpdate = () => Recipes.UpdateAsync(setup.User.Id, setup.Recipe.Id, invalidUpdate);
+        var duplicateCreate = () => Recipes.CreateAsync(setup.User, duplicateName);
+        var duplicateUpdate = () => Recipes.UpdateAsync(setup.User, setup.Recipe.Id, duplicateName);
+        var missingUpdate = () => Recipes.UpdateAsync(setup.User, Guid.NewGuid(), validUpdate);
+        var invalidInputUpdate = () => Recipes.UpdateAsync(setup.User, setup.Recipe.Id, invalidUpdate);
 
         // Assert
         await duplicateCreate.Should().ThrowAsync<NameConflictException>();
@@ -269,18 +271,18 @@ public class RecipeServiceTests : IntegrationTestBase
     {
         // Arrange
         var setup = await CreateRecipeAsync("filter-owner", "filter-recipe");
-        var reader = await Users.CreateAsync("filter-reader");
-        var unusedCategory = await Categories.CreateAsync(setup.User.Id, new CreateCategoryDto { Name = "Unused category" });
-        var unusedIngredient = await Ingredients.CreateAsync(setup.User.Id, new CreateIngredientDto { Name = "Unused ingredient" });
+        var reader = await RegisterAsync("filter-reader");
+        var unusedCategory = await Categories.CreateAsync(setup.User, new CreateCategoryDto { Name = "Unused category" });
+        var unusedIngredient = await Ingredients.CreateAsync(setup.User, new CreateIngredientDto { Name = "Unused ingredient" });
 
         // Act
-        var byCategory = await Recipes.GetByCategoryAsync(reader.Id, setup.Category.Id, setup.User.Id);
-        var byIngredient = await Recipes.GetByIngredientAsync(reader.Id, setup.Ingredient.Id, setup.User.Id);
-        var emptyCategory = await Recipes.GetByCategoryAsync(setup.User.Id, unusedCategory.Id);
-        var emptyIngredient = await Recipes.GetByIngredientAsync(setup.User.Id, unusedIngredient.Id);
-        var missingCategory = () => Recipes.GetByCategoryAsync(setup.User.Id, Guid.NewGuid());
-        var missingIngredient = () => Recipes.GetByIngredientAsync(setup.User.Id, Guid.NewGuid());
-        var missingOwner = () => Recipes.GetAllAsync(reader.Id, Guid.NewGuid());
+        var byCategory = await Recipes.GetByCategoryAsync(reader, setup.Category.Id, setup.User.Id);
+        var byIngredient = await Recipes.GetByIngredientAsync(reader, setup.Ingredient.Id, setup.User.Id);
+        var emptyCategory = await Recipes.GetByCategoryAsync(setup.User, unusedCategory.Id);
+        var emptyIngredient = await Recipes.GetByIngredientAsync(setup.User, unusedIngredient.Id);
+        var missingCategory = () => Recipes.GetByCategoryAsync(setup.User, Guid.NewGuid());
+        var missingIngredient = () => Recipes.GetByIngredientAsync(setup.User, Guid.NewGuid());
+        var missingOwner = () => Recipes.GetAllAsync(reader, Guid.NewGuid());
 
         // Assert
         byCategory.Should().ContainSingle(recipe => recipe.Id == setup.Recipe.Id);
@@ -296,14 +298,15 @@ public class RecipeServiceTests : IntegrationTestBase
     public async Task ValidateUsersAndRecipesForFavorites()
     {
         // Arrange
+        var deletedUser = await CreateDeletedUserAsync();
         var setup = await CreateRecipeAsync("favorite-errors-owner", "favorite-errors-recipe");
-        var user = await Users.CreateAsync("favorite-errors-user");
-        var emptyFavorites = await Recipes.GetFavoriteRecipesAsync(user.Id);
+        var user = await RegisterAsync("favorite-errors-user");
+        var emptyFavorites = await Recipes.GetFavoriteRecipesAsync(user);
 
         // Act
-        var favoriteMissingRecipe = () => Recipes.ToggleFavoriteAsync(user.Id, Guid.NewGuid());
-        var favoriteMissingUser = () => Recipes.ToggleFavoriteAsync(Guid.NewGuid(), setup.Recipe.Id);
-        var getMissingUserFavorites = () => Recipes.GetFavoriteRecipesAsync(Guid.NewGuid());
+        var favoriteMissingRecipe = () => Recipes.ToggleFavoriteAsync(user, Guid.NewGuid());
+        var favoriteMissingUser = () => Recipes.ToggleFavoriteAsync(deletedUser, setup.Recipe.Id);
+        var getMissingUserFavorites = () => Recipes.GetFavoriteRecipesAsync(deletedUser);
 
         // Assert
         emptyFavorites.Should().BeEmpty();
@@ -317,12 +320,12 @@ public class RecipeServiceTests : IntegrationTestBase
     {
         // Arrange
         var setup = await CreateRecipeAsync("delete-owner", "delete-recipe");
-        var otherUser = await Users.CreateAsync("delete-other-user");
+        var otherUser = await RegisterAsync("delete-other-user");
 
         // Act
-        var missingRecipe = () => Recipes.DeleteAsync(setup.User.Id, Guid.NewGuid());
-        var otherUsersDelete = () => Recipes.DeleteAsync(otherUser.Id, setup.Recipe.Id);
-        var readByOtherUser = await Recipes.GetByIdAsync(otherUser.Id, setup.Recipe.Id);
+        var missingRecipe = () => Recipes.DeleteAsync(setup.User, Guid.NewGuid());
+        var otherUsersDelete = () => Recipes.DeleteAsync(otherUser, setup.Recipe.Id);
+        var readByOtherUser = await Recipes.GetByIdAsync(otherUser, setup.Recipe.Id);
 
         // Assert
         await missingRecipe.Should().ThrowAsync<NotFoundException>();

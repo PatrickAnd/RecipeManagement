@@ -1,15 +1,28 @@
-﻿using RecipeManagement.Library.Persistence.Repositories;
+﻿using RecipeManagement.Library.Contracts;
+using RecipeManagement.Library.Domain;
+using RecipeManagement.Library.Persistence.Repositories;
 
 namespace RecipeManagement.Library.Services;
 
 internal static class UserRepositoryExtensions
 {
-    public static async Task<Guid> ResolveOwnerIdAsync(this IUserRepository users, Guid userId, Guid? ownerId,
+    /// <summary>
+    /// Lädt das Konto des angemeldeten Benutzers. Wurde es seit der Anmeldung gelöscht, wird
+    /// <see cref="Exceptions.NotFoundException"/> ausgelöst.
+    /// </summary>
+    public static async Task<User> GetRegisteredAsync(this IUserRepository users, AuthenticatedUser user,
         CancellationToken token)
     {
-        await users.GetByIdAsync(userId, token);
-        if (ownerId is null || ownerId == userId)
-            return userId;
+        ArgumentNullException.ThrowIfNull(user);
+        return await users.GetByIdAsync(user.Id, token);
+    }
+
+    public static async Task<Guid> ResolveOwnerIdAsync(this IUserRepository users, AuthenticatedUser user, Guid? ownerId,
+        CancellationToken token)
+    {
+        await users.GetRegisteredAsync(user, token);
+        if (ownerId is null || ownerId == user.Id)
+            return user.Id;
 
         var owner = await users.GetByIdAsync(ownerId.Value, token);
         return owner.Id;

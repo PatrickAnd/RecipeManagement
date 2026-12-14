@@ -35,6 +35,8 @@ internal static class Mapper
     public static Category ToDomain(CreateCategoryDto dto, User user, Guid? id = null) =>
         new(id ?? default, user, dto.Name, dto.Description);
 
+    public static AuthenticatedUser ToAuthenticatedUser(User domain) => new(domain.Id, domain.Username);
+
     public static UserDto ToDto(User domain) =>
         new() { Id = domain.Id, Username = domain.Username };
 

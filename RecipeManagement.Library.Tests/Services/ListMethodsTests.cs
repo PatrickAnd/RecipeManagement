@@ -11,12 +11,12 @@ public class ListMethodsTests : UnitTestBase
     public async Task UsersAreListedSortedByUsername()
     {
         // Arrange
-        await Users.CreateAsync("z-list-user");
-        await Users.CreateAsync("b-list-user");
+        await Users.CreateAsync("z-list-user", Password);
+        await Users.CreateAsync("b-list-user", Password);
 
         // Act
-        var users = await Users.GetAllAsync(User.Id);
-        var missingRequester = () => Users.GetAllAsync(Guid.NewGuid());
+        var users = await Users.GetAllAsync(User);
+        var missingRequester = () => Users.GetAllAsync(LogIn(Guid.NewGuid()));
 
         // Assert
         users.Select(u => u.Username).Should().Equal("admin", "b-list-user", User.Username, "z-list-user");
@@ -27,13 +27,13 @@ public class ListMethodsTests : UnitTestBase
     public async Task IngredientsAreListedGloballySortedByName()
     {
         // Arrange
-        var otherUser = await Users.CreateAsync("ingredient-list-user");
-        await Ingredients.CreateAsync(otherUser.Id, new CreateIngredientDto { Name = "z-list-ingredient" });
-        await Ingredients.CreateAsync(User.Id, new CreateIngredientDto { Name = "a-list-ingredient" });
+        var otherUser = await Users.CreateAsync("ingredient-list-user", Password);
+        await Ingredients.CreateAsync(LogIn(otherUser), new CreateIngredientDto { Name = "z-list-ingredient" });
+        await Ingredients.CreateAsync(User, new CreateIngredientDto { Name = "a-list-ingredient" });
 
         // Act
-        var ingredients = await Ingredients.GetAllAsync(User.Id);
-        var missingRequester = () => Ingredients.GetAllAsync(Guid.NewGuid());
+        var ingredients = await Ingredients.GetAllAsync(User);
+        var missingRequester = () => Ingredients.GetAllAsync(LogIn(Guid.NewGuid()));
 
         // Assert
         ingredients.Select(i => i.Name).Should().Equal("a-list-ingredient", Ingredient.Name, "z-list-ingredient");
@@ -44,13 +44,13 @@ public class ListMethodsTests : UnitTestBase
     public async Task CategoriesOfAllUsersAreListedSortedByName()
     {
         // Arrange
-        var otherUser = await Users.CreateAsync("category-list-user");
-        await Categories.CreateAsync(otherUser.Id, new CreateCategoryDto { Name = "z-list-category" });
-        await Categories.CreateAsync(User.Id, new CreateCategoryDto { Name = "a-list-category" });
+        var otherUser = await Users.CreateAsync("category-list-user", Password);
+        await Categories.CreateAsync(LogIn(otherUser), new CreateCategoryDto { Name = "z-list-category" });
+        await Categories.CreateAsync(User, new CreateCategoryDto { Name = "a-list-category" });
 
         // Act
-        var categories = await Categories.GetAllAsync(otherUser.Id);
-        var missingRequester = () => Categories.GetAllAsync(Guid.NewGuid());
+        var categories = await Categories.GetAllAsync(LogIn(otherUser));
+        var missingRequester = () => Categories.GetAllAsync(LogIn(Guid.NewGuid()));
 
         // Assert
         categories.Select(c => c.Name).Should().Equal("a-list-category", Category.Name, "z-list-category");

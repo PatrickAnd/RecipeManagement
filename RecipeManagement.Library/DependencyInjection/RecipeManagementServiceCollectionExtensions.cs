@@ -6,6 +6,7 @@ using RecipeManagement.Library.Persistence;
 using RecipeManagement.Library.Persistence.Configuration;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services;
+using RecipeManagement.Library.Services.Security;
 using RecipeManagement.Library.Services.Validation;
 
 namespace Microsoft.Extensions.DependencyInjection;
@@ -49,7 +50,9 @@ public static class RecipeManagementServiceCollectionExtensions
             .AddSingleton<IInputValidator<CreateRecipeDto>, RecipeInputValidator>()
             .AddSingleton<IInputValidator<CreateCategoryDto>, CategoryInputValidator>()
             .AddSingleton<IInputValidator<CreateIngredientDto>, IngredientInputValidator>()
-            .AddSingleton<IUsernameValidator, UsernameValidator>();
+            .AddSingleton<IUsernameValidator, UsernameValidator>()
+            .AddSingleton<IPasswordValidator, PasswordValidator>()
+            .AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 
         return services;
     }

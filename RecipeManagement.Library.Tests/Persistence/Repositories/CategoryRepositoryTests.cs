@@ -68,7 +68,7 @@ public class CategoryRepositoryTests : UnitTestBase
         // Arrange
         var unused = await CategoryRepository.AddAsync(new Category(Guid.NewGuid(),
             await UserRepository.GetByIdAsync(User.Id, CancellationToken.None), "unused", ""), CancellationToken.None);
-        await CreateRecipeAsync(User.Id, "category-use-recipe", Category.Id, Ingredient.Id);
+        await CreateRecipeAsync(User, "category-use-recipe", Category.Id, Ingredient.Id);
         var used = await CategoryRepository.GetByIdAsync(Category.Id, CancellationToken.None);
 
         // Act

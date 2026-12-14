@@ -11,20 +11,20 @@ public class CategoryServiceTests : UnitTestBase
     public async Task CreateUpdateGetAndDeleteUnusedCategory()
     {
         // Arrange
-        var category = await Categories.CreateAsync(User.Id, new CreateCategoryDto
+        var category = await Categories.CreateAsync(User, new CreateCategoryDto
         {
             Name = "temporary-category",
             Description = "Before"
         });
 
         // Act
-        var updated = await Categories.UpdateAsync(User.Id, category.Id,
+        var updated = await Categories.UpdateAsync(User, category.Id,
             new CreateCategoryDto { Name = category.Name, Description = "After" });
-        var byId = await Categories.GetAsync(User.Id, category.Id);
-        var byName = await Categories.GetByNameAsync(User.Id, category.Name);
-        var missingByName = await Categories.GetByNameAsync(User.Id, "absent-category");
-        await Categories.DeleteAsync(User.Id, category.Id);
-        var deleted = await Categories.GetByNameAsync(User.Id, category.Name);
+        var byId = await Categories.GetAsync(User, category.Id);
+        var byName = await Categories.GetByNameAsync(User, category.Name);
+        var missingByName = await Categories.GetByNameAsync(User, "absent-category");
+        await Categories.DeleteAsync(User, category.Id);
+        var deleted = await Categories.GetByNameAsync(User, category.Name);
 
         // Assert
         updated.Description.Should().Be("After");
@@ -38,21 +38,21 @@ public class CategoryServiceTests : UnitTestBase
     public async Task CreateUpdateGetAndDeleteValidateNamesAndUsage()
     {
         // Arrange
-        var otherUser = await Users.CreateAsync("other-category-owner");
-        var otherCategory = await Categories.CreateAsync(User.Id, new CreateCategoryDto { Name = "existing-category" });
-        await CreateRecipeAsync(User.Id, "category-use-recipe", Category.Id, Ingredient.Id);
+        var otherUser = await Users.CreateAsync("other-category-owner", Password);
+        var otherCategory = await Categories.CreateAsync(User, new CreateCategoryDto { Name = "existing-category" });
+        await CreateRecipeAsync(User, "category-use-recipe", Category.Id, Ingredient.Id);
 
         // Act
-        var blankName = () => Categories.CreateAsync(User.Id, new CreateCategoryDto { Name = " " });
-        var missingOwner = () => Categories.CreateAsync(Guid.NewGuid(), new CreateCategoryDto { Name = "orphan" });
-        var duplicateName = () => Categories.CreateAsync(otherUser.Id, new CreateCategoryDto { Name = Category.Name });
-        var conflictingUpdate = () => Categories.UpdateAsync(User.Id, otherCategory.Id,
+        var blankName = () => Categories.CreateAsync(User, new CreateCategoryDto { Name = " " });
+        var missingOwner = () => Categories.CreateAsync(LogIn(Guid.NewGuid()), new CreateCategoryDto { Name = "orphan" });
+        var duplicateName = () => Categories.CreateAsync(LogIn(otherUser), new CreateCategoryDto { Name = Category.Name });
+        var conflictingUpdate = () => Categories.UpdateAsync(User, otherCategory.Id,
             new CreateCategoryDto { Name = Category.Name });
-        var missingUpdate = () => Categories.UpdateAsync(User.Id, Guid.NewGuid(), new CreateCategoryDto { Name = "missing" });
-        var missingGet = () => Categories.GetAsync(User.Id, Guid.NewGuid());
-        var missingRequesterGet = () => Categories.GetAsync(Guid.NewGuid(), Category.Id);
-        var missingRequesterByName = () => Categories.GetByNameAsync(Guid.NewGuid(), Category.Name);
-        var deletingInUse = () => Categories.DeleteAsync(User.Id, Category.Id);
+        var missingUpdate = () => Categories.UpdateAsync(User, Guid.NewGuid(), new CreateCategoryDto { Name = "missing" });
+        var missingGet = () => Categories.GetAsync(User, Guid.NewGuid());
+        var missingRequesterGet = () => Categories.GetAsync(LogIn(Guid.NewGuid()), Category.Id);
+        var missingRequesterByName = () => Categories.GetByNameAsync(LogIn(Guid.NewGuid()), Category.Name);
+        var deletingInUse = () => Categories.DeleteAsync(User, Category.Id);
 
         // Assert
         await blankName.Should().ThrowAsync<ArgumentException>();
@@ -71,17 +71,17 @@ public class CategoryServiceTests : UnitTestBase
     public async Task CategoriesAreSharedButOnlyTheirCreatorMayChangeThem()
     {
         // Arrange
-        var otherUser = await Users.CreateAsync("category-sharing-user");
+        var otherUser = await Users.CreateAsync("category-sharing-user", Password);
 
         // Act
-        var readById = await Categories.GetAsync(otherUser.Id, Category.Id);
-        var readByName = await Categories.GetByNameAsync(otherUser.Id, Category.Name);
-        var otherUsersRecipe = await CreateRecipeAsync(otherUser.Id, "shared-category-recipe", Category.Id, Ingredient.Id);
-        var foreignUpdate = () => Categories.UpdateAsync(otherUser.Id, Category.Id, new CreateCategoryDto { Name = "taken-over" });
-        var foreignDelete = () => Categories.DeleteAsync(otherUser.Id, Category.Id);
-        var ownerDeleteWhileUsedByOthers = () => Categories.DeleteAsync(User.Id, Category.Id);
-        var renamed = await Categories.UpdateAsync(User.Id, Category.Id, new CreateCategoryDto { Name = "renamed-category" });
-        var otherUsersRecipeAfterRename = await Recipes.GetByIdAsync(otherUser.Id, otherUsersRecipe.Id);
+        var readById = await Categories.GetAsync(LogIn(otherUser), Category.Id);
+        var readByName = await Categories.GetByNameAsync(LogIn(otherUser), Category.Name);
+        var otherUsersRecipe = await CreateRecipeAsync(LogIn(otherUser), "shared-category-recipe", Category.Id, Ingredient.Id);
+        var foreignUpdate = () => Categories.UpdateAsync(LogIn(otherUser), Category.Id, new CreateCategoryDto { Name = "taken-over" });
+        var foreignDelete = () => Categories.DeleteAsync(LogIn(otherUser), Category.Id);
+        var ownerDeleteWhileUsedByOthers = () => Categories.DeleteAsync(User, Category.Id);
+        var renamed = await Categories.UpdateAsync(User, Category.Id, new CreateCategoryDto { Name = "renamed-category" });
+        var otherUsersRecipeAfterRename = await Recipes.GetByIdAsync(LogIn(otherUser), otherUsersRecipe.Id);
 
         // Assert
         readById.Should().BeEquivalentTo(Category);

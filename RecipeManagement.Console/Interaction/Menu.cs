@@ -3,10 +3,8 @@ using RecipeManagement.Library.Exceptions;
 
 namespace RecipeManagement.Console.Interaction;
 
-/// <summary>Ein Menüeintrag, der beim Auswählen <see cref="RunAsync"/> ausführt.</summary>
 internal sealed record MenuItem(string Label, Func<Task> RunAsync);
 
-/// <summary>Ein Menüeintrag, der eine Aktion der Menüklasse <typeparamref name="TMenu"/> ausführt.</summary>
 internal sealed record MenuAction<TMenu>(string Label, string FailureMessage, Func<TMenu, Task> RunAsync);
 
 /// <summary>

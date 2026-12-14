@@ -11,8 +11,8 @@ public class CategoryServiceTests : IntegrationTestBase
     public async Task CreateReadUpdateAndDeleteCategory()
     {
         // Arrange
-        var user = await Users.CreateAsync("category-owner");
-        var category = await Categories.CreateAsync(user.Id, new CreateCategoryDto
+        var user = await RegisterAsync("category-owner");
+        var category = await Categories.CreateAsync(user, new CreateCategoryDto
         {
             Name = "Original",
             Description = "Before update"
@@ -20,11 +20,11 @@ public class CategoryServiceTests : IntegrationTestBase
         var updatedInput = new CreateCategoryDto { Name = "Updated", Description = "After update" };
 
         // Act
-        var updated = await Categories.UpdateAsync(user.Id, category.Id, updatedInput);
-        var byId = await Categories.GetAsync(user.Id, category.Id);
-        var byName = await Categories.GetByNameAsync(user.Id, updated.Name);
-        await Categories.DeleteAsync(user.Id, category.Id);
-        var deleted = await Categories.GetByNameAsync(user.Id, updated.Name);
+        var updated = await Categories.UpdateAsync(user, category.Id, updatedInput);
+        var byId = await Categories.GetAsync(user, category.Id);
+        var byName = await Categories.GetByNameAsync(user, updated.Name);
+        await Categories.DeleteAsync(user, category.Id);
+        var deleted = await Categories.GetByNameAsync(user, updated.Name);
 
         // Assert
         updated.Name.Should().Be("Updated");
@@ -38,25 +38,26 @@ public class CategoryServiceTests : IntegrationTestBase
     public async Task EnforceNamesOwnershipAndExistence()
     {
         // Arrange
-        var owner = await Users.CreateAsync("category-owner-a");
-        var otherUser = await Users.CreateAsync("category-owner-b");
-        var category = await Categories.CreateAsync(owner.Id, new CreateCategoryDto { Name = "SharedName" });
-        var otherCategory = await Categories.CreateAsync(owner.Id, new CreateCategoryDto { Name = "OtherName" });
+        var deletedUser = await CreateDeletedUserAsync();
+        var owner = await RegisterAsync("category-owner-a");
+        var otherUser = await RegisterAsync("category-owner-b");
+        var category = await Categories.CreateAsync(owner, new CreateCategoryDto { Name = "SharedName" });
+        var otherCategory = await Categories.CreateAsync(owner, new CreateCategoryDto { Name = "OtherName" });
 
         // Act
-        var blankName = () => Categories.CreateAsync(owner.Id, new CreateCategoryDto { Name = " " });
-        var missingOwner = () => Categories.CreateAsync(Guid.NewGuid(), new CreateCategoryDto { Name = "MissingOwner" });
-        var duplicateName = () => Categories.CreateAsync(otherUser.Id, new CreateCategoryDto { Name = "SHAREDNAME" });
-        var conflictingUpdate = () => Categories.UpdateAsync(owner.Id, otherCategory.Id,
+        var blankName = () => Categories.CreateAsync(owner, new CreateCategoryDto { Name = " " });
+        var missingOwner = () => Categories.CreateAsync(deletedUser, new CreateCategoryDto { Name = "MissingOwner" });
+        var duplicateName = () => Categories.CreateAsync(otherUser, new CreateCategoryDto { Name = "SHAREDNAME" });
+        var conflictingUpdate = () => Categories.UpdateAsync(owner, otherCategory.Id,
             new CreateCategoryDto { Name = category.Name });
-        var missingUpdate = () => Categories.UpdateAsync(owner.Id, Guid.NewGuid(),
+        var missingUpdate = () => Categories.UpdateAsync(owner, Guid.NewGuid(),
             new CreateCategoryDto { Name = "Missing" });
-        var missingGet = () => Categories.GetAsync(owner.Id, Guid.NewGuid());
-        var getForOtherUser = await Categories.GetAsync(otherUser.Id, category.Id);
-        var byNameForOtherUser = await Categories.GetByNameAsync(otherUser.Id, category.Name);
-        var updateByOtherUser = () => Categories.UpdateAsync(otherUser.Id, category.Id, new CreateCategoryDto { Name = "Taken" });
-        var deleteByOtherUser = () => Categories.DeleteAsync(otherUser.Id, category.Id);
-        var missingByName = await Categories.GetByNameAsync(owner.Id, "not-present");
+        var missingGet = () => Categories.GetAsync(owner, Guid.NewGuid());
+        var getForOtherUser = await Categories.GetAsync(otherUser, category.Id);
+        var byNameForOtherUser = await Categories.GetByNameAsync(otherUser, category.Name);
+        var updateByOtherUser = () => Categories.UpdateAsync(otherUser, category.Id, new CreateCategoryDto { Name = "Taken" });
+        var deleteByOtherUser = () => Categories.DeleteAsync(otherUser, category.Id);
+        var missingByName = await Categories.GetByNameAsync(owner, "not-present");
 
         // Assert
         await blankName.Should().ThrowAsync<ArgumentException>();
@@ -79,7 +80,7 @@ public class CategoryServiceTests : IntegrationTestBase
         var setup = await CreateRecipeAsync("category-in-use-owner", "category-in-use-recipe");
 
         // Act
-        var delete = () => Categories.DeleteAsync(setup.User.Id, setup.Category.Id);
+        var delete = () => Categories.DeleteAsync(setup.User, setup.Category.Id);
 
         // Assert
         await delete.Should().ThrowAsync<RuleViolationException>()

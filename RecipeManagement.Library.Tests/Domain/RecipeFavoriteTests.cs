@@ -10,7 +10,7 @@ public class RecipeFavoriteTests
     public void ConstructorStoresFavoriteRelationships()
     {
         // Arrange
-        var user = new User("favorite-owner");
+        var user = new User("favorite-owner", "password-hash");
         var recipe = new Recipe(Guid.NewGuid(), user, "Favorite", "", [], [], []);
 
         // Act

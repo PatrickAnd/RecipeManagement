@@ -5,7 +5,6 @@ using RecipeManagement.Library.Contracts;
 
 namespace RecipeManagement.Console.Menus;
 
-/// <summary>Menü der globalen Zutatenliste.</summary>
 internal sealed class IngredientMenu(
     IIngredientService ingredients, ConsolePrompt prompt, RecipeFormatter formatter, Session session)
 {
@@ -21,21 +20,21 @@ internal sealed class IngredientMenu(
         var name = prompt.ReadText("Zutatenname: ");
         var description = prompt.ReadText("Beschreibung: ");
 
-        var ingredient = await ingredients.CreateAsync(session.UserId,
+        var ingredient = await ingredients.CreateAsync(session.User,
             new CreateIngredientDto { Name = name, Description = description });
         prompt.WriteLine($"Zutat '{ingredient.Name}' wurde erstellt.");
     }
 
     private async Task ShowAllAsync()
     {
-        var all = await ingredients.GetAllAsync(session.UserId);
+        var all = await ingredients.GetAllAsync(session.User);
         prompt.WriteList(all, "Es sind noch keine Zutaten vorhanden.", i => formatter.Describe(i.Name, i.Description));
     }
 
     private async Task ShowByNameAsync()
     {
         var name = prompt.ReadText("Zutatenname: ");
-        var ingredient = await ingredients.GetByNameAsync(session.UserId, name);
+        var ingredient = await ingredients.GetByNameAsync(session.User, name);
         prompt.WriteLine(ingredient is null
             ? $"Keine Zutat mit dem Namen '{name}' gefunden."
             : formatter.Describe(ingredient.Name, ingredient.Description));

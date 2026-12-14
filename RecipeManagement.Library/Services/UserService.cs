@@ -2,33 +2,76 @@
 using RecipeManagement.Library.Domain;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services.Mapping;
+using RecipeManagement.Library.Services.Security;
 using RecipeManagement.Library.Services.Validation;
 using RecipeManagement.Library.Exceptions;
 
 namespace RecipeManagement.Library.Services;
 
-internal class UserService(IUserRepository repository, IUsernameValidator usernameValidator) : IUserService
+internal class UserService(
+    IUserRepository repository,
+    IUsernameValidator usernameValidator,
+    IPasswordValidator passwordValidator,
+    IPasswordHasher passwordHasher) : IUserService
 {
+    private const string InvalidCredentialsMessage = "Invalid username or password.";
+
     /// <inheritdoc />
-    public async Task<UserDto> CreateAsync(string username, CancellationToken token = default)
+    public async Task<UserDto> CreateAsync(string username, string password, CancellationToken token = default)
     {
         var normalizedUsername = usernameValidator.Normalize(username);
+        var validPassword = passwordValidator.Normalize(password);
         if (SystemAccount.IsReserved(normalizedUsername))
             throw new RuleViolationException($"Username '{normalizedUsername}' is reserved for the system account.");
 
-        var createdUser = await repository.AddAsync(new(normalizedUsername), token);
+        var createdUser = await repository.AddAsync(new(normalizedUsername, passwordHasher.Hash(validPassword)), token);
         return Mapper.ToDto(createdUser);
     }
 
     /// <inheritdoc />
-    public async Task DeleteAsync(Guid userId, Guid targetUserId, CancellationToken token = default)
+    public async Task<AuthenticatedUser> AuthenticateAsync(string username, string password,
+        CancellationToken token = default)
     {
-        await repository.GetByIdAsync(userId, token);
-        var user = await repository.GetByIdAsync(targetUserId, token);
-        if (user.IsSystemAccount)
+        var name = TextRules.Lookup(username, nameof(username));
+        ArgumentNullException.ThrowIfNull(password);
+
+        var user = await repository.GetByUsernameAsync(name, token);
+        if (user is null)
+        {
+            passwordHasher.Hash(password);
+            throw new AuthenticationFailedException(InvalidCredentialsMessage);
+        }
+
+        if (!passwordHasher.Verify(password, user.PasswordHash))
+            throw new AuthenticationFailedException(InvalidCredentialsMessage);
+
+        return Mapper.ToAuthenticatedUser(user);
+    }
+
+    /// <inheritdoc />
+    public async Task ChangePasswordAsync(AuthenticatedUser user, string currentPassword, string newPassword,
+        CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(currentPassword);
+        var validPassword = passwordValidator.Normalize(newPassword);
+
+        var account = await repository.GetRegisteredAsync(user, token);
+        if (!passwordHasher.Verify(currentPassword, account.PasswordHash))
+            throw new AuthenticationFailedException("The current password is incorrect.");
+
+        account.ChangePasswordHash(passwordHasher.Hash(validPassword));
+        await repository.UpdateAsync(account, token);
+    }
+
+    /// <inheritdoc />
+    public async Task DeleteAsync(AuthenticatedUser user, Guid targetUserId, CancellationToken token = default)
+    {
+        await repository.GetRegisteredAsync(user, token);
+        var target = await repository.GetByIdAsync(targetUserId, token);
+        if (target.IsSystemAccount)
             throw new RuleViolationException("Cannot delete system account.");
 
-        await repository.DeleteAsync(user, token);
+        await repository.DeleteAsync(target, token);
     }
 
     /// <inheritdoc />
@@ -39,9 +82,9 @@ internal class UserService(IUserRepository repository, IUsernameValidator userna
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<UserDto>> GetAllAsync(Guid userId, CancellationToken token = default)
+    public async Task<IReadOnlyList<UserDto>> GetAllAsync(AuthenticatedUser user, CancellationToken token = default)
     {
-        await repository.GetByIdAsync(userId, token);
+        await repository.GetRegisteredAsync(user, token);
         var users = await repository.GetAllAsync(token);
         return [.. users.Select(Mapper.ToDto)];
     }

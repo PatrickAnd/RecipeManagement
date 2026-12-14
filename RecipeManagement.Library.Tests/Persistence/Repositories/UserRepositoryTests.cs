@@ -11,7 +11,7 @@ public class UserRepositoryTests : UnitTestBase
     public async Task AddAndGetUsersByIdAndUsername()
     {
         // Arrange
-        var user = new User("repository-user");
+        var user = new User("repository-user", "password-hash");
 
         // Act
         var added = await UserRepository.AddAsync(user, CancellationToken.None);
@@ -28,10 +28,10 @@ public class UserRepositoryTests : UnitTestBase
     public async Task RejectDuplicateUsernameAndReportMissingLookups()
     {
         // Arrange
-        await UserRepository.AddAsync(new User("unique-user"), CancellationToken.None);
+        await UserRepository.AddAsync(new User("unique-user", "password-hash"), CancellationToken.None);
 
         // Act
-        var duplicate = () => UserRepository.AddAsync(new User("UNIQUE-USER"), CancellationToken.None);
+        var duplicate = () => UserRepository.AddAsync(new User("UNIQUE-USER", "password-hash"), CancellationToken.None);
         var missingId = () => UserRepository.GetByIdAsync(Guid.NewGuid(), CancellationToken.None);
         var missingName = await UserRepository.GetByUsernameAsync("unknown-user", CancellationToken.None);
 
@@ -45,7 +45,7 @@ public class UserRepositoryTests : UnitTestBase
     public async Task DeleteRemovesUser()
     {
         // Arrange
-        var user = await UserRepository.AddAsync(new User("delete-user"), CancellationToken.None);
+        var user = await UserRepository.AddAsync(new User("delete-user", "password-hash"), CancellationToken.None);
 
         // Act
         await UserRepository.DeleteAsync(user, CancellationToken.None);

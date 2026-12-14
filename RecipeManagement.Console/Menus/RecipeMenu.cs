@@ -5,7 +5,6 @@ using RecipeManagement.Library.Contracts;
 
 namespace RecipeManagement.Console.Menus;
 
-/// <summary>Menü der Rezepte, Rezeptabfragen und Favoriten.</summary>
 internal sealed class RecipeMenu(
     IRecipeService recipes,
     ICategoryService categories,
@@ -29,7 +28,7 @@ internal sealed class RecipeMenu(
         new("Favoriten anzeigen", "Favoriten konnten nicht abgerufen werden", menu => menu.ShowFavoritesAsync())
     ];
 
-    private Guid UserId => session.UserId;
+    private AuthenticatedUser CurrentUser => session.User;
 
     private async Task CreateAsync()
     {
@@ -37,7 +36,7 @@ internal sealed class RecipeMenu(
         if (recipe is null)
             return;
 
-        var created = await recipes.CreateAsync(UserId, recipe);
+        var created = await recipes.CreateAsync(CurrentUser, recipe);
         prompt.WriteLine($"Rezept '{created.Name}' wurde erstellt.");
     }
 
@@ -47,19 +46,19 @@ internal sealed class RecipeMenu(
         if (recipe is null)
             return;
 
-        prompt.WriteLine(formatter.Format(await recipes.GetByIdAsync(UserId, recipe.Id)));
+        prompt.WriteLine(formatter.Format(await recipes.GetByIdAsync(CurrentUser, recipe.Id)));
     }
 
     private async Task ShowByNameAsync()
     {
         var name = prompt.ReadText("Rezeptname: ");
-        var recipe = await recipes.GetByNameAsync(UserId, name);
+        var recipe = await recipes.GetByNameAsync(CurrentUser, name);
         prompt.WriteLine(recipe is null ? $"Kein Rezept mit dem Namen '{name}' gefunden." : formatter.Format(recipe));
     }
 
     private async Task UpdateAsync()
     {
-        var existing = await ChooseRecipeAsync(UserId);
+        var existing = await ChooseRecipeAsync(CurrentUser.Id);
         if (existing is null)
             return;
 
@@ -67,17 +66,17 @@ internal sealed class RecipeMenu(
         if (recipe is null)
             return;
 
-        var updated = await recipes.UpdateAsync(UserId, existing.Id, recipe);
+        var updated = await recipes.UpdateAsync(CurrentUser, existing.Id, recipe);
         prompt.WriteLine($"Rezept '{updated.Name}' wurde aktualisiert.");
     }
 
     private async Task DeleteAsync()
     {
-        var recipe = await ChooseRecipeAsync(UserId);
+        var recipe = await ChooseRecipeAsync(CurrentUser.Id);
         if (recipe is null)
             return;
 
-        await recipes.DeleteAsync(UserId, recipe.Id);
+        await recipes.DeleteAsync(CurrentUser, recipe.Id);
         prompt.WriteLine($"Rezept '{recipe.Name}' wurde gelöscht.");
     }
 
@@ -87,12 +86,12 @@ internal sealed class RecipeMenu(
         if (ownerId is null)
             return;
 
-        WriteRecipes(await recipes.GetAllAsync(UserId, ownerId), "Für dieses Konto wurden keine Rezepte gefunden.");
+        WriteRecipes(await recipes.GetAllAsync(CurrentUser, ownerId), "Für dieses Konto wurden keine Rezepte gefunden.");
     }
 
     private async Task ShowByCategoryAsync()
     {
-        var category = prompt.Choose(await categories.GetAllAsync(UserId), "Kategorie", c => c.Name);
+        var category = prompt.Choose(await categories.GetAllAsync(CurrentUser), "Kategorie", c => c.Name);
         if (category is null)
             return;
 
@@ -100,13 +99,13 @@ internal sealed class RecipeMenu(
         if (ownerId is null)
             return;
 
-        WriteRecipes(await recipes.GetByCategoryAsync(UserId, category.Id, ownerId),
+        WriteRecipes(await recipes.GetByCategoryAsync(CurrentUser, category.Id, ownerId),
             "Für diese Kategorie wurden keine Rezepte gefunden.");
     }
 
     private async Task ShowByIngredientAsync()
     {
-        var ingredient = prompt.Choose(await ingredients.GetAllAsync(UserId), "Zutat", i => i.Name);
+        var ingredient = prompt.Choose(await ingredients.GetAllAsync(CurrentUser), "Zutat", i => i.Name);
         if (ingredient is null)
             return;
 
@@ -114,7 +113,7 @@ internal sealed class RecipeMenu(
         if (ownerId is null)
             return;
 
-        WriteRecipes(await recipes.GetByIngredientAsync(UserId, ingredient.Id, ownerId),
+        WriteRecipes(await recipes.GetByIngredientAsync(CurrentUser, ingredient.Id, ownerId),
             "Für diese Zutat wurden keine Rezepte gefunden.");
     }
 
@@ -124,29 +123,29 @@ internal sealed class RecipeMenu(
         if (recipe is null)
             return;
 
-        var isFavorite = await recipes.ToggleFavoriteAsync(UserId, recipe.Id);
+        var isFavorite = await recipes.ToggleFavoriteAsync(CurrentUser, recipe.Id);
         prompt.WriteLine(isFavorite
             ? $"Rezept '{recipe.Name}' ist jetzt ein Favorit."
             : $"Rezept '{recipe.Name}' ist kein Favorit mehr.");
     }
 
     private async Task ShowFavoritesAsync() =>
-        WriteRecipes(await recipes.GetFavoriteRecipesAsync(UserId), "Es wurden keine Favoriten gefunden.");
+        WriteRecipes(await recipes.GetFavoriteRecipesAsync(CurrentUser), "Es wurden keine Favoriten gefunden.");
 
     private async Task<Guid?> ChooseOwnerAsync()
     {
-        var all = await users.GetAllAsync(UserId);
-        var owner = prompt.Choose(all, "Konto", u => u.Id == UserId ? $"{u.Username} (eigenes Konto)" : u.Username);
+        var all = await users.GetAllAsync(CurrentUser);
+        var owner = prompt.Choose(all, "Konto", u => u.Id == CurrentUser.Id ? $"{u.Username} (eigenes Konto)" : u.Username);
         return owner?.Id;
     }
 
     private async Task<RecipeDto?> ChooseRecipeAsync(Guid? ownerId) =>
-        ownerId is null ? null : prompt.Choose(await recipes.GetAllAsync(UserId, ownerId), "Rezept", r => r.Name);
+        ownerId is null ? null : prompt.Choose(await recipes.GetAllAsync(CurrentUser, ownerId), "Rezept", r => r.Name);
 
     private async Task<CreateRecipeDto?> ReadDetailsAsync()
     {
-        var allCategories = await categories.GetAllAsync(UserId);
-        var allIngredients = await ingredients.GetAllAsync(UserId);
+        var allCategories = await categories.GetAllAsync(CurrentUser);
+        var allIngredients = await ingredients.GetAllAsync(CurrentUser);
 
         var name = prompt.ReadText("Rezeptname: ");
         var description = prompt.ReadText("Beschreibung: ");

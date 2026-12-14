@@ -24,6 +24,9 @@ internal class UserRepository(RecipeDbContext context) : IUserRepository
     public async Task<IReadOnlyList<User>> GetAllAsync(CancellationToken token) =>
         await context.Users.AsNoTracking().OrderBy(u => u.Username).ToListAsync(token);
 
+    public async Task UpdateAsync(User user, CancellationToken token) =>
+        await context.SaveChangesOrTranslateAsync(token);
+
     public async Task DeleteAsync(User user, CancellationToken token)
     {
         if (await context.Recipes.AnyAsync(r => r.User.Id != user.Id && r.Categories.Any(c => c.User.Id == user.Id), token))

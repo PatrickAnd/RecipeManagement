@@ -10,7 +10,7 @@ public class UserTests
     public void StoresUsernameAndInitializesCollections()
     {
         // Act
-        var user = new User("account-name");
+        var user = new User("account-name", "password-hash");
 
         // Assert
         user.Username.Should().Be("account-name");
@@ -24,12 +24,36 @@ public class UserTests
     public void MarkAsSystemAccountSetsTheFlag()
     {
         // Arrange
-        var user = new User("account-name");
+        var user = new User("account-name", "password-hash");
 
         // Act
         user.MarkAsSystemAccount();
 
         // Assert
         user.IsSystemAccount.Should().BeTrue();
+    }
+
+    [Test]
+    public void ChangePasswordHashReplacesTheHash()
+    {
+        // Arrange
+        var user = new User("account-name", "password-hash");
+
+        // Act
+        user.ChangePasswordHash("new-hash");
+
+        // Assert
+        user.PasswordHash.Should().Be("new-hash");
+        user.HasPassword.Should().BeTrue();
+    }
+
+    [Test]
+    public void UserWithEmptyHashHasNoPassword()
+    {
+        // Act
+        var user = new User("account-name", string.Empty);
+
+        // Assert
+        user.HasPassword.Should().BeFalse();
     }
 }

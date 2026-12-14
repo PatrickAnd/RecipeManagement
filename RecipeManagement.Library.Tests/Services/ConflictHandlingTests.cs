@@ -11,31 +11,31 @@ public class ConflictHandlingTests : UnitTestBase
     public async Task ServicesStayUsableAfterANameConflict()
     {
         // Arrange
-        var duplicate = () => Categories.CreateAsync(User.Id, new CreateCategoryDto { Name = Category.Name });
+        var duplicate = () => Categories.CreateAsync(User, new CreateCategoryDto { Name = Category.Name });
         await duplicate.Should().ThrowAsync<NameConflictException>();
 
         // Act
-        var next = await Categories.CreateAsync(User.Id, new CreateCategoryDto { Name = "after-conflict" });
+        var next = await Categories.CreateAsync(User, new CreateCategoryDto { Name = "after-conflict" });
 
         // Assert
         next.Name.Should().Be("after-conflict");
-        (await Categories.GetByNameAsync(User.Id, "after-conflict"))!.Id.Should().Be(next.Id);
+        (await Categories.GetByNameAsync(User, "after-conflict"))!.Id.Should().Be(next.Id);
     }
 
     [Test]
     public async Task FailedRecipeUpdateLeavesTheStoredRecipeUnchanged()
     {
         // Arrange
-        var recipe = await CreateRecipeAsync(User.Id, "keep-me", Category.Id, Ingredient.Id, "Original");
-        var other = await CreateRecipeAsync(User.Id, "taken-name", Category.Id, Ingredient.Id);
+        var recipe = await CreateRecipeAsync(User, "keep-me", Category.Id, Ingredient.Id, "Original");
+        var other = await CreateRecipeAsync(User, "taken-name", Category.Id, Ingredient.Id);
         var conflicting = BuildRecipe(other.Name, Category.Id, Ingredient.Id, "Changed");
 
         // Act
-        var act = () => Recipes.UpdateAsync(User.Id, recipe.Id, conflicting);
+        var act = () => Recipes.UpdateAsync(User, recipe.Id, conflicting);
 
         // Assert
         await act.Should().ThrowAsync<NameConflictException>().WithMessage("*taken-name*");
-        var stored = await Recipes.GetByIdAsync(User.Id, recipe.Id);
+        var stored = await Recipes.GetByIdAsync(User, recipe.Id);
         stored.Name.Should().Be("keep-me");
         stored.Description.Should().Be("Original");
     }
@@ -44,7 +44,7 @@ public class ConflictHandlingTests : UnitTestBase
     public async Task NameConflictKeepsTheDatabaseErrorAsInnerException()
     {
         // Act
-        var act = () => Users.CreateAsync(User.Username);
+        var act = () => Users.CreateAsync(User.Username, Password);
 
         // Assert
         var thrown = await act.Should().ThrowAsync<NameConflictException>();

@@ -3,7 +3,6 @@ using RecipeManagement.Library.Contracts;
 
 namespace RecipeManagement.Console.Formatting;
 
-/// <summary>Bereitet Rezepte, Zutaten und Kategorien als Text für die Anzeige auf.</summary>
 internal sealed class RecipeFormatter
 {
     public string Describe(string name, string description) =>

@@ -11,10 +11,10 @@ public class InputNormalizationTests : UnitTestBase
     public async Task CreateAsyncStoresTrimmedNames()
     {
         // Act
-        var user = await Users.CreateAsync("  trimmed-user  ");
-        var category = await Categories.CreateAsync(User.Id, new CreateCategoryDto { Name = " trimmed-category " });
-        var ingredient = await Ingredients.CreateAsync(User.Id, new CreateIngredientDto { Name = " trimmed-ingredient " });
-        var recipe = await Recipes.CreateAsync(User.Id, BuildRecipe("  trimmed-recipe ", category.Id, ingredient.Id));
+        var user = await Users.CreateAsync("  trimmed-user  ", Password);
+        var category = await Categories.CreateAsync(User, new CreateCategoryDto { Name = " trimmed-category " });
+        var ingredient = await Ingredients.CreateAsync(User, new CreateIngredientDto { Name = " trimmed-ingredient " });
+        var recipe = await Recipes.CreateAsync(User, BuildRecipe("  trimmed-recipe ", category.Id, ingredient.Id));
 
         // Assert
         user.Username.Should().Be("trimmed-user");
@@ -27,13 +27,13 @@ public class InputNormalizationTests : UnitTestBase
     public async Task NamesThatOnlyDifferBySurroundingWhitespaceConflict()
     {
         // Arrange
-        await CreateRecipeAsync(User.Id, "Soup", Category.Id, Ingredient.Id);
+        await CreateRecipeAsync(User, "Soup", Category.Id, Ingredient.Id);
 
         // Act
-        var recipe = () => Recipes.CreateAsync(User.Id, BuildRecipe("Soup ", Category.Id, Ingredient.Id));
-        var category = () => Categories.CreateAsync(User.Id, new CreateCategoryDto { Name = $" {Category.Name}" });
-        var ingredient = () => Ingredients.CreateAsync(User.Id, new CreateIngredientDto { Name = $"{Ingredient.Name}  " });
-        var user = () => Users.CreateAsync($" {User.Username} ");
+        var recipe = () => Recipes.CreateAsync(User, BuildRecipe("Soup ", Category.Id, Ingredient.Id));
+        var category = () => Categories.CreateAsync(User, new CreateCategoryDto { Name = $" {Category.Name}" });
+        var ingredient = () => Ingredients.CreateAsync(User, new CreateIngredientDto { Name = $"{Ingredient.Name}  " });
+        var user = () => Users.CreateAsync($" {User.Username} ", Password);
 
         // Assert
         await recipe.Should().ThrowAsync<NameConflictException>();
@@ -46,12 +46,12 @@ public class InputNormalizationTests : UnitTestBase
     public async Task LookupsIgnoreSurroundingWhitespace()
     {
         // Arrange
-        var recipe = await CreateRecipeAsync(User.Id, "lookup-soup", Category.Id, Ingredient.Id);
+        var recipe = await CreateRecipeAsync(User, "lookup-soup", Category.Id, Ingredient.Id);
 
         // Act
-        var recipeByName = await Recipes.GetByNameAsync(User.Id, " lookup-soup ");
-        var categoryByName = await Categories.GetByNameAsync(User.Id, $" {Category.Name} ");
-        var ingredientByName = await Ingredients.GetByNameAsync(User.Id, $" {Ingredient.Name} ");
+        var recipeByName = await Recipes.GetByNameAsync(User, " lookup-soup ");
+        var categoryByName = await Categories.GetByNameAsync(User, $" {Category.Name} ");
+        var ingredientByName = await Ingredients.GetByNameAsync(User, $" {Ingredient.Name} ");
         var userByName = await Users.GetByUsernameAsync($" {User.Username} ");
 
         // Assert
@@ -65,9 +65,9 @@ public class InputNormalizationTests : UnitTestBase
     public async Task LookupsRejectNullNames()
     {
         // Act
-        var recipe = () => Recipes.GetByNameAsync(User.Id, null!);
-        var category = () => Categories.GetByNameAsync(User.Id, null!);
-        var ingredient = () => Ingredients.GetByNameAsync(User.Id, null!);
+        var recipe = () => Recipes.GetByNameAsync(User, null!);
+        var category = () => Categories.GetByNameAsync(User, null!);
+        var ingredient = () => Ingredients.GetByNameAsync(User, null!);
         var user = () => Users.GetByUsernameAsync(null!);
 
         // Assert
@@ -81,12 +81,12 @@ public class InputNormalizationTests : UnitTestBase
     public async Task NullInputReportsTheServiceParameterName()
     {
         // Act
-        var createRecipe = () => Recipes.CreateAsync(User.Id, null!);
-        var updateRecipe = () => Recipes.UpdateAsync(User.Id, Guid.NewGuid(), null!);
-        var createCategory = () => Categories.CreateAsync(User.Id, null!);
-        var updateCategory = () => Categories.UpdateAsync(User.Id, Category.Id, null!);
-        var createIngredient = () => Ingredients.CreateAsync(User.Id, null!);
-        var createUser = () => Users.CreateAsync(null!);
+        var createRecipe = () => Recipes.CreateAsync(User, null!);
+        var updateRecipe = () => Recipes.UpdateAsync(User, Guid.NewGuid(), null!);
+        var createCategory = () => Categories.CreateAsync(User, null!);
+        var updateCategory = () => Categories.UpdateAsync(User, Category.Id, null!);
+        var createIngredient = () => Ingredients.CreateAsync(User, null!);
+        var createUser = () => Users.CreateAsync(null!, Password);
 
         // Assert
         await createRecipe.Should().ThrowAsync<ArgumentNullException>().WithParameterName("recipe");
@@ -101,8 +101,8 @@ public class InputNormalizationTests : UnitTestBase
     public async Task UnknownReferencesReportTheServiceParameterName()
     {
         // Act
-        var missingCategory = () => Recipes.CreateAsync(User.Id, BuildRecipe("unknown-category", Guid.NewGuid(), Ingredient.Id));
-        var missingIngredient = () => Recipes.CreateAsync(User.Id, BuildRecipe("unknown-ingredient", Category.Id, Guid.NewGuid()));
+        var missingCategory = () => Recipes.CreateAsync(User, BuildRecipe("unknown-category", Guid.NewGuid(), Ingredient.Id));
+        var missingIngredient = () => Recipes.CreateAsync(User, BuildRecipe("unknown-ingredient", Category.Id, Guid.NewGuid()));
 
         // Assert
         await missingCategory.Should().ThrowAsync<ArgumentException>().WithParameterName("recipe");
@@ -122,10 +122,10 @@ public class InputNormalizationTests : UnitTestBase
         };
 
         // Act
-        var act = () => Recipes.CreateAsync(User.Id, input);
+        var act = () => Recipes.CreateAsync(User, input);
 
         // Assert
         await act.Should().ThrowAsync<ArgumentException>().WithMessage("*greater than zero*");
-        (await Recipes.GetByNameAsync(User.Id, "zero-quantity")).Should().BeNull();
+        (await Recipes.GetByNameAsync(User, "zero-quantity")).Should().BeNull();
     }
 }

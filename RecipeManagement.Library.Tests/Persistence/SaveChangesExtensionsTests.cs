@@ -31,7 +31,7 @@ public class SaveChangesExtensionsTests : UnitTestBase
         // Arrange
         await using var otherContext = CreateSecondContext();
         var category = await otherContext.Categories.SingleAsync(c => c.Id == Category.Id);
-        await CreateRecipeAsync(User.Id, "assigned-meanwhile", Category.Id, Ingredient.Id);
+        await CreateRecipeAsync(User, "assigned-meanwhile", Category.Id, Ingredient.Id);
         otherContext.Categories.Remove(category);
 
         // Act

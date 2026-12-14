@@ -11,12 +11,12 @@ public class IngredientServiceTests : UnitTestBase
     public async Task CreateAndGetByNameReturnIngredientOrNull()
     {
         // Arrange
-        var ingredient = await Ingredients.CreateAsync(User.Id,
+        var ingredient = await Ingredients.CreateAsync(User,
             new CreateIngredientDto { Name = "temporary-ingredient", Description = "Details" });
 
         // Act
-        var found = await Ingredients.GetByNameAsync(User.Id, ingredient.Name);
-        var missing = await Ingredients.GetByNameAsync(User.Id, "unknown-ingredient");
+        var found = await Ingredients.GetByNameAsync(User, ingredient.Name);
+        var missing = await Ingredients.GetByNameAsync(User, "unknown-ingredient");
 
         // Assert
         found.Should().BeEquivalentTo(ingredient);
@@ -27,13 +27,13 @@ public class IngredientServiceTests : UnitTestBase
     public async Task CreateAndGetByNameValidateInputAndUser()
     {
         // Arrange
-        var existing = await Ingredients.CreateAsync(User.Id, new CreateIngredientDto { Name = "duplicate-ingredient" });
+        var existing = await Ingredients.CreateAsync(User, new CreateIngredientDto { Name = "duplicate-ingredient" });
 
         // Act
-        var blankName = () => Ingredients.CreateAsync(User.Id, new CreateIngredientDto { Name = " " });
-        var missingOwner = () => Ingredients.CreateAsync(Guid.NewGuid(), new CreateIngredientDto { Name = "unknown" });
-        var duplicateName = () => Ingredients.CreateAsync(User.Id, new CreateIngredientDto { Name = existing.Name });
-        var invalidUserLookup = () => Ingredients.GetByNameAsync(Guid.NewGuid(), existing.Name);
+        var blankName = () => Ingredients.CreateAsync(User, new CreateIngredientDto { Name = " " });
+        var missingOwner = () => Ingredients.CreateAsync(LogIn(Guid.NewGuid()), new CreateIngredientDto { Name = "unknown" });
+        var duplicateName = () => Ingredients.CreateAsync(User, new CreateIngredientDto { Name = existing.Name });
+        var invalidUserLookup = () => Ingredients.GetByNameAsync(LogIn(Guid.NewGuid()), existing.Name);
 
         // Assert
         await blankName.Should().ThrowAsync<ArgumentException>();

@@ -10,7 +10,7 @@ public class CategoryRecipeTests
     public void StoresCategoryAndRecipeRelationship()
     {
         // Arrange
-        var user = new User("join-owner");
+        var user = new User("join-owner", "password-hash");
         var category = new Category(Guid.NewGuid(), user, "Join category", "");
         var recipe = new Recipe(Guid.NewGuid(), user, "Join recipe", "", [], [], [category]);
 

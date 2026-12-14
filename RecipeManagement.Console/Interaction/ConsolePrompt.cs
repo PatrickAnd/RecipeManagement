@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.Text;
 
 namespace RecipeManagement.Console.Interaction;
 
@@ -14,6 +15,42 @@ internal sealed class ConsolePrompt
     }
 
     public string ReadText(string label) => ReadLine(label) ?? string.Empty;
+
+    /// <summary>
+    /// Liest ein Passwort, ohne es anzuzeigen; jedes Zeichen erscheint als <c>*</c>. Bei umgeleiteter Eingabe wird die
+    /// Zeile unverändert gelesen, weil dann keine einzelnen Tasten verfügbar sind.
+    /// </summary>
+    public string ReadPassword(string label)
+    {
+        System.Console.Write(label);
+        if (System.Console.IsInputRedirected)
+            return System.Console.ReadLine() ?? string.Empty;
+
+        var password = new StringBuilder();
+        while (true)
+        {
+            var key = System.Console.ReadKey(intercept: true);
+            if (key.Key == ConsoleKey.Enter)
+            {
+                System.Console.WriteLine();
+                return password.ToString();
+            }
+
+            if (key.Key == ConsoleKey.Backspace)
+            {
+                if (password.Length > 0)
+                {
+                    password.Length--;
+                    System.Console.Write("\b \b");
+                }
+            }
+            else if (!char.IsControl(key.KeyChar))
+            {
+                password.Append(key.KeyChar);
+                System.Console.Write('*');
+            }
+        }
+    }
 
     public decimal? ReadDecimal(string label) =>
         decimal.TryParse(ReadLine(label), NumberStyles.Number, CultureInfo.CurrentCulture, out var value) ? value : null;

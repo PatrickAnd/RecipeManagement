@@ -1,6 +1,5 @@
 ﻿namespace RecipeManagement.Library.Domain;
 
-/// <summary>Beschreibt das Systemkonto, das beim Initialisieren der Datenbank angelegt wird und nicht gelöscht werden kann.</summary>
 internal static class SystemAccount
 {
     /// <summary>

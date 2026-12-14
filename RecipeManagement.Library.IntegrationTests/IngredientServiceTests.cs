@@ -11,13 +11,13 @@ public class IngredientServiceTests : IntegrationTestBase
     public async Task CreateAndReadIngredientOrReturnNullWhenMissing()
     {
         // Arrange
-        var user = await Users.CreateAsync("ingredient-owner");
+        var user = await RegisterAsync("ingredient-owner");
         var input = new CreateIngredientDto { Name = "Flour", Description = "Plain flour" };
 
         // Act
-        var created = await Ingredients.CreateAsync(user.Id, input);
-        var found = await Ingredients.GetByNameAsync(user.Id, created.Name);
-        var missing = await Ingredients.GetByNameAsync(user.Id, "not-present");
+        var created = await Ingredients.CreateAsync(user, input);
+        var found = await Ingredients.GetByNameAsync(user, created.Name);
+        var missing = await Ingredients.GetByNameAsync(user, "not-present");
 
         // Assert
         found.Should().BeEquivalentTo(created);
@@ -28,14 +28,15 @@ public class IngredientServiceTests : IntegrationTestBase
     public async Task RejectInvalidUserBlankNameAndDuplicateName()
     {
         // Arrange
-        var user = await Users.CreateAsync("ingredient-owner-errors");
-        await Ingredients.CreateAsync(user.Id, new CreateIngredientDto { Name = "Salt" });
+        var deletedUser = await CreateDeletedUserAsync();
+        var user = await RegisterAsync("ingredient-owner-errors");
+        await Ingredients.CreateAsync(user, new CreateIngredientDto { Name = "Salt" });
 
         // Act
-        var blankName = () => Ingredients.CreateAsync(user.Id, new CreateIngredientDto { Name = " " });
-        var missingOwner = () => Ingredients.CreateAsync(Guid.NewGuid(), new CreateIngredientDto { Name = "Pepper" });
-        var duplicateName = () => Ingredients.CreateAsync(user.Id, new CreateIngredientDto { Name = "SALT" });
-        var invalidUserLookup = () => Ingredients.GetByNameAsync(Guid.NewGuid(), "Salt");
+        var blankName = () => Ingredients.CreateAsync(user, new CreateIngredientDto { Name = " " });
+        var missingOwner = () => Ingredients.CreateAsync(deletedUser, new CreateIngredientDto { Name = "Pepper" });
+        var duplicateName = () => Ingredients.CreateAsync(user, new CreateIngredientDto { Name = "SALT" });
+        var invalidUserLookup = () => Ingredients.GetByNameAsync(deletedUser, "Salt");
 
         // Assert
         await blankName.Should().ThrowAsync<ArgumentException>();

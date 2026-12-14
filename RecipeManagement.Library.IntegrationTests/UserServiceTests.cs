@@ -11,12 +11,12 @@ public class UserServiceTests : IntegrationTestBase
     public async Task CreateReadAndDeleteRegularUser()
     {
         // Arrange
-        var user = await Users.CreateAsync("api-user");
+        var user = await RegisterAsync("api-user");
 
         // Act
         var byId = await Users.GetAsync(user.Id);
         var byUsername = await Users.GetByUsernameAsync(user.Username);
-        await Users.DeleteAsync(user.Id, user.Id);
+        await Users.DeleteAsync(user, user.Id);
         var missingUser = () => Users.GetAsync(user.Id);
 
         // Assert
@@ -29,15 +29,16 @@ public class UserServiceTests : IntegrationTestBase
     public async Task RejectInvalidConflictingAndProtectedUserOperations()
     {
         // Arrange
-        var existing = await Users.CreateAsync("existing-user");
+        var deletedUser = await CreateDeletedUserAsync();
+        var existing = await RegisterAsync("existing-user");
         var admin = await Users.GetByUsernameAsync("admin");
 
         // Act
-        var blankUsername = () => Users.CreateAsync(" ");
-        var duplicateUsername = () => Users.CreateAsync("EXISTING-USER");
-        var missingRequester = () => Users.DeleteAsync(Guid.NewGuid(), existing.Id);
-        var missingTarget = () => Users.DeleteAsync(existing.Id, Guid.NewGuid());
-        var protectedAccount = () => Users.DeleteAsync(existing.Id, admin.Id);
+        var blankUsername = () => Users.CreateAsync(" ", Password);
+        var duplicateUsername = () => Users.CreateAsync("EXISTING-USER", Password);
+        var missingRequester = () => Users.DeleteAsync(deletedUser, existing.Id);
+        var missingTarget = () => Users.DeleteAsync(existing, Guid.NewGuid());
+        var protectedAccount = () => Users.DeleteAsync(existing, admin.Id);
 
         // Assert
         await blankUsername.Should().ThrowAsync<ArgumentException>();
@@ -46,5 +47,25 @@ public class UserServiceTests : IntegrationTestBase
         await missingTarget.Should().ThrowAsync<NotFoundException>();
         await protectedAccount.Should().ThrowAsync<RuleViolationException>()
             .WithMessage("Cannot delete system account.");
+    }
+
+    [Test]
+    public async Task RegisterAuthenticateAndChangePassword()
+    {
+        // Arrange
+        var user = await RegisterAsync("login-user");
+
+        // Act
+        var authenticated = await Users.AuthenticateAsync("LOGIN-USER", Password);
+        await Users.ChangePasswordAsync(user, Password, "changed-password");
+        var withOldPassword = () => Users.AuthenticateAsync(user.Username, Password);
+        var withNewPassword = await Users.AuthenticateAsync(user.Username, "changed-password");
+        var admin = await Users.AuthenticateAsync("admin", AdminPassword);
+
+        // Assert
+        authenticated.Should().BeEquivalentTo(user);
+        await withOldPassword.Should().ThrowAsync<AuthenticationFailedException>();
+        withNewPassword.Should().BeEquivalentTo(user);
+        admin.Username.Should().Be("admin");
     }
 }

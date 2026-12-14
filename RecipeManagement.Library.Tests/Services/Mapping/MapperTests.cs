@@ -55,7 +55,7 @@ public class MapperTests : UnitTestBase
     {
         // Arrange
         var invalidUnitDto = (UnitDto)999;
-        var recipe = new Recipe(Guid.NewGuid(), new User("mapper-user"), "mapper-recipe", "",
+        var recipe = new Recipe(Guid.NewGuid(), new User("mapper-user", "password-hash"), "mapper-recipe", "",
             [], [new RecipeIngredient(new Ingredient("mapper-ingredient", ""), 0, (Unit)999)], []);
         var input = new CreateRecipeDto
         {
@@ -64,7 +64,7 @@ public class MapperTests : UnitTestBase
             RecipeIngredients = [new CreateRecipeIngredientDto { Ingredient = Ingredient.Id, Unit = invalidUnitDto }],
             Categories = [Category.Id]
         };
-        var domainUser = new User(User.Username);
+        var domainUser = new User(User.Username, "password-hash");
         var domainCategory = Context.Categories.Single(category => category.Id == Category.Id);
         var domainIngredient = Context.Ingredients.Single(ingredient => ingredient.Id == Ingredient.Id);
 

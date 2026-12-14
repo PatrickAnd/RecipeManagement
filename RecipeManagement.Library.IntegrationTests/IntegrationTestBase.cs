@@ -6,6 +6,9 @@ namespace RecipeManagement.Library.IntegrationTests;
 
 public abstract class IntegrationTestBase
 {
+    protected const string Password = "integration-password";
+    protected const string AdminPassword = "integration-admin-password";
+
     private SqliteConnection _keepAliveConnection = null!;
     private ServiceProvider _serviceProvider = null!;
     private AsyncServiceScope _scope;
@@ -28,7 +31,7 @@ public abstract class IntegrationTestBase
         _scope = _serviceProvider.CreateAsyncScope();
 
         var scopedServices = _scope.ServiceProvider;
-        await scopedServices.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
+        await scopedServices.GetRequiredService<IDatabaseInitializer>().InitializeAsync(AdminPassword);
         Users = scopedServices.GetRequiredService<IUserService>();
         Ingredients = scopedServices.GetRequiredService<IIngredientService>();
         Categories = scopedServices.GetRequiredService<ICategoryService>();
@@ -43,14 +46,27 @@ public abstract class IntegrationTestBase
         await _keepAliveConnection.DisposeAsync();
     }
 
+    protected async Task<AuthenticatedUser> RegisterAsync(string username)
+    {
+        await Users.CreateAsync(username, Password);
+        return await Users.AuthenticateAsync(username, Password);
+    }
+
+    protected async Task<AuthenticatedUser> CreateDeletedUserAsync()
+    {
+        var user = await RegisterAsync("deleted-after-login");
+        await Users.DeleteAsync(user, user.Id);
+        return user;
+    }
+
     protected async Task<RecipeSetup> CreateRecipeAsync(string username, string recipeName)
     {
-        var user = await Users.CreateAsync(username);
-        var category = await Categories.CreateAsync(user.Id,
+        var user = await RegisterAsync(username);
+        var category = await Categories.CreateAsync(user,
             new CreateCategoryDto { Name = $"{recipeName}-category" });
-        var ingredient = await Ingredients.CreateAsync(user.Id,
+        var ingredient = await Ingredients.CreateAsync(user,
             new CreateIngredientDto { Name = $"{recipeName}-ingredient" });
-        var recipe = await Recipes.CreateAsync(user.Id, BuildRecipeInput(recipeName, category.Id, ingredient.Id));
+        var recipe = await Recipes.CreateAsync(user, BuildRecipeInput(recipeName, category.Id, ingredient.Id));
         return new RecipeSetup(user, category, ingredient, recipe);
     }
 
@@ -68,5 +84,5 @@ public abstract class IntegrationTestBase
         }]
     };
 
-    protected sealed record RecipeSetup(UserDto User, CategoryDto Category, IngredientDto Ingredient, RecipeDto Recipe);
+    protected sealed record RecipeSetup(AuthenticatedUser User, CategoryDto Category, IngredientDto Ingredient, RecipeDto Recipe);
 }
