@@ -84,7 +84,7 @@ while (true)
     Console.WriteLine($"{OptionBack}. Beenden");
     Console.Write("Bereich auswählen: ");
 
-    switch (Console.ReadLine())
+    switch (Console.ReadLine() ?? OptionBack)
     {
         case OptionIngredients:
             await ShowIngredientMenuAsync(api, user.Id);
@@ -119,7 +119,7 @@ static async Task<bool> ShowAdminMenuAsync(LibraryApi api, Guid currentUserId)
         Console.WriteLine($"{OptionBack}. Zurück zum Hauptmenü");
         Console.Write("Adminoption auswählen: ");
 
-        switch (Console.ReadLine())
+        switch (Console.ReadLine() ?? OptionBack)
         {
             case OptionAdminCreateUser:
                 await CreateUserAsync(api);
@@ -185,7 +185,7 @@ static async Task ShowIngredientMenuAsync(LibraryApi api, Guid userId)
         Console.WriteLine($"{OptionBack}. Zurück zum Hauptmenü");
         Console.Write("Zutatenoption auswählen: ");
 
-        switch (Console.ReadLine())
+        switch (Console.ReadLine() ?? OptionBack)
         {
             case OptionCreateIngredient:
                 await CreateIngredientAsync(api, userId);
@@ -259,7 +259,7 @@ static async Task ShowCategoryMenuAsync(LibraryApi api, Guid userId)
         Console.WriteLine($"{OptionBack}. Zurück zum Hauptmenü");
         Console.Write("Kategorienoption auswählen: ");
 
-        switch (Console.ReadLine())
+        switch (Console.ReadLine() ?? OptionBack)
         {
             case OptionCreateCategory:
                 await CreateCategoryAsync(api, userId);
@@ -371,7 +371,7 @@ static async Task ShowRecipeMenuAsync(LibraryApi api, Guid userId)
         Console.WriteLine($"{OptionBack}. Zurück zum Hauptmenü");
         Console.Write("Rezeptoption auswählen: ");
 
-        switch (Console.ReadLine())
+        switch (Console.ReadLine() ?? OptionBack)
         {
             case OptionCreateRecipe:
                 await CreateRecipeAsync(api, userId);
