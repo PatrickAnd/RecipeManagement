@@ -5,18 +5,16 @@ namespace RecipeManagement.Library.Persistence;
 
 internal class DatabaseInitializer(RecipeDbContext context) : IDatabaseInitializer
 {
-    private const string AdminAccount = "admin";
-
     /// <inheritdoc />
     public async Task InitializeAsync(CancellationToken token = default)
     {
         await context.Database.MigrateAsync(token);
 
-        var adminAccount = await context.Users.FirstOrDefaultAsync(user => user.Username == AdminAccount, token);
+        var adminAccount = await context.Users.FirstOrDefaultAsync(user => user.Username == SystemAccount.Username, token);
 
         if (adminAccount == null)
         {
-            var newAdminAccount = new User(AdminAccount);
+            var newAdminAccount = new User(SystemAccount.Username);
             newAdminAccount.MarkAsSystemAccount();
             context.Users.Add(newAdminAccount);
             await context.SaveChangesAsync(token);

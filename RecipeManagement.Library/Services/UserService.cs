@@ -1,4 +1,5 @@
 ﻿using RecipeManagement.Library.Contracts;
+using RecipeManagement.Library.Domain;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services.Mapping;
 using RecipeManagement.Library.Services.Validation;
@@ -12,6 +13,9 @@ internal class UserService(IUserRepository repository, IUsernameValidator userna
     public async Task<UserDto> CreateAsync(string username, CancellationToken token = default)
     {
         var normalizedUsername = usernameValidator.Normalize(username);
+        if (SystemAccount.IsReserved(normalizedUsername))
+            throw new RuleViolationException($"Username '{normalizedUsername}' is reserved for the system account.");
+
         var createdUser = await repository.AddAsync(new(normalizedUsername), token);
         return Mapper.ToDto(createdUser);
     }

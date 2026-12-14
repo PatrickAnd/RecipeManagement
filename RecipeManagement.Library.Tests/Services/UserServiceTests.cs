@@ -48,6 +48,23 @@ public class UserServiceTests : UnitTestBase
         await act.Should().ThrowAsync<NameConflictException>();
     }
 
+    [TestCase("admin")]
+    [TestCase("ADMIN")]
+    [TestCase(" Admin ")]
+    public async Task CreateAsyncRejectsSystemAccountUsernameEvenWhenSystemAccountIsMissing(string username)
+    {
+        // Arrange
+        var systemAccount = (await UserRepository.GetByUsernameAsync("admin", CancellationToken.None))!;
+        Context.Users.Remove(systemAccount);
+        await Context.SaveChangesAsync();
+
+        // Act
+        var act = () => Users.CreateAsync(username);
+
+        // Assert
+        await act.Should().ThrowAsync<RuleViolationException>();
+    }
+
     [Test]
     public async Task DeletingUserRemovesTheirRecipesAndCategories()
     {
