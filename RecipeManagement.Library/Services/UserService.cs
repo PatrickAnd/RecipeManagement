@@ -45,7 +45,9 @@ internal class UserService(IUserRepository repository, IUsernameValidator userna
     /// <inheritdoc />
     public async Task<UserDto> GetByUsernameAsync(string username, CancellationToken token = default)
     {
-        var user = await repository.GetByUsernameAsync(TextRules.Lookup(username, nameof(username)), token);
+        var name = TextRules.Lookup(username, nameof(username));
+        var user = await repository.GetByUsernameAsync(name, token)
+            ?? throw new NotFoundException($"User '{name}' was not found.");
         return Mapper.ToDto(user);
     }
 }

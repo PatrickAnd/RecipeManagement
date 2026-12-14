@@ -4,19 +4,19 @@ namespace RecipeManagement.Library.Persistence.Repositories;
 
 internal interface ICategoryRepository
 {
-    Task<Category> AddAsync(Category category, CancellationToken token = default);
+    Task<Category> AddAsync(Category category, CancellationToken token);
 
-    Task<Category> UpdateAsync(Category existingCategory, Category updatedCategory, CancellationToken token = default);
+    Task<Category> UpdateAsync(Category existingCategory, Category updatedCategory, CancellationToken token);
 
-    Task DeleteAsync(Category category, CancellationToken token = default);
+    Task DeleteAsync(Category category, CancellationToken token);
 
-    Task<Category> GetByIdAsync(Guid id, CancellationToken token = default);
+    Task<Category> GetByIdAsync(Guid id, CancellationToken token);
 
-    Task<ICollection<Category>> GetByIdsAsync(ICollection<Guid> ids, CancellationToken token = default);
+    Task<IReadOnlyList<Category>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken token);
 
-    Task<Category?> GetByNameAsync(string name, CancellationToken token = default);
+    Task<Category?> GetByNameAsync(string name, CancellationToken token);
 
-    Task<IReadOnlyList<Category>> GetAllAsync(CancellationToken token = default);
+    Task<IReadOnlyList<Category>> GetAllAsync(CancellationToken token);
 
-    Task<bool> ExistsAsync(Guid id, CancellationToken token = default);
+    Task<bool> ExistsAsync(Guid id, CancellationToken token);
 }

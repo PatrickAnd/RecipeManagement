@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using RecipeManagement.Library;
 using RecipeManagement.Library.Contracts;
 using RecipeManagement.Library.Persistence;
 using RecipeManagement.Library.Persistence.Configuration;
@@ -8,33 +8,33 @@ using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services;
 using RecipeManagement.Library.Services.Validation;
 
-namespace RecipeManagement.Library.DependencyInjection;
+namespace Microsoft.Extensions.DependencyInjection;
 
 /// <summary>Enthält Erweiterungsmethoden zum Registrieren der Rezeptverwaltungsbibliothek.</summary>
-public static class ServiceCollectionExtensions
+public static class RecipeManagementServiceCollectionExtensions
 {
     /// <summary>Registriert die Rezeptverwaltungsdienste und konfiguriert die SQLite-Persistenz.</summary>
     /// <param name="services">Der Dienstesammlung, der die Bibliotheksdienste hinzugefügt werden.</param>
-    /// <param name="configure">Aktion zum Festlegen der Persistenzoptionen.</param>
+    /// <param name="configure">Aktion zum Festlegen der Bibliotheksoptionen.</param>
     /// <remarks>
     /// Die Verbindungszeichenfolge wird beim ersten Zugriff auf die Optionen geprüft, spätestens beim Erzeugen des ersten
     /// Datenbankkontexts. Ist sie leer, nicht lesbar oder fehlt <c>Data Source</c>, wird eine
     /// <see cref="OptionsValidationException"/> ausgelöst.
     /// </remarks>
-    public static IServiceCollection AddRecipeManagement(this IServiceCollection services, Action<PersistenceOptions> configure)
+    public static IServiceCollection AddRecipeManagement(this IServiceCollection services, Action<RecipeManagementOptions> configure)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configure);
 
         services.Configure(configure)
-            .AddSingleton<IValidateOptions<PersistenceOptions>, PersistenceOptionsValidator>()
+            .AddSingleton<IValidateOptions<RecipeManagementOptions>, RecipeManagementOptionsValidator>()
             .AddDbContext<RecipeDbContext>((provider, options) =>
         {
-            var persistenceOptions = provider
-                .GetRequiredService<IOptions<PersistenceOptions>>()
+            var libraryOptions = provider
+                .GetRequiredService<IOptions<RecipeManagementOptions>>()
                 .Value;
 
-            options.UseSqlite(persistenceOptions.ConnectionString);
+            options.UseSqlite(libraryOptions.ConnectionString);
         });
 
         services.AddScoped<IDatabaseInitializer, DatabaseInitializer>()

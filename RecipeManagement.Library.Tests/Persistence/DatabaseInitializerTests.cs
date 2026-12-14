@@ -14,7 +14,7 @@ public class DatabaseInitializerTests : UnitTestBase
 
         // Act
         await initializer.InitializeAsync();
-        var admin = await UserRepository.GetByUsernameAsync("admin", CancellationToken.None);
+        var admin = (await UserRepository.GetByUsernameAsync("admin", CancellationToken.None))!;
 
         // Assert
         admin.IsSystemAccount.Should().BeTrue();
@@ -24,13 +24,13 @@ public class DatabaseInitializerTests : UnitTestBase
     public async Task InitializeMarksAnExistingAdminAsProtected()
     {
         // Arrange
-        var admin = await UserRepository.GetByUsernameAsync("admin", CancellationToken.None);
+        var admin = (await UserRepository.GetByUsernameAsync("admin", CancellationToken.None))!;
         Context.Entry(admin).Property(user => user.IsSystemAccount).CurrentValue = false;
         await Context.SaveChangesAsync();
 
         // Act
         await new DatabaseInitializer(Context).InitializeAsync();
-        var initializedAdmin = await UserRepository.GetByUsernameAsync("admin", CancellationToken.None);
+        var initializedAdmin = (await UserRepository.GetByUsernameAsync("admin", CancellationToken.None))!;
 
         // Assert
         initializedAdmin.IsSystemAccount.Should().BeTrue();

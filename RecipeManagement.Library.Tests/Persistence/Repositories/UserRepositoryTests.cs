@@ -21,11 +21,11 @@ public class UserRepositoryTests : UnitTestBase
         // Assert
         added.Should().BeSameAs(user);
         byId.Id.Should().Be(added.Id);
-        byUsername.Username.Should().Be("repository-user");
+        byUsername!.Username.Should().Be("repository-user");
     }
 
     [Test]
-    public async Task RejectDuplicateUsernameAndMissingLookups()
+    public async Task RejectDuplicateUsernameAndReportMissingLookups()
     {
         // Arrange
         await UserRepository.AddAsync(new User("unique-user"), CancellationToken.None);
@@ -33,12 +33,12 @@ public class UserRepositoryTests : UnitTestBase
         // Act
         var duplicate = () => UserRepository.AddAsync(new User("UNIQUE-USER"), CancellationToken.None);
         var missingId = () => UserRepository.GetByIdAsync(Guid.NewGuid(), CancellationToken.None);
-        var missingName = () => UserRepository.GetByUsernameAsync("unknown-user", CancellationToken.None);
+        var missingName = await UserRepository.GetByUsernameAsync("unknown-user", CancellationToken.None);
 
         // Assert
         await duplicate.Should().ThrowAsync<NameConflictException>();
         await missingId.Should().ThrowAsync<NotFoundException>();
-        await missingName.Should().ThrowAsync<NotFoundException>();
+        missingName.Should().BeNull();
     }
 
     [Test]

@@ -18,9 +18,7 @@ public class RecipeRepositoryTests : UnitTestBase
 
         // Act
         var added = await RecipeRepository.AddAsync(recipe, CancellationToken.None);
-        var byId = await RecipeRepository.GetByIdAsync(recipe.Id, User.Id, CancellationToken.None);
-        var byIdForAnyOwner = await RecipeRepository.GetByIdAsync(recipe.Id, CancellationToken.None);
-        var wrongOwner = () => RecipeRepository.GetByIdAsync(recipe.Id, Guid.NewGuid(), CancellationToken.None);
+        var byId = await RecipeRepository.GetByIdAsync(recipe.Id, CancellationToken.None);
         var missingId = () => RecipeRepository.GetByIdAsync(Guid.NewGuid(), CancellationToken.None);
         var all = await RecipeRepository.GetAllAsync(User.Id, CancellationToken.None);
         var byName = await RecipeRepository.GetByNameAsync(recipe.Name, CancellationToken.None);
@@ -33,8 +31,7 @@ public class RecipeRepositoryTests : UnitTestBase
         // Assert
         added.Id.Should().Be(recipe.Id);
         byId.Name.Should().Be(recipe.Name);
-        byIdForAnyOwner.Id.Should().Be(recipe.Id);
-        await wrongOwner.Should().ThrowAsync<NotFoundException>();
+        byId.User.Id.Should().Be(User.Id);
         await missingId.Should().ThrowAsync<NotFoundException>();
         all.Should().ContainSingle(item => item.Id == recipe.Id);
         byName.Should().NotBeNull();
@@ -50,9 +47,9 @@ public class RecipeRepositoryTests : UnitTestBase
     {
         // Arrange
         var input = await CreateRecipeAsync(User.Id, "update-repository-recipe", Category.Id, Ingredient.Id);
-        var existing = await RecipeRepository.GetByIdAsync(input.Id, User.Id, CancellationToken.None);
+        var existing = await RecipeRepository.GetByIdAsync(input.Id, CancellationToken.None);
         var duplicate = await CreateRecipeAsync(User.Id, "duplicate-repository-recipe", Category.Id, Ingredient.Id);
-        var duplicateDomain = await RecipeRepository.GetByIdAsync(duplicate.Id, User.Id, CancellationToken.None);
+        var duplicateDomain = await RecipeRepository.GetByIdAsync(duplicate.Id, CancellationToken.None);
         var updated = new Recipe(existing.Id, existing.User, "updated-repository-recipe", "Updated",
             ["Updated step"], existing.RecipeIngredients.ToList(), existing.Categories.ToList());
 
@@ -61,7 +58,7 @@ public class RecipeRepositoryTests : UnitTestBase
         var duplicateAdd = () => RecipeRepository.AddAsync(CopyRecipe(duplicateDomain), CancellationToken.None);
         var duplicateUpdate = async () =>
         {
-            var current = await RecipeRepository.GetByIdAsync(existing.Id, User.Id, CancellationToken.None);
+            var current = await RecipeRepository.GetByIdAsync(existing.Id, CancellationToken.None);
             await RecipeRepository.UpdateAsync(current,
                 new Recipe(current.Id, current.User, duplicate.Name, "", ["Step"], current.RecipeIngredients.ToList(), current.Categories.ToList()),
                 CancellationToken.None);
@@ -79,16 +76,16 @@ public class RecipeRepositoryTests : UnitTestBase
     {
         // Arrange
         var created = await CreateRecipeAsync(User.Id, "favorite-repository-recipe", Category.Id, Ingredient.Id);
-        var recipe = await RecipeRepository.GetByIdAsync(created.Id, User.Id, CancellationToken.None);
+        var recipe = await RecipeRepository.GetByIdAsync(created.Id, CancellationToken.None);
         var reader = await UserRepository.GetByIdAsync(User.Id, CancellationToken.None);
         var otherUser = await UserRepository.AddAsync(new User("favorite-other-user"), CancellationToken.None);
 
         // Act
         var added = await RecipeRepository.ToggleFavoriteAsync(recipe, reader, CancellationToken.None);
-        var favorites = await RecipeRepository.GetFavoriteRecipesAsync(reader, CancellationToken.None);
+        var favorites = await RecipeRepository.GetFavoriteRecipesAsync(reader.Id, CancellationToken.None);
         var stillFavorite = await RecipeRepository.ToggleFavoriteAsync(recipe, reader, CancellationToken.None);
-        var empty = await RecipeRepository.GetFavoriteRecipesAsync(reader, CancellationToken.None);
-        var otherFavorites = await RecipeRepository.GetFavoriteRecipesAsync(otherUser, CancellationToken.None);
+        var empty = await RecipeRepository.GetFavoriteRecipesAsync(reader.Id, CancellationToken.None);
+        var otherFavorites = await RecipeRepository.GetFavoriteRecipesAsync(otherUser.Id, CancellationToken.None);
 
         // Assert
         added.Should().BeTrue();
@@ -103,7 +100,7 @@ public class RecipeRepositoryTests : UnitTestBase
     {
         // Arrange
         var created = await CreateRecipeAsync(User.Id, "delete-repository-recipe", Category.Id, Ingredient.Id);
-        var recipe = await RecipeRepository.GetByIdAsync(created.Id, User.Id, CancellationToken.None);
+        var recipe = await RecipeRepository.GetByIdAsync(created.Id, CancellationToken.None);
 
         // Act
         await RecipeRepository.DeleteAsync(recipe, CancellationToken.None);
@@ -133,7 +130,7 @@ public class RecipeRepositoryTests : UnitTestBase
             await RecipeRepository.GetAllAsync(User.Id, CancellationToken.None),
             await RecipeRepository.GetByCategoryAsync(User.Id, Category.Id, CancellationToken.None),
             await RecipeRepository.GetByIngredientAsync(User.Id, Ingredient.Id, CancellationToken.None),
-            await RecipeRepository.GetFavoriteRecipesAsync(user, CancellationToken.None)
+            await RecipeRepository.GetFavoriteRecipesAsync(user.Id, CancellationToken.None)
         ];
 
         // Assert

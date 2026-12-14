@@ -1,16 +1,15 @@
 using FluentAssertions;
-using RecipeManagement.Library.Persistence.Configuration;
 
-namespace RecipeManagement.Library.Tests.Persistence.Configuration;
+namespace RecipeManagement.Library.Tests;
 
 [TestFixture]
-public class PersistenceOptionsTests
+public class RecipeManagementOptionsTests
 {
     [Test]
     public void ConnectionStringDefaultsToEmptyAndCanBeConfigured()
     {
         // Arrange
-        var options = new PersistenceOptions();
+        var options = new RecipeManagementOptions();
 
         // Act
         var defaultConnectionString = options.ConnectionString;

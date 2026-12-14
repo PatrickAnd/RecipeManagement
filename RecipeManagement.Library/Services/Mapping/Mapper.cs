@@ -5,8 +5,8 @@ namespace RecipeManagement.Library.Services.Mapping;
 
 internal static class Mapper
 {
-    public static Recipe ToDomain(CreateRecipeDto dto, User user, ICollection<Category> categories,
-        ICollection<Ingredient> ingredients, Guid? id = null) =>
+    public static Recipe ToDomain(CreateRecipeDto dto, User user, IReadOnlyList<Category> categories,
+        IReadOnlyList<Ingredient> ingredients, Guid? id = null) =>
         new(id ?? default,
             user,
             dto.Name,

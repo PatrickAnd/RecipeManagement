@@ -78,6 +78,7 @@ public class RecipeServiceTests : UnitTestBase
         var duplicateName = () => Recipes.CreateAsync(User.Id, BuildRecipe(otherRecipe.Name, Category.Id, Ingredient.Id));
         var duplicateUpdate = () => Recipes.UpdateAsync(User.Id, existing.Id, BuildRecipe(otherRecipe.Name, Category.Id, Ingredient.Id));
         var missingUpdate = () => Recipes.UpdateAsync(User.Id, Guid.NewGuid(), validInput);
+        var foreignUpdate = () => Recipes.UpdateAsync(otherUser.Id, existing.Id, validInput);
 
         // Assert
         await blankName.Should().ThrowAsync<ArgumentException>();
@@ -90,6 +91,7 @@ public class RecipeServiceTests : UnitTestBase
         await duplicateName.Should().ThrowAsync<NameConflictException>();
         await duplicateUpdate.Should().ThrowAsync<NameConflictException>();
         await missingUpdate.Should().ThrowAsync<NotFoundException>();
+        await foreignUpdate.Should().ThrowAsync<AccessDeniedException>().WithMessage("*user who created it*");
     }
 
     [Test]
@@ -120,6 +122,7 @@ public class RecipeServiceTests : UnitTestBase
         var missingFavoriteUser = () => Recipes.ToggleFavoriteAsync(Guid.NewGuid(), recipe.Id);
         var missingFavoritesUser = () => Recipes.GetFavoriteRecipesAsync(Guid.NewGuid());
         var missingDelete = () => Recipes.DeleteAsync(User.Id, Guid.NewGuid());
+        var foreignDelete = () => Recipes.DeleteAsync(reader.Id, recipe.Id);
 
         // Assert
         await missingRecipe.Should().ThrowAsync<NotFoundException>();
@@ -138,6 +141,7 @@ public class RecipeServiceTests : UnitTestBase
         await missingFavoriteUser.Should().ThrowAsync<NotFoundException>();
         await missingFavoritesUser.Should().ThrowAsync<NotFoundException>();
         await missingDelete.Should().ThrowAsync<NotFoundException>();
+        await foreignDelete.Should().ThrowAsync<AccessDeniedException>();
     }
 
     [Test]

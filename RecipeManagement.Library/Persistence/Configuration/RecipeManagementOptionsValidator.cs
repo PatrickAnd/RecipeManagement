@@ -3,9 +3,9 @@ using Microsoft.Extensions.Options;
 
 namespace RecipeManagement.Library.Persistence.Configuration;
 
-internal sealed class PersistenceOptionsValidator : IValidateOptions<PersistenceOptions>
+internal sealed class RecipeManagementOptionsValidator : IValidateOptions<RecipeManagementOptions>
 {
-    public ValidateOptionsResult Validate(string? name, PersistenceOptions options)
+    public ValidateOptionsResult Validate(string? name, RecipeManagementOptions options)
     {
         if (string.IsNullOrWhiteSpace(options.ConnectionString))
             return ValidateOptionsResult.Fail("The SQLite connection string must not be empty.");

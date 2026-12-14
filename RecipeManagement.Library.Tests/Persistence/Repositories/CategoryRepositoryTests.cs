@@ -41,14 +41,17 @@ public class CategoryRepositoryTests : UnitTestBase
     {
         // Arrange
         var owner = await UserRepository.GetByIdAsync(User.Id, CancellationToken.None);
-        var existing = await CategoryRepository.AddAsync(new Category(Guid.NewGuid(), owner, "conflict-category", ""));
-        var other = await CategoryRepository.AddAsync(new Category(Guid.NewGuid(), owner, "other-category", ""));
+        var existing = await CategoryRepository.AddAsync(new Category(Guid.NewGuid(), owner, "conflict-category", ""),
+            CancellationToken.None);
+        var other = await CategoryRepository.AddAsync(new Category(Guid.NewGuid(), owner, "other-category", ""),
+            CancellationToken.None);
 
         // Act
-        var duplicateAdd = () => CategoryRepository.AddAsync(new Category(Guid.NewGuid(), owner, "CONFLICT-CATEGORY", ""));
+        var duplicateAdd = () => CategoryRepository.AddAsync(new Category(Guid.NewGuid(), owner, "CONFLICT-CATEGORY", ""),
+            CancellationToken.None);
         var duplicateUpdate = async () => await CategoryRepository.UpdateAsync(
             await CategoryRepository.GetByIdAsync(other.Id, CancellationToken.None),
-            new Category(other.Id, owner, existing.Name, ""));
+            new Category(other.Id, owner, existing.Name, ""), CancellationToken.None);
         var missingId = () => CategoryRepository.GetByIdAsync(Guid.NewGuid(), CancellationToken.None);
         var missingName = await CategoryRepository.GetByNameAsync("missing-category", CancellationToken.None);
 
@@ -64,7 +67,7 @@ public class CategoryRepositoryTests : UnitTestBase
     {
         // Arrange
         var unused = await CategoryRepository.AddAsync(new Category(Guid.NewGuid(),
-            await UserRepository.GetByIdAsync(User.Id, CancellationToken.None), "unused", ""));
+            await UserRepository.GetByIdAsync(User.Id, CancellationToken.None), "unused", ""), CancellationToken.None);
         await CreateRecipeAsync(User.Id, "category-use-recipe", Category.Id, Ingredient.Id);
         var used = await CategoryRepository.GetByIdAsync(Category.Id, CancellationToken.None);
 

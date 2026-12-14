@@ -4,16 +4,16 @@ using RecipeManagement.Library.Persistence.Configuration;
 namespace RecipeManagement.Library.Tests.Persistence.Configuration;
 
 [TestFixture]
-public class PersistenceOptionsValidatorTests
+public class RecipeManagementOptionsValidatorTests
 {
-    private readonly PersistenceOptionsValidator _validator = new();
+    private readonly RecipeManagementOptionsValidator _validator = new();
 
     [TestCase("Data Source=recipes.db")]
     [TestCase("Data Source=shared;Mode=Memory;Cache=Shared")]
     public void AcceptsConnectionStringWithDataSource(string connectionString)
     {
         // Act
-        var result = _validator.Validate(null, new PersistenceOptions { ConnectionString = connectionString });
+        var result = _validator.Validate(null, new RecipeManagementOptions { ConnectionString = connectionString });
 
         // Assert
         result.Succeeded.Should().BeTrue();
@@ -27,7 +27,7 @@ public class PersistenceOptionsValidatorTests
     public void RejectsInvalidConnectionString(string connectionString, string expectedMessage)
     {
         // Act
-        var result = _validator.Validate(null, new PersistenceOptions { ConnectionString = connectionString });
+        var result = _validator.Validate(null, new RecipeManagementOptions { ConnectionString = connectionString });
 
         // Assert
         result.Failed.Should().BeTrue();

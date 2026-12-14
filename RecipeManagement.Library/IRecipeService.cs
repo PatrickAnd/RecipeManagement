@@ -18,8 +18,8 @@ public interface IRecipeService
     /// <exception cref="Exceptions.NameConflictException">Ein Rezept mit diesem Namen ist bereits vorhanden.</exception>
     Task<RecipeDto> CreateAsync(Guid userId, CreateRecipeDto recipe, CancellationToken token = default);
 
-    /// <summary>Ändert das angegebene Rezept des Benutzers.</summary>
-    /// <param name="userId">ID des Benutzerkontos, dem das Rezept zugeordnet ist.</param>
+    /// <summary>Ändert ein selbst angelegtes Rezept.</summary>
+    /// <param name="userId">ID des Benutzerkontos, das das Rezept angelegt hat.</param>
     /// <param name="recipeId">ID des zu ändernden Rezepts.</param>
     /// <param name="recipe">Neue Daten des Rezepts.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
@@ -28,15 +28,17 @@ public interface IRecipeService
     /// Rezeptdaten sind ungültig (siehe README, Abschnitt Eingabevalidierung), eine Zutat kommt mehrfach vor
     /// oder eine Zutat beziehungsweise Kategorie fehlt.
     /// </exception>
-    /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto oder das eigene Rezept wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto oder das Rezept wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.AccessDeniedException">Das Rezept wurde von einem anderen Benutzer angelegt.</exception>
     /// <exception cref="Exceptions.NameConflictException">Ein Rezept mit diesem Namen ist bereits vorhanden.</exception>
     Task<RecipeDto> UpdateAsync(Guid userId, Guid recipeId, CreateRecipeDto recipe, CancellationToken token = default);
 
-    /// <summary>Löscht das angegebene Rezept des Benutzers.</summary>
-    /// <param name="userId">ID des Benutzerkontos, dem das Rezept zugeordnet ist.</param>
+    /// <summary>Löscht ein selbst angelegtes Rezept.</summary>
+    /// <param name="userId">ID des Benutzerkontos, das das Rezept angelegt hat.</param>
     /// <param name="recipeId">ID des zu löschenden Rezepts.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <exception cref="Exceptions.NotFoundException">Das Rezept wurde nicht gefunden oder gehört nicht zum Benutzer.</exception>
+    /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto oder das Rezept wurde nicht gefunden.</exception>
+    /// <exception cref="Exceptions.AccessDeniedException">Das Rezept wurde von einem anderen Benutzer angelegt.</exception>
     Task DeleteAsync(Guid userId, Guid recipeId, CancellationToken token = default);
 
     /// <summary>Ruft ein Rezept anhand seiner ID ab, unabhängig davon, welchem Benutzerkonto es gehört.</summary>

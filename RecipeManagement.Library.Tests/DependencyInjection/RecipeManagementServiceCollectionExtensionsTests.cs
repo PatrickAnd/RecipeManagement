@@ -1,13 +1,11 @@
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using RecipeManagement.Library.DependencyInjection;
-using RecipeManagement.Library.Persistence.Configuration;
 
 namespace RecipeManagement.Library.Tests.DependencyInjection;
 
 [TestFixture]
-public class ServiceCollectionExtensionsTests
+public class RecipeManagementServiceCollectionExtensionsTests
 {
     [Test]
     public void AddRecipeManagementRegistersServicesAndConnectionOptions()
@@ -19,7 +17,7 @@ public class ServiceCollectionExtensionsTests
         using var scope = provider.CreateScope();
 
         // Act
-        var configuredOptions = provider.GetRequiredService<IOptions<PersistenceOptions>>().Value;
+        var configuredOptions = provider.GetRequiredService<IOptions<RecipeManagementOptions>>().Value;
         var userService = scope.ServiceProvider.GetRequiredService<IUserService>();
         var categoryService = scope.ServiceProvider.GetRequiredService<ICategoryService>();
         var ingredientService = scope.ServiceProvider.GetRequiredService<IIngredientService>();

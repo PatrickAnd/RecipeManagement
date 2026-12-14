@@ -1,7 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using RecipeManagement.Library.Contracts;
-using RecipeManagement.Library.DependencyInjection;
 using RecipeManagement.Library.Domain;
 using RecipeManagement.Library.Persistence;
 using RecipeManagement.Library.Persistence.Repositories;

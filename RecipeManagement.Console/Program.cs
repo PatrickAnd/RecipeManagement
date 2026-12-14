@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using RecipeManagement.Library;
 using RecipeManagement.Library.Contracts;
-using RecipeManagement.Library.DependencyInjection;
 using RecipeManagement.Library.Exceptions;
 using System.Globalization;
 

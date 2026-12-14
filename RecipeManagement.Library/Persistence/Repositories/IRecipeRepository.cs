@@ -10,11 +10,9 @@ internal interface IRecipeRepository
 
     Task<Recipe> GetByIdAsync(Guid id, CancellationToken token);
 
-    Task<Recipe> GetByIdAsync(Guid id, Guid userId, CancellationToken token);
+    Task<IReadOnlyList<Recipe>> GetAllAsync(Guid ownerId, CancellationToken token);
 
-    Task<IReadOnlyList<Recipe>> GetAllAsync(Guid userId, CancellationToken token);
-
-    Task<Recipe?> GetByNameAsync(string name, CancellationToken token = default);
+    Task<Recipe?> GetByNameAsync(string name, CancellationToken token);
 
     Task<IReadOnlyList<Recipe>> GetByCategoryAsync(Guid ownerId, Guid categoryId, CancellationToken token);
 
@@ -24,5 +22,5 @@ internal interface IRecipeRepository
 
     Task<bool> ToggleFavoriteAsync(Recipe recipe, User user, CancellationToken token);
 
-    Task<IReadOnlyList<Recipe>> GetFavoriteRecipesAsync(User user, CancellationToken token);
+    Task<IReadOnlyList<Recipe>> GetFavoriteRecipesAsync(Guid userId, CancellationToken token);
 }

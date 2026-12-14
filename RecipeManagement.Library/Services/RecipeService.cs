@@ -24,7 +24,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
     public async Task<RecipeDto> UpdateAsync(Guid userId, Guid recipeId, CreateRecipeDto recipe, CancellationToken token = default)
     {
         var input = recipeValidator.Normalize(recipe);
-        var existingRecipe = await recipeRepo.GetByIdAsync(recipeId, userId, token);
+        var existingRecipe = await GetOwnRecipeAsync(userId, recipeId, token);
 
         var updatedRecipe = await BuildRecipeAsync(userId, input, recipeId, token);
         var savedRecipe = await recipeRepo.UpdateAsync(existingRecipe, updatedRecipe, token);
@@ -34,7 +34,7 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
     /// <inheritdoc />
     public async Task DeleteAsync(Guid userId, Guid recipeId, CancellationToken token = default)
     {
-        var recipe = await recipeRepo.GetByIdAsync(recipeId, userId, token);
+        var recipe = await GetOwnRecipeAsync(userId, recipeId, token);
         await recipeRepo.DeleteAsync(recipe, token);
     }
 
@@ -101,9 +101,20 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
     /// <inheritdoc />
     public async Task<IReadOnlyList<RecipeDto>> GetFavoriteRecipesAsync(Guid userId, CancellationToken token = default)
     {
-        var user = await userRepo.GetByIdAsync(userId, token);
-        var recipes = await recipeRepo.GetFavoriteRecipesAsync(user, token);
+        await userRepo.GetByIdAsync(userId, token);
+        var recipes = await recipeRepo.GetFavoriteRecipesAsync(userId, token);
         return [.. recipes.Select(Mapper.ToDto)];
+    }
+
+    private async Task<Recipe> GetOwnRecipeAsync(Guid userId, Guid recipeId, CancellationToken token)
+    {
+        await userRepo.GetByIdAsync(userId, token);
+        var recipe = await recipeRepo.GetByIdAsync(recipeId, token);
+        if (recipe.User.Id != userId)
+            throw new AccessDeniedException(
+                $"Recipe '{recipe.Name}' can only be changed or deleted by the user who created it.");
+
+        return recipe;
     }
 
     private async Task<Recipe> BuildRecipeAsync(Guid userId, CreateRecipeDto recipe, Guid? id = null,

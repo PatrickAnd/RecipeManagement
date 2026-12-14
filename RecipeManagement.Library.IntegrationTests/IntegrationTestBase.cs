@@ -1,7 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using RecipeManagement.Library.Contracts;
-using RecipeManagement.Library.DependencyInjection;
 
 namespace RecipeManagement.Library.IntegrationTests;
 

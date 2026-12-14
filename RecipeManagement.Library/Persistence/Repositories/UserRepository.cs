@@ -6,7 +6,7 @@ namespace RecipeManagement.Library.Persistence.Repositories;
 
 internal class UserRepository(RecipeDbContext context) : IUserRepository
 {
-    public async Task<User> AddAsync(User user, CancellationToken token = default)
+    public async Task<User> AddAsync(User user, CancellationToken token)
     {
         context.Users.Add(user);
         await context.SaveChangesOrTranslateAsync(token,
@@ -14,18 +14,17 @@ internal class UserRepository(RecipeDbContext context) : IUserRepository
         return user;
     }
 
-    public async Task<User> GetByIdAsync(Guid id, CancellationToken token = default) =>
+    public async Task<User> GetByIdAsync(Guid id, CancellationToken token) =>
         await context.Users.FirstOrDefaultAsync(u => u.Id == id, token)
             ?? throw new NotFoundException($"User '{id}' was not found.");
 
-    public async Task<User> GetByUsernameAsync(string username, CancellationToken token = default) =>
-        await context.Users.FirstOrDefaultAsync(u => u.Username == username, token)
-            ?? throw new NotFoundException($"User '{username}' was not found.");
+    public async Task<User?> GetByUsernameAsync(string username, CancellationToken token) =>
+        await context.Users.FirstOrDefaultAsync(u => u.Username == username, token);
 
-    public async Task<IReadOnlyList<User>> GetAllAsync(CancellationToken token = default) =>
+    public async Task<IReadOnlyList<User>> GetAllAsync(CancellationToken token) =>
         await context.Users.AsNoTracking().OrderBy(u => u.Username).ToListAsync(token);
 
-    public async Task DeleteAsync(User user, CancellationToken token = default)
+    public async Task DeleteAsync(User user, CancellationToken token)
     {
         if (await context.Recipes.AnyAsync(r => r.User.Id != user.Id && r.Categories.Any(c => c.User.Id == user.Id), token))
             throw new RuleViolationException(InUseMessage(user.Username));

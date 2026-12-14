@@ -87,7 +87,7 @@ public class UserServiceTests : UnitTestBase
     {
         // Arrange
         var user = await Users.CreateAsync("deletable-user");
-        var systemUser = await UserRepository.GetByUsernameAsync("admin", CancellationToken.None);
+        var systemUser = (await UserRepository.GetByUsernameAsync("admin", CancellationToken.None))!;
 
         // Act
         var byId = await Users.GetAsync(user.Id);

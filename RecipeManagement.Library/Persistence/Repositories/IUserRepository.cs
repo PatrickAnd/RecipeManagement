@@ -8,7 +8,7 @@ internal interface IUserRepository
 
     Task<User> GetByIdAsync(Guid id, CancellationToken token);
 
-    Task<User> GetByUsernameAsync(string username, CancellationToken token);
+    Task<User?> GetByUsernameAsync(string username, CancellationToken token);
 
     Task<IReadOnlyList<User>> GetAllAsync(CancellationToken token);
 

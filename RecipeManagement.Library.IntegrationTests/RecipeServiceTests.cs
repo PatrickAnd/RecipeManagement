@@ -326,7 +326,7 @@ public class RecipeServiceTests : IntegrationTestBase
 
         // Assert
         await missingRecipe.Should().ThrowAsync<NotFoundException>();
-        await otherUsersDelete.Should().ThrowAsync<NotFoundException>();
+        await otherUsersDelete.Should().ThrowAsync<AccessDeniedException>();
         readByOtherUser.Should().BeEquivalentTo(setup.Recipe);
     }
 }
