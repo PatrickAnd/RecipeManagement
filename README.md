@@ -1,103 +1,145 @@
-# Rezeptverwaltungsbibliothek
+# Rezeptverwaltung
 
-## Öffentliche API
+Eine .NET-10-Klassenbibliothek für Rezepte, Kategorien, Zutaten und Benutzer mit dauerhafter Speicherung in SQLite, dazu eine Konsolenanwendung, die die Bibliothek vorführt. Alle öffentlichen Methoden, Datenübertragungsobjekte, Eingaberegeln und Ausnahmen beschreibt die [API-Referenz](docs/API.md).
 
-Fachliche Vorgänge werden über die Serviceschnittstellen ausgeführt. Service-Implementierungen, Repositories, EF-Core-Kontexte und Domänenobjekte sind Implementierungsdetails. `AddRecipeManagement` dient ausschließlich der Registrierung; `IDatabaseInitializer` wird für die Datenbankinitialisierung verwendet.
+## Schnellstart
 
-### Registrierung und Initialisierung
+Voraussetzung ist das [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Eine Datenbank muss nicht installiert werden.
+
+```powershell
+git clone https://github.com/PatrickAnd/RecipeManagement.git
+cd RecipeManagement
+dotnet build
+dotnet test
+dotnet run --project RecipeManagement.Console
+```
+
+Die Konsole legt die Datenbank `recipes.db` im aktuellen Verzeichnis an und wendet ausstehende Migrationen automatisch an. Ein anderer Speicherort wird als Argument übergeben:
+
+```powershell
+dotnet run --project RecipeManagement.Console -- C:\Daten\rezepte.db
+```
+
+### Erster Start
+
+1. Die Konsole fragt nach einem Passwort für das Systemkonto `admin` (zweimal, 8 bis 128 Zeichen). Es gibt kein Standardpasswort; eine leere Eingabe bricht die Einrichtung ab.
+2. Mit `admin` und diesem Passwort anmelden.
+3. Unter **Admin → Benutzer hinzufügen** weitere Konten anlegen. Um sich mit einem anderen Konto anzumelden, die Anwendung über **0** beenden und neu starten.
+
+Das Hauptmenü bietet **Zutaten** (globale Liste), **Kategorien**, **Rezepte** (anlegen, bearbeiten, löschen, Abfragen nach Konto, Kategorie und Zutat, Favoriten) und **Admin** (Benutzer anlegen und löschen, eigenes Passwort ändern). Fehler der Bibliothek, etwa ein doppelter Rezeptname, werden mit ihrer Meldung angezeigt; die Anwendung läuft weiter.
+
+## Verwendung der Bibliothek
+
+Die Bibliothek hängt von keiner Oberfläche ab. Jede .NET-10-Anwendung, ob Konsole, Desktop-App, Website oder Web-API, registriert sie mit `AddRecipeManagement`, gibt die SQLite-Verbindungszeichenfolge an und arbeitet danach nur mit den Serviceschnittstellen:
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
 using RecipeManagement.Library;
-using RecipeManagement.Library.DependencyInjection;
+using RecipeManagement.Library.Contracts;
 
-var services = new ServiceCollection();
-services.AddRecipeManagement(options =>
-	options.ConnectionString = "Data Source=rezepte.db");
-
-using var provider = services.BuildServiceProvider();
+await using var provider = new ServiceCollection()
+    .AddRecipeManagement(options => options.ConnectionString = "Data Source=rezepte.db")
+    .BuildServiceProvider();
 await using var scope = provider.CreateAsyncScope();
+var services = scope.ServiceProvider;
 
-await scope.ServiceProvider
-	.GetRequiredService<IDatabaseInitializer>()
-	.InitializeAsync();
+var initializer = services.GetRequiredService<IDatabaseInitializer>();
+await initializer.InitializeAsync(await initializer.RequiresAdminPasswordAsync() ? AdminPasswortAbfragen() : null);
 
-var benutzerService = scope.ServiceProvider.GetRequiredService<IUserService>();
+var users = services.GetRequiredService<IUserService>();
+await users.CreateAsync("anna", "annas-passwort");
+var anna = await users.AuthenticateAsync("anna", "annas-passwort");
+
+var mehl = await services.GetRequiredService<IIngredientService>()
+    .CreateAsync(anna, new CreateIngredientDto { Name = "Mehl" });
+var kuchen = await services.GetRequiredService<ICategoryService>()
+    .CreateAsync(anna, new CreateCategoryDto { Name = "Kuchen" });
+
+var recipes = services.GetRequiredService<IRecipeService>();
+await recipes.CreateAsync(anna, new CreateRecipeDto
+{
+    Name = "Rührkuchen",
+    PreparationSteps = ["Teig rühren", "45 Minuten backen"],
+    RecipeIngredients = [new CreateRecipeIngredientDto { Ingredient = mehl.Id, Quantity = 500, Unit = UnitDto.Gram }],
+    Categories = [kuchen.Id]
+});
+var kuchenRezepte = await recipes.GetByCategoryAsync(anna, kuchen.Id);
 ```
 
-`ServiceCollectionExtensions.AddRecipeManagement(IServiceCollection, Action<PersistenceOptions>)` registriert die Services und die SQLite-Persistenz. `PersistenceOptions.ConnectionString` enthält die SQLite-Verbindungszeichenfolge. `IDatabaseInitializer.InitializeAsync(token)` wendet ausstehende EF-Core-Migrationen an. Diese Initialisierung ist der einzige direkte Bibliothekszugriff außerhalb der Serviceschnittstellen.
+`AdminPasswortAbfragen()` steht für die Abfrage des Admin-Passworts im Host; sie ist nur bei der Ersteinrichtung nötig. Alle Methoden mit ihren Regeln und Ausnahmen beschreibt die [API-Referenz](docs/API.md).
 
-Alle Service-Methoden sind asynchron und akzeptieren optional einen `CancellationToken`.
+## Architektur
 
-## Services und Methoden
-
-### `IUserService`
-
-Die Bibliothek bietet eine einfache Benutzerautorisierung: Ein Konto wird nur durch einen Benutzernamen identifiziert. Für jede Interaktion mit den Services ist die ID eines vorhandenen Kontos erforderlich. Rezepte und Kategorien sind jeweils einem Konto zugeordnet.
-
-| Methode | Zweck und Ergebnis |
+| Projekt | Aufgabe |
 |---|---|
-| `CreateAsync(string username, CancellationToken)` | Legt einen Benutzer an und gibt ein `UserDto` zurück. Leer- oder Leerraum-Namen führen zu `ArgumentException`; ein bereits verwendeter Name zu `NameConflictException`. |
-| `GetAsync(Guid id, CancellationToken)` | Gibt den Benutzer zurück; bei unbekannter ID wird `KeyNotFoundException` ausgelöst. |
-| `GetByUsernameAsync(string username, CancellationToken)` | Sucht nach Benutzername; bei keinem Treffer wird `KeyNotFoundException` ausgelöst. |
-| `DeleteAsync(Guid id, CancellationToken)` | Löscht den Benutzer; bei unbekannter ID wird `KeyNotFoundException` ausgelöst. |
+| `RecipeManagement.Library` | Die Bibliothek: gesamte fachliche Logik, Validierung, Anmeldung und Speicherung |
+| `RecipeManagement.Console` | Demoanwendung; nutzt ausschließlich die öffentliche API und enthält keine fachliche Logik |
+| `RecipeManagement.Library.Tests` | Unit-Tests der Services, Validatoren, Domänenobjekte und Repositories gegen eine SQLite-In-Memory-Datenbank |
+| `RecipeManagement.Library.IntegrationTests` | Tests, die die Bibliothek wie ein Anwender über `AddRecipeManagement` und die Serviceschnittstellen verwenden |
 
-### `IRecipeService`
+Die Schichten der Bibliothek bauen so aufeinander auf:
 
-Erstellt und verwaltet Rezepte eines Benutzers. `userId` bezeichnet den Eigentümer.
+```mermaid
+flowchart TD
+    Host["Anwendung (z. B. Konsole, Web-API)"] -->|"AddRecipeManagement, IDatabaseInitializer"| Api
+    Api["Öffentliche API<br/>Serviceschnittstellen · Contracts (DTOs) · Exceptions"] --> Services
+    Services["Services<br/>Validation · Mapping · Security"] --> Domain["Domain<br/>Entitäten mit Geschäftsregeln"]
+    Services --> Repos["Persistence/Repositories"]
+    Repos --> Ef["EF Core RecipeDbContext<br/>EntityConfigurations · Migrations"]
+    Ef --> Db[("SQLite")]
+```
 
-| Methode | Zweck und Ergebnis |
+- **Öffentliche API:** Öffentlich sind nur die Serviceschnittstellen (`IUserService`, `IRecipeService`, `ICategoryService`, `IIngredientService`), `IDatabaseInitializer`, `RecipeManagementOptions`, die Registrierung `AddRecipeManagement`, die DTOs in `Contracts` und die Ausnahmen in `Exceptions`. Alles andere ist `internal`. Einzige Ausnahme sind die von EF Core erzeugten Migrationen; sie gehören nicht zur API.
+- **Services** prüfen die Anmeldung, validieren und normalisieren Eingaben, setzen die Berechtigungsregeln durch und wandeln Domänenobjekte in DTOs um.
+- **Domain** enthält die Entitäten. Ihre Eigenschaften haben private Setter; Änderungen laufen über Methoden, die die Regeln einhalten.
+- **Persistence** kapselt EF Core: Repositories pro Aggregat, Fluent-Konfiguration der Tabellen, Migrationen und die Übersetzung von Datenbankfehlern in Bibliotheksausnahmen.
+- **DependencyInjection:** `AddRecipeManagement` registriert alles. Services, Repositories und der `DbContext` sind scoped, damit die Bibliothek in Desktop-Anwendungen ebenso wie in einer Web-API (ein Scope pro Anfrage) funktioniert.
+
+Die Konsole folgt demselben Prinzip: `Program.cs` ist die Composition Root, jede Menüaktion läuft in einem eigenen DI-Scope, und nur `ConsolePrompt` greift auf die Konsole zu.
+
+## Designentscheidungen
+
+- **Anmeldenachweis statt Benutzer-ID.** `IUserService.AuthenticateAsync` liefert ein `AuthenticatedUser`, das nur die Bibliothek erzeugen kann. Alle Vorgänge eines angemeldeten Kontos verlangen diesen Nachweis. So setzt bereits der Compiler die Anforderung „Nur registrierte Benutzer dürfen Rezepte verwalten“ durch, und eine bekannte ID genügt nicht, um im Namen eines anderen Kontos zu handeln.
+- **Passwörter** werden nur als PBKDF2-HMAC-SHA256-Hash mit zufälligem Salt und 600.000 Iterationen (aktuelle Empfehlung von OWASP) gespeichert. Das Systemkonto `admin` erhält sein Passwort bei der Ersteinrichtung vom Host; ein Standardpasswort gibt es nicht.
+- **DTOs getrennt von der Domäne.** Anwender sehen nur unveränderliche Records. Datenbankstruktur und Domänenmodell können sich ändern, ohne die API zu brechen.
+- **Zweistufige Prüfung.** Die Services validieren Eingaben, bevor sie die Datenbank ansprechen, und liefern verständliche Meldungen. Eindeutige Namen und referenzielle Regeln sichert zusätzlich die Datenbank (eindeutige Indizes, `ON DELETE RESTRICT`); deren Fehler werden in `NameConflictException` oder `RuleViolationException` übersetzt. Dadurch bleiben die Daten auch bei gleichzeitigen Zugriffen konsistent.
+- **Eigene Ausnahmehierarchie.** Alle erwarteten fachlichen Fehler leiten von `RecipeManagementException` ab und lassen sich gemeinsam abfangen. Ungültige Eingaben sind `ArgumentException`; alles andere ist ein echter Fehler und wird nicht verschluckt.
+- **SQLite mit EF Core.** Keine Serverinstallation nötig, die Datenbank ist eine Datei, und Schemaänderungen laufen über versionierte Migrationen. Namen werden mit `NOCASE` verglichen, damit „Suppe“ und „suppe“ nicht nebeneinander existieren.
+- **Geteilte Kategorien.** Kategorienamen sind systemweit eindeutig, deshalb sieht und verwendet jeder Benutzer alle Kategorien. Ändern und löschen darf sie nur, wer sie angelegt hat, und nur solange kein Rezept sie verwendet.
+
+## Tests und Codequalität
+
+- **Unit-Tests** (`RecipeManagement.Library.Tests`) prüfen Services, Validatoren, Domänenobjekte, Repositories und den Passwort-Hasher. Jeder Test erhält eine eigene SQLite-In-Memory-Datenbank mit den echten Migrationen, damit auch eindeutige Indizes und Fremdschlüssel mitgeprüft werden. Interne Klassen sind über `InternalsVisibleTo` erreichbar.
+- **Integrationstests** (`RecipeManagement.Library.IntegrationTests`) verwenden ausschließlich die öffentliche API über `AddRecipeManagement`, genau wie ein Host. Sie prüfen damit auch die DI-Registrierung und zusammenhängende Abläufe wie Registrieren, Anmelden und Passwort ändern.
+- Die Tests verwenden NUnit 4 und FluentAssertions und folgen dem Muster Arrange/Act/Assert. `dotnet test` führt beide Projekte aus.
+- Alle Projekte nutzen Nullable Reference Types. Die öffentliche API ist auf Deutsch dokumentiert.
+
+Angewandte Prinzipien:
+
+- **Dependency Injection** mit einer Composition Root je Anwendung. Abhängigkeiten werden über den Konstruktor übergeben; statisch sind nur zustandslose Hilfsfunktionen wie das Mapping.
+- **Eine Verantwortung pro Klasse:** Validatoren, Mapper, Passwort-Hasher, Repositories und Services sind getrennt.
+- **Programmieren gegen Schnittstellen:** Services, Repositories, Validatoren und Hasher sind über Schnittstellen eingebunden und damit austauschbar und einzeln testbar.
+- **Kapselung:** Implementierungsdetails sind `internal`, Domänenobjekte haben private Setter.
+- **Früh scheitern:** Eingaben werden geprüft, bevor die Datenbank beteiligt ist; ungültige Aufrufe enden mit einer eindeutigen Ausnahme.
+
+## Umsetzung der Anforderungen
+
+| Anforderung | Umsetzung |
 |---|---|
-| `CreateAsync(Guid userId, CreateRecipeDto recipe, CancellationToken)` | Erstellt ein Rezept und gibt das gespeicherte `RecipeDto` zurück. Rezeptname, Kategorien, Zutaten und Zubereitungsschritte müssen vorhanden sein; Kategorien müssen dem Benutzer gehören. Ungültige Eingaben führen zu `ArgumentException`, ein bereits verwendeter Rezeptname zu `NameConflictException`. |
-| `UpdateAsync(Guid userId, Guid id, CreateRecipeDto recipe, CancellationToken)` | Aktualisiert ein eigenes Rezept und gibt es zurück. Bei fehlendem oder fremdem Rezept wird `KeyNotFoundException` ausgelöst. |
-| `GetAsync(Guid userId, Guid id, CancellationToken)` | Gibt ein eigenes Rezept zurück; bei fehlendem oder fremdem Rezept wird `KeyNotFoundException` ausgelöst. |
-| `GetByNameAsync(Guid userId, string name, CancellationToken)` | Gibt das Rezept mit diesem global eindeutigen Namen zurück, auch wenn es einem anderen Benutzer gehört, oder `null`, wenn kein Rezept mit diesem Namen existiert. Bei unbekanntem anfragendem Benutzer wird `KeyNotFoundException` ausgelöst. |
-| `DeleteAsync(Guid userId, Guid id, CancellationToken)` | Löscht ein eigenes Rezept; bei fehlendem oder fremdem Rezept wird `KeyNotFoundException` ausgelöst. |
+| Nur registrierte Benutzer verwalten Rezepte | `AuthenticatedUser` als Pflichtparameter aller Rezept-, Kategorie- und Zutatenvorgänge |
+| Benutzerverwaltung | `IUserService`: anlegen, anmelden, Passwort ändern, auflisten, löschen |
+| Rezepte anlegen, bearbeiten, löschen | `IRecipeService`; nur der Ersteller darf ändern und löschen |
+| Rezeptnamen global eindeutig | Prüfung im Service und eindeutiger Index |
+| Mindestens ein Schritt, eine Zutat, eine Kategorie | Validierung von `CreateRecipeDto` |
+| Globale Zutatenliste, neue Zutaten | `IIngredientService` |
+| Kategorien anlegen, bearbeiten, löschen; eindeutige Namen | `ICategoryService` und eindeutiger Index |
+| Rezepte nach Nutzer, Kategorie, Zutat | `GetAllAsync`, `GetByCategoryAsync`, `GetByIngredientAsync` mit optionaler `ownerId` |
+| Favoriten (optional) | `ToggleFavoriteAsync`, `GetFavoriteRecipesAsync` |
+| Dauerhafte Speicherung | SQLite über EF Core |
 
-### `ICategoryService`
+## Bekannte Grenzen
 
-Verwaltet Kategorien eines Benutzers.
-
-| Methode | Zweck und Ergebnis |
-|---|---|
-| `CreateAsync(Guid userId, CreateCategoryDto category, CancellationToken)` | Erstellt eine Kategorie und gibt das gespeicherte `CategoryDto` zurück. Ein leerer Name führt zu `ArgumentException`, ein bereits verwendeter Kategoriename zu `NameConflictException`. |
-| `UpdateAsync(Guid userId, Guid id, CreateCategoryDto category, CancellationToken)` | Aktualisiert eine eigene Kategorie und gibt sie zurück. Bei fehlender oder fremder Kategorie wird `KeyNotFoundException` ausgelöst. |
-| `GetAsync(Guid userId, Guid id, CancellationToken)` | Gibt eine eigene Kategorie zurück; bei fehlender oder fremder Kategorie wird `KeyNotFoundException` ausgelöst. |
-| `GetByNameAsync(Guid userId, string name, CancellationToken)` | Gibt eine eigene Kategorie zurück oder `null`, wenn keine Kategorie mit diesem Namen existiert. Gehört eine namensgleiche Kategorie einem anderen Benutzer, wird `AccessDeniedException` ausgelöst. |
-| `DeleteAsync(Guid userId, Guid id, CancellationToken)` | Löscht eine eigene Kategorie; bei fehlender oder fremder Kategorie wird `KeyNotFoundException` ausgelöst. |
-
-### `IIngredientService`
-
-Verwaltet Zutaten. Zutaten werden bibliotheksweit anhand ihres Namens wiederverwendet.
-
-| Methode | Zweck und Ergebnis |
-|---|---|
-| `CreateAsync(Guid userId, IngredientDto ingredient, CancellationToken)` | Legt eine Zutat an und gibt das gespeicherte `IngredientDto` zurück. Der Benutzer muss existieren; ein leerer Name führt zu `ArgumentException`, ein bereits verwendeter Zutatenname zu `NameConflictException`. |
-| `GetByNameAsync(Guid userId, string name, CancellationToken)` | Gibt die Zutat zurück oder `null`, wenn der Name nicht gefunden wird. Der Benutzer muss existieren. |
-
-## Datenübertragungsobjekte
-
-Die Service-Schnittstellen verwenden ausschließlich die folgenden öffentlichen Datenübertragungsobjekte (`RecipeManagement.Library.Contracts`). IDs werden von der Bibliothek erzeugt und sind in Ergebnisobjekten schreibgeschützt.
-
-| Typ | Eigenschaften |
-|---|---|
-| `UserDto` | `Id`: Benutzer-ID; `Username`: Benutzername. |
-| `IngredientDto` | `Id`: Zutaten-ID; `Name`: Name; `Description`: Beschreibung. Als Eingabe sind Name und Beschreibung beschreibbar. |
-| `CreateCategoryDto` | `Name`: Kategoriename; `Description`: Beschreibung. Eingabe für Erstellung und Aktualisierung. |
-| `CategoryDto` | Erweitert `CreateCategoryDto` um `Id`. Ergebnis der Kategorie-Services. |
-| `RecipeBaseDto` | Gemeinsame Rezeptdaten: `Name`, `Description` und `PreparationSteps` (geordnete Zubereitungsschritte). |
-| `CreateRecipeDto` | Erweitert `RecipeBaseDto` um `RecipeIngredients` (Zutaten, Menge und Einheit) und `Categories` (Kategorie-IDs). Eingabe für Erstellung und Aktualisierung. |
-| `RecipeDto` | Erweitert `RecipeBaseDto` um `Id`, `RecipeIngredients` und `Categories` mit vollständigen Ergebnisobjekten. |
-| `RecipeIngredientBaseDto` | Gemeinsame Angaben zu einer Rezeptzutat: `Quantity` und `Unit`. |
-| `CreateRecipeIngredientDto` | Erweitert `RecipeIngredientBaseDto` um `Ingredient` (Zutaten-ID). |
-| `RecipeIngredientDto` | Erweitert `RecipeIngredientBaseDto` um `Ingredient` (`IngredientDto`). |
-| `UnitDto` | Einheit: `Gram`, `Kilogram`, `Milliliter`, `Liter`, `Teaspoon`, `Tablespoon` oder `Piece`. |
-
-## Bibliotheksausnahmen
-
-Die fachlichen Ausnahmen liegen im Namespace `RecipeManagement.Library.Exceptions` und können gezielt abgefangen werden:
-
-- `NameConflictException`: Ein global eindeutiger Benutzer-, Rezept-, Zutaten- oder Kategoriename ist bereits vergeben.
-- `AccessDeniedException`: Eine namensbasiert gefundene Kategorie gehört einem anderen Benutzer.
-
-Weitere erwartete Fehler verwenden .NET-Ausnahmen: `ArgumentException` für ungültige Eingaben und `KeyNotFoundException` für nicht gefundene beziehungsweise nicht zugängliche IDs. Unerwartete Persistenzfehler werden nicht verschluckt.
+- **Keine Rollen.** `IUserService.CreateAsync` legt Konten ohne Anmeldung an, und jeder angemeldete Benutzer kann andere Konten löschen; nur `admin` ist geschützt.
+- **Kein Zurücksetzen von Passwörtern** und keine Sperre nach wiederholten Fehlversuchen.
+- **Anmeldung nur im Prozess.** `AuthenticatedUser` ist ein Objekt im Speicher ohne Ablaufzeit. Eine Web-API bräuchte darüber eine eigene Sitzungs- oder Token-Schicht.
+- **Zutaten** können angelegt, aber weder geändert noch gelöscht werden.
