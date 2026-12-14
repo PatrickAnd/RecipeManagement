@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\RecipeManagement.Library\RecipeManagement.Library.csproj" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
   </ItemGroup>
 
 </Project>
