@@ -20,30 +20,29 @@ internal class CategoryRepository(RecipeDbContext context) : ICategoryRepository
         return existingCategory;
     }
 
-    public async Task<Category> GetByIdAsync(Guid id, Guid userId, CancellationToken token = default) =>
-        await context.Categories.FirstOrDefaultAsync(c => c.Id == id && c.User.Id == userId, token)
-            ?? throw new NotFoundException($"Category '{id}' was not found for this user.");
+    public async Task<Category> GetByIdAsync(Guid id, CancellationToken token = default) =>
+        await context.Categories.Include(c => c.User).FirstOrDefaultAsync(c => c.Id == id, token)
+            ?? throw new NotFoundException($"Category '{id}' was not found.");
 
-    public async Task<ICollection<Category>> GetByIdsAsync(Guid userId, ICollection<Guid> ids, CancellationToken token = default) =>
-        await context.Categories.Where(c => ids.Contains(c.Id) && c.User.Id == userId)
-            .ToListAsync(token);
+    public async Task<ICollection<Category>> GetByIdsAsync(ICollection<Guid> ids, CancellationToken token = default) =>
+        await context.Categories.Where(c => ids.Contains(c.Id)).ToListAsync(token);
 
     public async Task<Category?> GetByNameAsync(string name, CancellationToken token = default) =>
         await context.Categories.Include(r => r.User).FirstOrDefaultAsync(c => c.Name == name, token);
 
-    public async Task<IReadOnlyList<Category>> GetAllAsync(Guid ownerId, CancellationToken token = default) =>
-        await context.Categories.AsNoTracking()
-            .Where(c => c.User.Id == ownerId)
-            .OrderBy(c => c.Name)
-            .ToListAsync(token);
+    public async Task<IReadOnlyList<Category>> GetAllAsync(CancellationToken token = default) =>
+        await context.Categories.AsNoTracking().OrderBy(c => c.Name).ToListAsync(token);
 
     public async Task<bool> ExistsAsync(Guid id, CancellationToken token = default) =>
         await context.Categories.AnyAsync(c => c.Id == id, token);
 
+    /// <summary>
+    /// Löscht die Kategorie, wenn kein Rezept sie verwendet. Die Prüfung vorab liefert im Normalfall eine verständliche
+    /// Meldung, weil EF das Löschen sonst selbst ablehnt, sobald die Rezeptzuordnungen der Kategorie geladen sind. Der
+    /// Fremdschlüssel fängt ein Rezept ab, das ein anderer Kontext zwischenzeitlich zuordnet.
+    /// </summary>
     public async Task DeleteAsync(Category category, CancellationToken token = default)
     {
-        // The check gives the normal case a clear error, because EF rejects the delete itself when the category's
-        // recipe links are already tracked. The foreign key catches a recipe that another context assigns meanwhile.
         if (await context.Recipes.AnyAsync(r => r.Categories.Any(c => c.Id == category.Id), token))
             throw new RuleViolationException(InUseMessage(category.Name));
 

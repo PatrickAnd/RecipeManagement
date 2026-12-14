@@ -1,4 +1,5 @@
 using FluentAssertions;
+using RecipeManagement.Library.Contracts;
 using RecipeManagement.Library.Exceptions;
 
 namespace RecipeManagement.Library.Tests.Services;
@@ -45,6 +46,40 @@ public class UserServiceTests : UnitTestBase
 
         // Assert
         await act.Should().ThrowAsync<NameConflictException>();
+    }
+
+    [Test]
+    public async Task DeletingUserRemovesTheirRecipesAndCategories()
+    {
+        // Arrange
+        var user = await Users.CreateAsync("leaving-user");
+        var category = await Categories.CreateAsync(user.Id, new CreateCategoryDto { Name = "leaving-category" });
+        var recipe = await CreateRecipeAsync(user.Id, "leaving-recipe", category.Id, Ingredient.Id);
+
+        // Act
+        await Users.DeleteAsync(User.Id, user.Id);
+        var categoryAfterDelete = () => Categories.GetAsync(User.Id, category.Id);
+        var recipeAfterDelete = () => Recipes.GetByIdAsync(User.Id, recipe.Id);
+
+        // Assert
+        await categoryAfterDelete.Should().ThrowAsync<NotFoundException>();
+        await recipeAfterDelete.Should().ThrowAsync<NotFoundException>();
+    }
+
+    [Test]
+    public async Task DeletingUserIsRejectedWhileOtherUsersRecipesUseTheirCategories()
+    {
+        // Arrange
+        var otherUser = await Users.CreateAsync("category-borrower");
+        await CreateRecipeAsync(otherUser.Id, "borrowed-category-recipe", Category.Id, Ingredient.Id);
+
+        // Act
+        var deleteCreator = () => Users.DeleteAsync(otherUser.Id, User.Id);
+
+        // Assert
+        await deleteCreator.Should().ThrowAsync<RuleViolationException>().WithMessage("*other users' recipes use*");
+        (await Users.GetAsync(User.Id)).Should().BeEquivalentTo(User);
+        (await Categories.GetAsync(otherUser.Id, Category.Id)).Should().BeEquivalentTo(Category);
     }
 
     [Test]

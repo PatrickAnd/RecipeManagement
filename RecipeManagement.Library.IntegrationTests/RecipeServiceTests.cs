@@ -274,7 +274,7 @@ public class RecipeServiceTests : IntegrationTestBase
         var unusedIngredient = await Ingredients.CreateAsync(setup.User.Id, new CreateIngredientDto { Name = "Unused ingredient" });
 
         // Act
-        var byCategory = await Recipes.GetByCategoryAsync(reader.Id, setup.Category.Id);
+        var byCategory = await Recipes.GetByCategoryAsync(reader.Id, setup.Category.Id, setup.User.Id);
         var byIngredient = await Recipes.GetByIngredientAsync(reader.Id, setup.Ingredient.Id, setup.User.Id);
         var emptyCategory = await Recipes.GetByCategoryAsync(setup.User.Id, unusedCategory.Id);
         var emptyIngredient = await Recipes.GetByIngredientAsync(setup.User.Id, unusedIngredient.Id);

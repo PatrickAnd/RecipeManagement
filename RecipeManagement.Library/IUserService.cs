@@ -18,7 +18,9 @@ public interface IUserService
     /// <param name="targetUserId">ID des zu löschenden Kontos.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="Exceptions.NotFoundException">Das anfragende oder das zu löschende Benutzerkonto wurde nicht gefunden.</exception>
-    /// <exception cref="Exceptions.RuleViolationException">Das angegebene Konto ist ein geschütztes Systemkonto und kann nicht gelöscht werden.</exception>
+    /// <exception cref="Exceptions.RuleViolationException">
+    /// Das angegebene Konto ist ein geschütztes Systemkonto, oder es hat Kategorien angelegt, die Rezepte anderer Benutzer verwenden.
+    /// </exception>
     Task DeleteAsync(Guid userId, Guid targetUserId, CancellationToken token = default);
 
     /// <summary>Ruft einen Benutzer anhand seiner ID ab.</summary>

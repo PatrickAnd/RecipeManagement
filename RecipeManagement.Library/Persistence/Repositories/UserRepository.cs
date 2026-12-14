@@ -27,7 +27,19 @@ internal class UserRepository(RecipeDbContext context) : IUserRepository
 
     public async Task DeleteAsync(User user, CancellationToken token = default)
     {
+        if (await context.Recipes.AnyAsync(r => r.User.Id != user.Id && r.Categories.Any(c => c.User.Id == user.Id), token))
+            throw new RuleViolationException(InUseMessage(user.Username));
+
+        await using var transaction = await context.Database.BeginTransactionAsync(token);
+        var recipes = await context.Recipes.Where(r => r.User.Id == user.Id).ToListAsync(token);
+        context.Recipes.RemoveRange(recipes);
+        await context.SaveChangesOrTranslateAsync(token);
+
         context.Users.Remove(user);
-        await context.SaveChangesAsync(token);
+        await context.SaveChangesOrTranslateAsync(token, inUseMessage: InUseMessage(user.Username));
+        await transaction.CommitAsync(token);
     }
+
+    private static string InUseMessage(string username) =>
+        $"User '{username}' created categories that other users' recipes use and cannot be deleted.";
 }

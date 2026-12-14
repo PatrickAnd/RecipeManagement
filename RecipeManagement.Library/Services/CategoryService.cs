@@ -23,7 +23,7 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
     public async Task<CategoryDto> UpdateAsync(Guid userId, Guid categoryId, CreateCategoryDto category, CancellationToken token = default)
     {
         var input = categoryValidator.Normalize(category);
-        var existingCategory = await categoryRepo.GetByIdAsync(categoryId, userId, token);
+        var existingCategory = await GetOwnCategoryAsync(userId, categoryId, token);
 
         var updatedCategory = await MapToDomainAsync(userId, input, categoryId, token);
         var savedCategory = await categoryRepo.UpdateAsync(existingCategory, updatedCategory, token);
@@ -33,14 +33,15 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
     /// <inheritdoc />
     public async Task DeleteAsync(Guid userId, Guid categoryId, CancellationToken token = default)
     {
-        var category = await categoryRepo.GetByIdAsync(categoryId, userId, token);
+        var category = await GetOwnCategoryAsync(userId, categoryId, token);
         await categoryRepo.DeleteAsync(category, token);
     }
 
     /// <inheritdoc />
     public async Task<CategoryDto> GetAsync(Guid userId, Guid categoryId, CancellationToken token = default)
     {
-        var category = await categoryRepo.GetByIdAsync(categoryId, userId, token);
+        await userRepo.GetByIdAsync(userId, token);
+        var category = await categoryRepo.GetByIdAsync(categoryId, token);
 
         return Mapper.ToDto(category);
     }
@@ -48,21 +49,30 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
     /// <inheritdoc />
     public async Task<CategoryDto?> GetByNameAsync(Guid userId, string name, CancellationToken token = default)
     {
-        var category = await categoryRepo.GetByNameAsync(TextRules.Lookup(name, nameof(name)), token);
-        if (category == null)
-            return null;
-        if (category.User.Id != userId)
-            throw new AccessDeniedException("User does not have permission to view this category.");
+        var categoryName = TextRules.Lookup(name, nameof(name));
+        await userRepo.GetByIdAsync(userId, token);
+        var category = await categoryRepo.GetByNameAsync(categoryName, token);
 
-        return Mapper.ToDto(category);
+        return category == null ? null : Mapper.ToDto(category);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<CategoryDto>> GetAllAsync(Guid userId, Guid? ownerId = null, CancellationToken token = default)
+    public async Task<IReadOnlyList<CategoryDto>> GetAllAsync(Guid userId, CancellationToken token = default)
     {
-        var categoryOwnerId = await userRepo.ResolveOwnerIdAsync(userId, ownerId, token);
-        var categories = await categoryRepo.GetAllAsync(categoryOwnerId, token);
+        await userRepo.GetByIdAsync(userId, token);
+        var categories = await categoryRepo.GetAllAsync(token);
         return [.. categories.Select(Mapper.ToDto)];
+    }
+
+    private async Task<Category> GetOwnCategoryAsync(Guid userId, Guid categoryId, CancellationToken token)
+    {
+        await userRepo.GetByIdAsync(userId, token);
+        var category = await categoryRepo.GetByIdAsync(categoryId, token);
+        if (category.User.Id != userId)
+            throw new AccessDeniedException(
+                $"Category '{category.Name}' can only be changed or deleted by the user who created it.");
+
+        return category;
     }
 
     private async Task<Category> MapToDomainAsync(Guid userId, CreateCategoryDto dto, Guid? id = null,

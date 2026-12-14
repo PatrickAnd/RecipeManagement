@@ -26,10 +26,9 @@ public class SaveChangesExtensionsTests : UnitTestBase
     }
 
     [Test]
-    public async Task ForeignKeyViolationFromAnotherContextIsTranslated()
+    public async Task RecipeAssignedBeforeDeleteFromAnotherContextBecomesRuleViolation()
     {
-        // Arrange: a second context loads the category before the first one assigns it to a recipe,
-        // the same situation as a recipe being created between the in-use check and the delete.
+        // Arrange
         await using var otherContext = CreateSecondContext();
         var category = await otherContext.Categories.SingleAsync(c => c.Id == Category.Id);
         await CreateRecipeAsync(User.Id, "assigned-meanwhile", Category.Id, Ingredient.Id);

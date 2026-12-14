@@ -74,7 +74,6 @@ public class RecipeServiceTests : UnitTestBase
         });
         var missingUser = () => Recipes.CreateAsync(Guid.NewGuid(), validInput);
         var missingCategory = () => Recipes.CreateAsync(User.Id, BuildRecipe("bad-category", Guid.NewGuid(), Ingredient.Id));
-        var wrongUsersCategory = () => Recipes.CreateAsync(User.Id, BuildRecipe("bad-owner-category", otherCategory.Id, Ingredient.Id));
         var missingIngredient = () => Recipes.CreateAsync(User.Id, BuildRecipe("bad-ingredient", Category.Id, Guid.NewGuid()));
         var duplicateName = () => Recipes.CreateAsync(User.Id, BuildRecipe(otherRecipe.Name, Category.Id, Ingredient.Id));
         var duplicateUpdate = () => Recipes.UpdateAsync(User.Id, existing.Id, BuildRecipe(otherRecipe.Name, Category.Id, Ingredient.Id));
@@ -87,7 +86,6 @@ public class RecipeServiceTests : UnitTestBase
         await noCategories.Should().ThrowAsync<ArgumentException>().WithMessage("*at least one category*");
         await missingUser.Should().ThrowAsync<NotFoundException>();
         await missingCategory.Should().ThrowAsync<ArgumentException>().WithMessage("*categories do not exist*");
-        await wrongUsersCategory.Should().ThrowAsync<ArgumentException>().WithMessage("*categories do not exist*");
         await missingIngredient.Should().ThrowAsync<ArgumentException>().WithMessage("*ingredients do not exist*");
         await duplicateName.Should().ThrowAsync<NameConflictException>();
         await duplicateUpdate.Should().ThrowAsync<NameConflictException>();
@@ -108,7 +106,9 @@ public class RecipeServiceTests : UnitTestBase
         // Act
         var missingRecipe = () => Recipes.GetByIdAsync(User.Id, Guid.NewGuid());
         var missingRequester = () => Recipes.GetByIdAsync(Guid.NewGuid(), recipe.Id);
-        var otherUsersCategory = await Recipes.GetByCategoryAsync(reader.Id, otherCategory.Id);
+        var otherUsersCategory = await Recipes.GetByCategoryAsync(reader.Id, otherCategory.Id, otherUser.Id);
+        var readersOwnInOtherCategory = await Recipes.GetByCategoryAsync(reader.Id, otherCategory.Id);
+        var missingCategoryOwner = () => Recipes.GetByCategoryAsync(reader.Id, otherCategory.Id, Guid.NewGuid());
         var missingOwner = () => Recipes.GetAllAsync(reader.Id, Guid.NewGuid());
         var missingIngredientOwner = () => Recipes.GetByIngredientAsync(reader.Id, Ingredient.Id, Guid.NewGuid());
         var missingName = await Recipes.GetByNameAsync(User.Id, "unknown-recipe");
@@ -125,6 +125,8 @@ public class RecipeServiceTests : UnitTestBase
         await missingRecipe.Should().ThrowAsync<NotFoundException>();
         await missingRequester.Should().ThrowAsync<NotFoundException>();
         otherUsersCategory.Should().ContainSingle(item => item.Id == otherRecipe.Id);
+        readersOwnInOtherCategory.Should().BeEmpty();
+        await missingCategoryOwner.Should().ThrowAsync<NotFoundException>();
         await missingOwner.Should().ThrowAsync<NotFoundException>();
         await missingIngredientOwner.Should().ThrowAsync<NotFoundException>();
         missingName.Should().BeNull();

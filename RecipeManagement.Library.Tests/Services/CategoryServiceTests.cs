@@ -35,7 +35,7 @@ public class CategoryServiceTests : UnitTestBase
     }
 
     [Test]
-    public async Task CreateUpdateGetAndDeleteValidateNamesOwnershipAndUsage()
+    public async Task CreateUpdateGetAndDeleteValidateNamesAndUsage()
     {
         // Arrange
         var otherUser = await Users.CreateAsync("other-category-owner");
@@ -50,8 +50,8 @@ public class CategoryServiceTests : UnitTestBase
             new CreateCategoryDto { Name = Category.Name });
         var missingUpdate = () => Categories.UpdateAsync(User.Id, Guid.NewGuid(), new CreateCategoryDto { Name = "missing" });
         var missingGet = () => Categories.GetAsync(User.Id, Guid.NewGuid());
-        var wrongOwnerGet = () => Categories.GetAsync(otherUser.Id, otherCategory.Id);
-        var forbiddenNameLookup = () => Categories.GetByNameAsync(otherUser.Id, Category.Name);
+        var missingRequesterGet = () => Categories.GetAsync(Guid.NewGuid(), Category.Id);
+        var missingRequesterByName = () => Categories.GetByNameAsync(Guid.NewGuid(), Category.Name);
         var deletingInUse = () => Categories.DeleteAsync(User.Id, Category.Id);
 
         // Assert
@@ -61,9 +61,36 @@ public class CategoryServiceTests : UnitTestBase
         await conflictingUpdate.Should().ThrowAsync<NameConflictException>();
         await missingUpdate.Should().ThrowAsync<NotFoundException>();
         await missingGet.Should().ThrowAsync<NotFoundException>();
-        await wrongOwnerGet.Should().ThrowAsync<NotFoundException>();
-        await forbiddenNameLookup.Should().ThrowAsync<AccessDeniedException>();
+        await missingRequesterGet.Should().ThrowAsync<NotFoundException>();
+        await missingRequesterByName.Should().ThrowAsync<NotFoundException>();
         await deletingInUse.Should().ThrowAsync<RuleViolationException>()
             .WithMessage("*assigned to one or more recipes*");
+    }
+
+    [Test]
+    public async Task CategoriesAreSharedButOnlyTheirCreatorMayChangeThem()
+    {
+        // Arrange
+        var otherUser = await Users.CreateAsync("category-sharing-user");
+
+        // Act
+        var readById = await Categories.GetAsync(otherUser.Id, Category.Id);
+        var readByName = await Categories.GetByNameAsync(otherUser.Id, Category.Name);
+        var otherUsersRecipe = await CreateRecipeAsync(otherUser.Id, "shared-category-recipe", Category.Id, Ingredient.Id);
+        var foreignUpdate = () => Categories.UpdateAsync(otherUser.Id, Category.Id, new CreateCategoryDto { Name = "taken-over" });
+        var foreignDelete = () => Categories.DeleteAsync(otherUser.Id, Category.Id);
+        var ownerDeleteWhileUsedByOthers = () => Categories.DeleteAsync(User.Id, Category.Id);
+        var renamed = await Categories.UpdateAsync(User.Id, Category.Id, new CreateCategoryDto { Name = "renamed-category" });
+        var otherUsersRecipeAfterRename = await Recipes.GetByIdAsync(otherUser.Id, otherUsersRecipe.Id);
+
+        // Assert
+        readById.Should().BeEquivalentTo(Category);
+        readByName.Should().BeEquivalentTo(Category);
+        otherUsersRecipe.Categories.Should().ContainSingle().Which.Id.Should().Be(Category.Id);
+        await foreignUpdate.Should().ThrowAsync<AccessDeniedException>().WithMessage("*user who created it*");
+        await foreignDelete.Should().ThrowAsync<AccessDeniedException>().WithMessage("*user who created it*");
+        await ownerDeleteWhileUsedByOthers.Should().ThrowAsync<RuleViolationException>()
+            .WithMessage("*assigned to one or more recipes*");
+        otherUsersRecipeAfterRename.Categories.Should().ContainSingle().Which.Name.Should().Be(renamed.Name);
     }
 }

@@ -41,24 +41,19 @@ public class ListMethodsTests : UnitTestBase
     }
 
     [Test]
-    public async Task CategoriesAreListedPerOwnerSortedByName()
+    public async Task CategoriesOfAllUsersAreListedSortedByName()
     {
         // Arrange
         var otherUser = await Users.CreateAsync("category-list-user");
-        await Categories.CreateAsync(User.Id, new CreateCategoryDto { Name = "z-list-category" });
+        await Categories.CreateAsync(otherUser.Id, new CreateCategoryDto { Name = "z-list-category" });
         await Categories.CreateAsync(User.Id, new CreateCategoryDto { Name = "a-list-category" });
-        var otherCategory = await Categories.CreateAsync(otherUser.Id, new CreateCategoryDto { Name = "other-list-category" });
 
         // Act
-        var own = await Categories.GetAllAsync(User.Id);
-        var othersForUser = await Categories.GetAllAsync(User.Id, otherUser.Id);
+        var categories = await Categories.GetAllAsync(otherUser.Id);
         var missingRequester = () => Categories.GetAllAsync(Guid.NewGuid());
-        var missingOwner = () => Categories.GetAllAsync(User.Id, Guid.NewGuid());
 
         // Assert
-        own.Select(c => c.Name).Should().Equal("a-list-category", Category.Name, "z-list-category");
-        othersForUser.Should().ContainSingle().Which.Should().BeEquivalentTo(otherCategory);
+        categories.Select(c => c.Name).Should().Equal("a-list-category", Category.Name, "z-list-category");
         await missingRequester.Should().ThrowAsync<NotFoundException>();
-        await missingOwner.Should().ThrowAsync<NotFoundException>();
     }
 }

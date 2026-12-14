@@ -14,7 +14,7 @@ public class RecipeRepositoryTests : UnitTestBase
         var recipe = new Recipe(Guid.NewGuid(), await UserRepository.GetByIdAsync(User.Id, CancellationToken.None),
             "repository-recipe", "Description", ["Prepare"],
             [new RecipeIngredient((await IngredientRepository.GetByIdsAsync([Ingredient.Id], CancellationToken.None)).Single(), 1, Unit.Gram)],
-            [await CategoryRepository.GetByIdAsync(Category.Id, User.Id, CancellationToken.None)]);
+            [await CategoryRepository.GetByIdAsync(Category.Id, CancellationToken.None)]);
 
         // Act
         var added = await RecipeRepository.AddAsync(recipe, CancellationToken.None);
@@ -24,7 +24,8 @@ public class RecipeRepositoryTests : UnitTestBase
         var missingId = () => RecipeRepository.GetByIdAsync(Guid.NewGuid(), CancellationToken.None);
         var all = await RecipeRepository.GetAllAsync(User.Id, CancellationToken.None);
         var byName = await RecipeRepository.GetByNameAsync(recipe.Name, CancellationToken.None);
-        var byCategory = await RecipeRepository.GetByCategoryAsync(Category.Id, CancellationToken.None);
+        var byCategory = await RecipeRepository.GetByCategoryAsync(User.Id, Category.Id, CancellationToken.None);
+        var byCategoryForOtherOwner = await RecipeRepository.GetByCategoryAsync(Guid.NewGuid(), Category.Id, CancellationToken.None);
         var byIngredient = await RecipeRepository.GetByIngredientAsync(User.Id, Ingredient.Id, CancellationToken.None);
         var byIngredientForOtherOwner = await RecipeRepository.GetByIngredientAsync(Guid.NewGuid(), Ingredient.Id, CancellationToken.None);
         var missingName = await RecipeRepository.GetByNameAsync("not-found", CancellationToken.None);
@@ -40,6 +41,7 @@ public class RecipeRepositoryTests : UnitTestBase
         byCategory.Should().ContainSingle(item => item.Id == recipe.Id);
         byIngredient.Should().ContainSingle(item => item.Id == recipe.Id);
         byIngredientForOtherOwner.Should().BeEmpty();
+        byCategoryForOtherOwner.Should().BeEmpty();
         missingName.Should().BeNull();
     }
 
@@ -57,7 +59,6 @@ public class RecipeRepositoryTests : UnitTestBase
         // Act
         var result = await RecipeRepository.UpdateAsync(existing, updated, CancellationToken.None);
         var duplicateAdd = () => RecipeRepository.AddAsync(CopyRecipe(duplicateDomain), CancellationToken.None);
-        // A failed save discards tracked entities, so the update loads its recipe again.
         var duplicateUpdate = async () =>
         {
             var current = await RecipeRepository.GetByIdAsync(existing.Id, User.Id, CancellationToken.None);
@@ -130,7 +131,7 @@ public class RecipeRepositoryTests : UnitTestBase
         IReadOnlyList<Recipe>[] results =
         [
             await RecipeRepository.GetAllAsync(User.Id, CancellationToken.None),
-            await RecipeRepository.GetByCategoryAsync(Category.Id, CancellationToken.None),
+            await RecipeRepository.GetByCategoryAsync(User.Id, Category.Id, CancellationToken.None),
             await RecipeRepository.GetByIngredientAsync(User.Id, Ingredient.Id, CancellationToken.None),
             await RecipeRepository.GetFavoriteRecipesAsync(user, CancellationToken.None)
         ];

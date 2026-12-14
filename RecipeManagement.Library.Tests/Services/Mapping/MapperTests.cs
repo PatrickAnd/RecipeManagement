@@ -27,7 +27,7 @@ public class MapperTests : UnitTestBase
             RecipeIngredients = [new CreateRecipeIngredientDto { Ingredient = Ingredient.Id, Quantity = 2, Unit = unit }]
         };
         var domainUser = await UserRepository.GetByIdAsync(User.Id, CancellationToken.None);
-        var domainCategory = await CategoryRepository.GetByIdAsync(Category.Id, User.Id, CancellationToken.None);
+        var domainCategory = await CategoryRepository.GetByIdAsync(Category.Id, CancellationToken.None);
         var domainIngredient = (await IngredientRepository.GetByIdsAsync([Ingredient.Id], CancellationToken.None)).Single();
 
         // Act

@@ -67,13 +67,14 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<RecipeDto>> GetByCategoryAsync(Guid userId, Guid categoryId, CancellationToken token = default)
+    public async Task<IReadOnlyList<RecipeDto>> GetByCategoryAsync(Guid userId, Guid categoryId, Guid? ownerId = null,
+        CancellationToken token = default)
     {
-        await userRepo.GetByIdAsync(userId, token);
+        var recipeOwnerId = await userRepo.ResolveOwnerIdAsync(userId, ownerId, token);
         if (!await categoryRepo.ExistsAsync(categoryId, token))
             throw new NotFoundException($"Category '{categoryId}' was not found.");
 
-        var recipes = await recipeRepo.GetByCategoryAsync(categoryId, token);
+        var recipes = await recipeRepo.GetByCategoryAsync(recipeOwnerId, categoryId, token);
         return [.. recipes.Select(Mapper.ToDto)];
     }
 
@@ -109,10 +110,9 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         CancellationToken token = default)
     {
         var user = await userRepo.GetByIdAsync(userId, token);
-        var categories = await categoryRepo.GetByIdsAsync(userId, [.. recipe.Categories], token);
+        var categories = await categoryRepo.GetByIdsAsync([.. recipe.Categories], token);
         if (categories.Count != recipe.Categories.Distinct().Count())
-            throw new ArgumentException(
-                "One or more categories do not exist or do not belong to this user.", nameof(recipe));
+            throw new ArgumentException("One or more categories do not exist.", nameof(recipe));
 
         var ingredients = await ingredientRepo.GetByIdsAsync(
             [.. recipe.RecipeIngredients.Select(i => i.Ingredient)], token);

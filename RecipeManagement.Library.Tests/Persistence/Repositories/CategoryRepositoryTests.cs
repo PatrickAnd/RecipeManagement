@@ -19,8 +19,8 @@ public class CategoryRepositoryTests : UnitTestBase
         // Act
         var added = await CategoryRepository.AddAsync(category, CancellationToken.None);
         await CategoryRepository.AddAsync(another, CancellationToken.None);
-        var byId = await CategoryRepository.GetByIdAsync(category.Id, User.Id, CancellationToken.None);
-        var byIds = await CategoryRepository.GetByIdsAsync(User.Id, [category.Id, another.Id, Guid.NewGuid()], CancellationToken.None);
+        var byId = await CategoryRepository.GetByIdAsync(category.Id, CancellationToken.None);
+        var byIds = await CategoryRepository.GetByIdsAsync([category.Id, another.Id, Guid.NewGuid()], CancellationToken.None);
         var byName = await CategoryRepository.GetByNameAsync(category.Name, CancellationToken.None);
         var updated = await CategoryRepository.UpdateAsync(category,
             new Category(category.Id, category.User, "repository-category", "After"), CancellationToken.None);
@@ -37,7 +37,7 @@ public class CategoryRepositoryTests : UnitTestBase
     }
 
     [Test]
-    public async Task DetectCategoryNameConflictsAndRejectMissingOrWrongOwnerIds()
+    public async Task DetectCategoryNameConflictsAndRejectMissingIds()
     {
         // Arrange
         var owner = await UserRepository.GetByIdAsync(User.Id, CancellationToken.None);
@@ -46,19 +46,16 @@ public class CategoryRepositoryTests : UnitTestBase
 
         // Act
         var duplicateAdd = () => CategoryRepository.AddAsync(new Category(Guid.NewGuid(), owner, "CONFLICT-CATEGORY", ""));
-        // A failed save discards tracked entities, so the update loads its category again.
         var duplicateUpdate = async () => await CategoryRepository.UpdateAsync(
-            await CategoryRepository.GetByIdAsync(other.Id, User.Id, CancellationToken.None),
+            await CategoryRepository.GetByIdAsync(other.Id, CancellationToken.None),
             new Category(other.Id, owner, existing.Name, ""));
-        var missingId = () => CategoryRepository.GetByIdAsync(Guid.NewGuid(), User.Id, CancellationToken.None);
-        var wrongOwner = () => CategoryRepository.GetByIdAsync(existing.Id, Guid.NewGuid(), CancellationToken.None);
+        var missingId = () => CategoryRepository.GetByIdAsync(Guid.NewGuid(), CancellationToken.None);
         var missingName = await CategoryRepository.GetByNameAsync("missing-category", CancellationToken.None);
 
         // Assert
         await duplicateAdd.Should().ThrowAsync<NameConflictException>();
         await duplicateUpdate.Should().ThrowAsync<NameConflictException>();
         await missingId.Should().ThrowAsync<NotFoundException>();
-        await wrongOwner.Should().ThrowAsync<NotFoundException>();
         missingName.Should().BeNull();
     }
 
@@ -69,7 +66,7 @@ public class CategoryRepositoryTests : UnitTestBase
         var unused = await CategoryRepository.AddAsync(new Category(Guid.NewGuid(),
             await UserRepository.GetByIdAsync(User.Id, CancellationToken.None), "unused", ""));
         await CreateRecipeAsync(User.Id, "category-use-recipe", Category.Id, Ingredient.Id);
-        var used = await CategoryRepository.GetByIdAsync(Category.Id, User.Id, CancellationToken.None);
+        var used = await CategoryRepository.GetByIdAsync(Category.Id, CancellationToken.None);
 
         // Act
         var deleteUsed = () => CategoryRepository.DeleteAsync(used, CancellationToken.None);
@@ -78,7 +75,7 @@ public class CategoryRepositoryTests : UnitTestBase
         // Assert
         await deleteUsed.Should().ThrowAsync<RuleViolationException>()
             .WithMessage("*assigned to one or more recipes*");
-        (await CategoryRepository.GetByIdAsync(Category.Id, User.Id, CancellationToken.None)).Should().NotBeNull();
+        (await CategoryRepository.GetByIdAsync(Category.Id, CancellationToken.None)).Should().NotBeNull();
         (await CategoryRepository.GetByNameAsync("unused", CancellationToken.None)).Should().BeNull();
     }
 }

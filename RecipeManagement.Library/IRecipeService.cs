@@ -12,7 +12,7 @@ public interface IRecipeService
     /// <exception cref="ArgumentNullException"><paramref name="recipe"/> ist <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
     /// Rezeptdaten sind ungültig (siehe README, Abschnitt Eingabevalidierung), eine Zutat kommt mehrfach vor
-    /// oder eine Zutat beziehungsweise Kategorie fehlt oder gehört nicht zum Benutzer.
+    /// oder eine Zutat beziehungsweise Kategorie fehlt.
     /// </exception>
     /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.NameConflictException">Ein Rezept mit diesem Namen ist bereits vorhanden.</exception>
@@ -26,7 +26,7 @@ public interface IRecipeService
     /// <exception cref="ArgumentNullException"><paramref name="recipe"/> ist <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
     /// Rezeptdaten sind ungültig (siehe README, Abschnitt Eingabevalidierung), eine Zutat kommt mehrfach vor
-    /// oder eine Zutat beziehungsweise Kategorie fehlt oder gehört nicht zum Benutzer.
+    /// oder eine Zutat beziehungsweise Kategorie fehlt.
     /// </exception>
     /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto oder das eigene Rezept wurde nicht gefunden.</exception>
     /// <exception cref="Exceptions.NameConflictException">Ein Rezept mit diesem Namen ist bereits vorhanden.</exception>
@@ -66,16 +66,19 @@ public interface IRecipeService
     /// <exception cref="Exceptions.NotFoundException">Das anfragende Benutzerkonto wurde nicht gefunden.</exception>
     Task<RecipeDto?> GetByNameAsync(Guid userId, string name, CancellationToken token = default);
 
-    /// <summary>
-    /// Ruft die Rezepte ab, die der angegebenen Kategorie zugeordnet sind, sortiert nach Name. Da jede Kategorie genau
-    /// einem Benutzerkonto gehört, stammen alle Rezepte vom Eigentümer der Kategorie.
-    /// </summary>
+    /// <summary>Ruft die Rezepte des anfragenden oder des angegebenen Kontos ab, die einer Kategorie zugeordnet sind, sortiert nach Name.</summary>
     /// <param name="userId">ID des Benutzerkontos, das den Zugriff anfragt.</param>
     /// <param name="categoryId">ID der Kategorie, nach der gefiltert wird.</param>
+    /// <param name="ownerId">
+    /// Optionale ID des Kontos, dessen Rezepte abgerufen werden. Ohne Angabe wird das anfragende Benutzerkonto verwendet.
+    /// </param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <returns>Die passenden Rezepte oder eine leere Liste, wenn keine Rezepte der Kategorie zugeordnet sind.</returns>
-    /// <exception cref="Exceptions.NotFoundException">Das anfragende Benutzerkonto oder die Kategorie wurde nicht gefunden.</exception>
-    Task<IReadOnlyList<RecipeDto>> GetByCategoryAsync(Guid userId, Guid categoryId, CancellationToken token = default);
+    /// <exception cref="Exceptions.NotFoundException">
+    /// Das anfragende oder das angegebene Benutzerkonto oder die Kategorie wurde nicht gefunden.
+    /// </exception>
+    Task<IReadOnlyList<RecipeDto>> GetByCategoryAsync(Guid userId, Guid categoryId, Guid? ownerId = null,
+        CancellationToken token = default);
 
     /// <summary>Ruft die Rezepte des anfragenden oder des angegebenen Kontos ab, die eine Zutat enthalten, sortiert nach Name.</summary>
     /// <param name="userId">ID des Benutzerkontos, das den Zugriff anfragt.</param>

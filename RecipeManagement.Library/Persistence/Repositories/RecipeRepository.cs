@@ -41,9 +41,9 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
             .Include(r => r.User)
             .FirstOrDefaultAsync(r => r.Name == name, token);
 
-    public async Task<IReadOnlyList<Recipe>> GetByCategoryAsync(Guid categoryId, CancellationToken token = default) =>
+    public async Task<IReadOnlyList<Recipe>> GetByCategoryAsync(Guid ownerId, Guid categoryId, CancellationToken token = default) =>
         await ReadOnlyWithDetails()
-            .Where(r => r.Categories.Any(c => c.Id == categoryId))
+            .Where(r => r.User.Id == ownerId && r.Categories.Any(c => c.Id == categoryId))
             .OrderBy(r => r.Name)
             .ToListAsync(token);
 
@@ -85,7 +85,10 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
                 .ThenInclude(ri => ri.Ingredient)
             .Include(r => r.Categories);
 
-    // For lists that are only mapped to DTOs: nothing is changed afterwards, so the entities need not be tracked.
+    /// <summary>
+    /// Für Listen, die nur in DTOs umgewandelt werden: Da danach nichts geändert wird, müssen die Entitäten nicht
+    /// verfolgt werden.
+    /// </summary>
     private IQueryable<Recipe> ReadOnlyWithDetails() => WithDetails().AsNoTracking();
 
     private static string NameConflictMessage(string name) => $"A recipe named '{name}' already exists.";

@@ -10,13 +10,13 @@ internal interface ICategoryRepository
 
     Task DeleteAsync(Category category, CancellationToken token = default);
 
-    Task<Category> GetByIdAsync(Guid id, Guid userId, CancellationToken token = default);
+    Task<Category> GetByIdAsync(Guid id, CancellationToken token = default);
 
-    Task<ICollection<Category>> GetByIdsAsync(Guid userId, ICollection<Guid> ids, CancellationToken token = default);
+    Task<ICollection<Category>> GetByIdsAsync(ICollection<Guid> ids, CancellationToken token = default);
 
     Task<Category?> GetByNameAsync(string name, CancellationToken token = default);
 
-    Task<IReadOnlyList<Category>> GetAllAsync(Guid ownerId, CancellationToken token = default);
+    Task<IReadOnlyList<Category>> GetAllAsync(CancellationToken token = default);
 
     Task<bool> ExistsAsync(Guid id, CancellationToken token = default);
 }

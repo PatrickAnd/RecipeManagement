@@ -52,8 +52,10 @@ public class CategoryServiceTests : IntegrationTestBase
         var missingUpdate = () => Categories.UpdateAsync(owner.Id, Guid.NewGuid(),
             new CreateCategoryDto { Name = "Missing" });
         var missingGet = () => Categories.GetAsync(owner.Id, Guid.NewGuid());
-        var wrongOwnerGet = () => Categories.GetAsync(otherUser.Id, category.Id);
-        var byNameForOtherUser = () => Categories.GetByNameAsync(otherUser.Id, category.Name);
+        var getForOtherUser = await Categories.GetAsync(otherUser.Id, category.Id);
+        var byNameForOtherUser = await Categories.GetByNameAsync(otherUser.Id, category.Name);
+        var updateByOtherUser = () => Categories.UpdateAsync(otherUser.Id, category.Id, new CreateCategoryDto { Name = "Taken" });
+        var deleteByOtherUser = () => Categories.DeleteAsync(otherUser.Id, category.Id);
         var missingByName = await Categories.GetByNameAsync(owner.Id, "not-present");
 
         // Assert
@@ -63,8 +65,10 @@ public class CategoryServiceTests : IntegrationTestBase
         await conflictingUpdate.Should().ThrowAsync<NameConflictException>();
         await missingUpdate.Should().ThrowAsync<NotFoundException>();
         await missingGet.Should().ThrowAsync<NotFoundException>();
-        await wrongOwnerGet.Should().ThrowAsync<NotFoundException>();
-        await byNameForOtherUser.Should().ThrowAsync<AccessDeniedException>();
+        getForOtherUser.Should().BeEquivalentTo(category);
+        byNameForOtherUser.Should().BeEquivalentTo(category);
+        await updateByOtherUser.Should().ThrowAsync<AccessDeniedException>();
+        await deleteByOtherUser.Should().ThrowAsync<AccessDeniedException>();
         missingByName.Should().BeNull();
     }
 

@@ -107,8 +107,6 @@ while (true)
     }
 }
 
-// ---------------------------------------------------------------- Admin
-
 static async Task<bool> ShowAdminMenuAsync(LibraryApi api, Guid currentUserId)
 {
     while (true)
@@ -171,8 +169,6 @@ static async Task<bool> DeleteUserAsync(LibraryApi api, Guid currentUserId)
 
     return ownAccountDeleted;
 }
-
-// ---------------------------------------------------------------- Zutaten
 
 static async Task ShowIngredientMenuAsync(LibraryApi api, Guid userId)
 {
@@ -244,18 +240,16 @@ static async Task ViewIngredientByNameAsync(LibraryApi api, Guid userId)
     });
 }
 
-// ---------------------------------------------------------------- Kategorien
-
 static async Task ShowCategoryMenuAsync(LibraryApi api, Guid userId)
 {
     while (true)
     {
         Console.WriteLine();
         Console.WriteLine($"{OptionCreateCategory}. Kategorie hinzufügen");
-        Console.WriteLine($"{OptionViewCategories}. Eigene Kategorien anzeigen");
+        Console.WriteLine($"{OptionViewCategories}. Alle Kategorien anzeigen");
         Console.WriteLine($"{OptionViewCategoryByName}. Kategorie nach Namen anzeigen");
-        Console.WriteLine($"{OptionUpdateCategory}. Kategorie bearbeiten");
-        Console.WriteLine($"{OptionDeleteCategory}. Kategorie löschen");
+        Console.WriteLine($"{OptionUpdateCategory}. Selbst angelegte Kategorie bearbeiten");
+        Console.WriteLine($"{OptionDeleteCategory}. Selbst angelegte Kategorie löschen");
         Console.WriteLine($"{OptionBack}. Zurück zum Hauptmenü");
         Console.Write("Kategorienoption auswählen: ");
 
@@ -300,7 +294,7 @@ static async Task ViewCategoriesAsync(LibraryApi api, Guid userId) =>
     await RunAsync("Kategorien konnten nicht abgerufen werden", async () =>
     {
         var categories = await api.Categories.GetAllAsync(userId);
-        DisplayList(categories, "Es sind noch keine eigenen Kategorien vorhanden.", c => Describe(c.Name, c.Description));
+        DisplayList(categories, "Es sind noch keine Kategorien vorhanden.", c => Describe(c.Name, c.Description));
     });
 
 static async Task ViewCategoryByNameAsync(LibraryApi api, Guid userId)
@@ -350,8 +344,6 @@ static CreateCategoryDto ReadCategoryDetails()
 
     return new CreateCategoryDto { Name = name, Description = description };
 }
-
-// ---------------------------------------------------------------- Rezepte
 
 static async Task ShowRecipeMenuAsync(LibraryApi api, Guid userId)
 {
@@ -488,16 +480,16 @@ static async Task ViewAllRecipesAsync(LibraryApi api, Guid userId) =>
 static async Task ViewRecipesByCategoryAsync(LibraryApi api, Guid userId) =>
     await RunAsync("Rezepte konnten nicht abgerufen werden", async () =>
     {
-        var ownerId = await ChooseOwnerAsync(api, userId);
-        if (ownerId is null)
-            return;
-
-        var categories = await api.Categories.GetAllAsync(userId, ownerId);
+        var categories = await api.Categories.GetAllAsync(userId);
         var category = Choose(categories, "Kategorie", c => c.Name);
         if (category is null)
             return;
 
-        var recipes = await api.Recipes.GetByCategoryAsync(userId, category.Id);
+        var ownerId = await ChooseOwnerAsync(api, userId);
+        if (ownerId is null)
+            return;
+
+        var recipes = await api.Recipes.GetByCategoryAsync(userId, category.Id, ownerId);
         DisplayRecipes(recipes, "Für diese Kategorie wurden keine Rezepte gefunden.");
     });
 
@@ -642,8 +634,6 @@ static List<string> ReadLines(string label)
     }
 }
 
-// ---------------------------------------------------------------- Auswahl und Anzeige
-
 static T? Choose<T>(IReadOnlyList<T> items, string label, Func<T, string> describe) where T : class
 {
     if (items.Count == 0)
@@ -753,7 +743,6 @@ static string UnitName(UnitDto unit) => unit switch
     _ => throw new ArgumentOutOfRangeException(nameof(unit), unit, "Unbekannte Einheit.")
 };
 
-// Expected library errors are shown to the user; anything else is a bug and ends the program.
 static async Task RunAsync(string failureMessage, Func<Task> action)
 {
     try
