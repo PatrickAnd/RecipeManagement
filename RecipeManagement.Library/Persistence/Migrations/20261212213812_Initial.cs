@@ -7,43 +7,35 @@ namespace RecipeManagement.Library.Persistence.Migrations;
 /// <inheritdoc />
 public partial class Initial : Migration
 {
-    private const string IngredientsTable = "Ingredients";
-    private const string UsersTable = "Users";
-    private const string CategoriesTable = "Categories";
-    private const string RecipesTable = "Recipes";
-    private const string CategoryRecipeTable = "CategoryRecipe";
-    private const string RecipeIngredientTable = "RecipeIngredient";
-    private const string Collation = "NOCASE";
-
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.CreateTable(
-            name: IngredientsTable,
+            name: "Ingredients",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "TEXT", nullable: false),
-                Name = table.Column<string>(type: "TEXT", nullable: false, collation: Collation),
+                Name = table.Column<string>(type: "TEXT", nullable: false, collation: "NOCASE"),
                 Description = table.Column<string>(type: "TEXT", nullable: false)
             },
             constraints: table => table.PrimaryKey("PK_Ingredients", x => x.Id));
 
         migrationBuilder.CreateTable(
-            name: UsersTable,
+            name: "Users",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "TEXT", nullable: false),
-                Username = table.Column<string>(type: "TEXT", nullable: false, collation: Collation)
+                Username = table.Column<string>(type: "TEXT", nullable: false, collation: "NOCASE")
             },
             constraints: table => table.PrimaryKey("PK_Users", x => x.Id));
 
         migrationBuilder.CreateTable(
-            name: CategoriesTable,
+            name: "Categories",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "TEXT", nullable: false),
                 UserId = table.Column<Guid>(type: "TEXT", nullable: false),
-                Name = table.Column<string>(type: "TEXT", nullable: false, collation: Collation),
+                Name = table.Column<string>(type: "TEXT", nullable: false, collation: "NOCASE"),
                 Description = table.Column<string>(type: "TEXT", nullable: false)
             },
             constraints: table =>
@@ -52,18 +44,18 @@ public partial class Initial : Migration
                 table.ForeignKey(
                     name: "FK_Categories_Users_UserId",
                     column: x => x.UserId,
-                    principalTable: UsersTable,
+                    principalTable: "Users",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
-            name: RecipesTable,
+            name: "Recipes",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "TEXT", nullable: false),
                 UserId = table.Column<Guid>(type: "TEXT", nullable: false),
-                Name = table.Column<string>(type: "TEXT", nullable: false, collation: Collation),
+                Name = table.Column<string>(type: "TEXT", nullable: false, collation: "NOCASE"),
                 Description = table.Column<string>(type: "TEXT", nullable: false),
                 PreparationSteps = table.Column<string>(type: "TEXT", nullable: false)
             },
@@ -73,13 +65,13 @@ public partial class Initial : Migration
                 table.ForeignKey(
                     name: "FK_Recipes_Users_UserId",
                     column: x => x.UserId,
-                    principalTable: UsersTable,
+                    principalTable: "Users",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
-            name: CategoryRecipeTable,
+            name: "CategoryRecipe",
             columns: table => new
             {
                 CategoriesId = table.Column<Guid>(type: "TEXT", nullable: false),
@@ -91,19 +83,19 @@ public partial class Initial : Migration
                 table.ForeignKey(
                     name: "FK_CategoryRecipe_Categories_CategoriesId",
                     column: x => x.CategoriesId,
-                    principalTable: CategoriesTable,
+                    principalTable: "Categories",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
                     name: "FK_CategoryRecipe_Recipes_RecipeId",
                     column: x => x.RecipeId,
-                    principalTable: RecipesTable,
+                    principalTable: "Recipes",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateTable(
-            name: RecipeIngredientTable,
+            name: "RecipeIngredient",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "TEXT", nullable: false),
@@ -118,63 +110,63 @@ public partial class Initial : Migration
                 table.ForeignKey(
                     name: "FK_RecipeIngredient_Ingredients_IngredientId",
                     column: x => x.IngredientId,
-                    principalTable: IngredientsTable,
+                    principalTable: "Ingredients",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
                     name: "FK_RecipeIngredient_Recipes_RecipeId",
                     column: x => x.RecipeId,
-                    principalTable: RecipesTable,
+                    principalTable: "Recipes",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
             });
 
         migrationBuilder.CreateIndex(
             name: "IX_Categories_Name",
-            table: CategoriesTable,
+            table: "Categories",
             column: "Name",
             unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_Categories_UserId",
-            table: CategoriesTable,
+            table: "Categories",
             column: "UserId");
 
         migrationBuilder.CreateIndex(
             name: "IX_CategoryRecipe_RecipeId",
-            table: CategoryRecipeTable,
+            table: "CategoryRecipe",
             column: "RecipeId");
 
         migrationBuilder.CreateIndex(
             name: "IX_Ingredients_Name",
-            table: IngredientsTable,
+            table: "Ingredients",
             column: "Name",
             unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_RecipeIngredient_IngredientId",
-            table: RecipeIngredientTable,
+            table: "RecipeIngredient",
             column: "IngredientId");
 
         migrationBuilder.CreateIndex(
             name: "IX_RecipeIngredient_RecipeId",
-            table: RecipeIngredientTable,
+            table: "RecipeIngredient",
             column: "RecipeId");
 
         migrationBuilder.CreateIndex(
             name: "IX_Recipes_Name",
-            table: RecipesTable,
+            table: "Recipes",
             column: "Name",
             unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_Recipes_UserId",
-            table: RecipesTable,
+            table: "Recipes",
             column: "UserId");
 
         migrationBuilder.CreateIndex(
             name: "IX_Users_Username",
-            table: UsersTable,
+            table: "Users",
             column: "Username",
             unique: true);
     }
@@ -182,16 +174,16 @@ public partial class Initial : Migration
     /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.DropTable(name: CategoryRecipeTable);
+        migrationBuilder.DropTable(name: "CategoryRecipe");
 
-        migrationBuilder.DropTable(name: RecipeIngredientTable);
+        migrationBuilder.DropTable(name: "RecipeIngredient");
 
-        migrationBuilder.DropTable(name: CategoriesTable);
+        migrationBuilder.DropTable(name: "Categories");
 
-        migrationBuilder.DropTable(name: IngredientsTable);
+        migrationBuilder.DropTable(name: "Ingredients");
 
-        migrationBuilder.DropTable(name: RecipesTable);
+        migrationBuilder.DropTable(name: "Recipes");
 
-        migrationBuilder.DropTable(name: UsersTable);
+        migrationBuilder.DropTable(name: "Users");
     }
 }

@@ -7,13 +7,11 @@ namespace RecipeManagement.Library.Persistence.Migrations;
 /// <inheritdoc />
 public partial class RecipeFavorites : Migration
 {
-    private const string TableName = "FavoriteRecipes";
-
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.CreateTable(
-            name: TableName,
+            name: "FavoriteRecipes",
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "TEXT", nullable: false),
@@ -39,16 +37,16 @@ public partial class RecipeFavorites : Migration
 
         migrationBuilder.CreateIndex(
             name: "IX_FavoriteRecipes_RecipeId",
-            table: TableName,
+            table: "FavoriteRecipes",
             column: "RecipeId");
 
         migrationBuilder.CreateIndex(
             name: "IX_FavoriteRecipes_UserId_RecipeId",
-            table: TableName,
+            table: "FavoriteRecipes",
             columns: ["UserId", "RecipeId"],
             unique: true);
     }
 
     /// <inheritdoc />
-    protected override void Down(MigrationBuilder migrationBuilder) => migrationBuilder.DropTable(name: TableName);
+    protected override void Down(MigrationBuilder migrationBuilder) => migrationBuilder.DropTable(name: "FavoriteRecipes");
 }

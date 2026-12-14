@@ -7,35 +7,30 @@ namespace RecipeManagement.Library.Persistence.Migrations;
 /// <inheritdoc />
 public partial class RestrictCategoryDeletion : Migration
 {
-    private const string CategoryRecipeTable = "CategoryRecipe";
-    private const string RecipeIngredientTable = "RecipeIngredient";
-    private const string CategoryTable = "Categories";
-    private const string IngredientsTable = "Ingredients";
-
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.DropForeignKey(
             name: "FK_CategoryRecipe_Categories_CategoriesId",
-            table: CategoryRecipeTable);
+            table: "CategoryRecipe");
 
         migrationBuilder.DropForeignKey(
             name: "FK_RecipeIngredient_Ingredients_IngredientId",
-            table: RecipeIngredientTable);
+            table: "RecipeIngredient");
 
         migrationBuilder.AddForeignKey(
             name: "FK_CategoryRecipe_Categories_CategoriesId",
-            table: CategoryRecipeTable,
+            table: "CategoryRecipe",
             column: "CategoriesId",
-            principalTable: CategoryTable,
+            principalTable: "Categories",
             principalColumn: "Id",
             onDelete: ReferentialAction.Restrict);
 
         migrationBuilder.AddForeignKey(
             name: "FK_RecipeIngredient_Ingredients_IngredientId",
-            table: RecipeIngredientTable,
+            table: "RecipeIngredient",
             column: "IngredientId",
-            principalTable: IngredientsTable,
+            principalTable: "Ingredients",
             principalColumn: "Id",
             onDelete: ReferentialAction.Restrict);
     }
@@ -45,25 +40,25 @@ public partial class RestrictCategoryDeletion : Migration
     {
         migrationBuilder.DropForeignKey(
             name: "FK_CategoryRecipe_Categories_CategoriesId",
-            table: CategoryRecipeTable);
+            table: "CategoryRecipe");
 
         migrationBuilder.DropForeignKey(
             name: "FK_RecipeIngredient_Ingredients_IngredientId",
-            table: RecipeIngredientTable);
+            table: "RecipeIngredient");
 
         migrationBuilder.AddForeignKey(
             name: "FK_CategoryRecipe_Categories_CategoriesId",
-            table: CategoryRecipeTable,
+            table: "CategoryRecipe",
             column: "CategoriesId",
-            principalTable: CategoryTable,
+            principalTable: "Categories",
             principalColumn: "Id",
             onDelete: ReferentialAction.Cascade);
 
         migrationBuilder.AddForeignKey(
             name: "FK_RecipeIngredient_Ingredients_IngredientId",
-            table: RecipeIngredientTable,
+            table: "RecipeIngredient",
             column: "IngredientId",
-            principalTable: IngredientsTable,
+            principalTable: "Ingredients",
             principalColumn: "Id",
             onDelete: ReferentialAction.Cascade);
     }
