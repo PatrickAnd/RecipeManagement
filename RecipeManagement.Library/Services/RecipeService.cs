@@ -117,6 +117,11 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         return recipe;
     }
 
+    /// <summary>
+    /// Lädt Konto, Kategorien und Zutaten und erstellt daraus das Rezept. Doppelte Kategorie-IDs werden
+    /// zusammengeführt, daher der Vergleich mit den eindeutigen IDs; doppelte Zutaten hat der Validator bereits
+    /// abgelehnt. Fehlende Kategorien oder Zutaten sind ein Eingabefehler (<see cref="ArgumentException"/>).
+    /// </summary>
     private async Task<Recipe> BuildRecipeAsync(AuthenticatedUser user, CreateRecipeDto recipe, Guid? id = null,
         CancellationToken token = default)
     {

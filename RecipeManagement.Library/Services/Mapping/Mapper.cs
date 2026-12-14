@@ -5,6 +5,10 @@ namespace RecipeManagement.Library.Services.Mapping;
 
 internal static class Mapper
 {
+    /// <summary>
+    /// Ohne <paramref name="id"/> bleibt die ID leer, und EF Core erzeugt sie beim Anlegen; beim Aktualisieren wird die
+    /// vorhandene ID übernommen.
+    /// </summary>
     public static Recipe ToDomain(CreateRecipeDto dto, User user, IReadOnlyList<Category> categories,
         IReadOnlyList<Ingredient> ingredients, Guid? id = null) =>
         new(id ?? default,
@@ -32,6 +36,10 @@ internal static class Mapper
 
     public static Ingredient ToDomain(CreateIngredientDto dto) => new(dto.Name, dto.Description);
 
+    /// <summary>
+    /// Ohne <paramref name="id"/> bleibt die ID leer, und EF Core erzeugt sie beim Anlegen; beim Aktualisieren wird die
+    /// vorhandene ID übernommen.
+    /// </summary>
     public static Category ToDomain(CreateCategoryDto dto, User user, Guid? id = null) =>
         new(id ?? default, user, dto.Name, dto.Description);
 

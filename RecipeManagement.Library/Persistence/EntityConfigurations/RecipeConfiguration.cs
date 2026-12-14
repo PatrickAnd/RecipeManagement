@@ -6,6 +6,11 @@ namespace RecipeManagement.Library.Persistence.EntityConfigurations;
 
 internal sealed class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
 {
+    /// <summary>
+    /// Zubereitungsschritte liegen als JSON-Liste in einer Spalte, damit ihre Reihenfolge erhalten bleibt. Eine
+    /// verwendete Kategorie kann nicht gelöscht werden (<c>Restrict</c>); das Löschen eines Rezepts entfernt seine
+    /// Kategoriezuordnungen (<c>Cascade</c>).
+    /// </summary>
     public void Configure(EntityTypeBuilder<Recipe> builder)
     {
         builder.Property(r => r.Id)

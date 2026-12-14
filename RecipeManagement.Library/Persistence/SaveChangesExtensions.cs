@@ -10,10 +10,17 @@ internal static class SaveChangesExtensions
     private const int SqliteForeignKeyConstraintFailed = 787;
 
     /// <summary>
-    /// ON DELETE RESTRICT wird wie ein Trigger durchgesetzt, daher meldet SQLite den Versto� mit dem Trigger-Fehlercode.
+    /// ON DELETE RESTRICT wird wie ein Trigger durchgesetzt, daher meldet SQLite den Verstoß mit dem
+    /// Trigger-Fehlercode.
     /// </summary>
     private const int SqliteRestrictConstraintFailed = 1811;
 
+    /// <summary>
+    /// Speichert und übersetzt Verstöße gegen Datenbankregeln: einen eindeutigen Index in
+    /// <see cref="NameConflictException"/>, einen Fremdschlüssel in <see cref="RuleViolationException"/>. Fehlt die
+    /// passende Meldung, wird der Fehler weitergeworfen. Nach einem Fehler wird der Change Tracker geleert, damit
+    /// spätere Speichervorgänge im selben Scope die fehlgeschlagene Änderung nicht wiederholen.
+    /// </summary>
     internal static async Task SaveChangesOrTranslateAsync(this DbContext context, CancellationToken token,
         string? nameConflictMessage = null, string? inUseMessage = null)
     {

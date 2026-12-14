@@ -20,6 +20,7 @@ internal class Category
 
     public string Description { get; private set; } = string.Empty;
 
+    /// <summary>Übernimmt Name und Beschreibung einer vom Service erstellten, nicht verfolgten Kopie.</summary>
     public void UpdateFrom(Category updatedCategory)
     {
         Name = updatedCategory.Name;

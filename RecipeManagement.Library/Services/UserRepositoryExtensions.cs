@@ -17,6 +17,10 @@ internal static class UserRepositoryExtensions
         return await users.GetByIdAsync(user.Id, token);
     }
 
+    /// <summary>
+    /// Gibt die ID des Kontos zurück, dessen Rezepte gelesen werden; ohne <paramref name="ownerId"/> das eigene. Ein
+    /// unbekanntes Konto führt zu <see cref="Exceptions.NotFoundException"/>.
+    /// </summary>
     public static async Task<Guid> ResolveOwnerIdAsync(this IUserRepository users, AuthenticatedUser user, Guid? ownerId,
         CancellationToken token)
     {

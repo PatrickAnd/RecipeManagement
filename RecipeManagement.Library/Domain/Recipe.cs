@@ -31,6 +31,10 @@ internal class Recipe
 
     public ICollection<Category> Categories { get; private set; } = [];
 
+    /// <summary>
+    /// Übernimmt die Werte einer vom Service erstellten, nicht verfolgten Kopie. Zutaten und Kategorien werden in den
+    /// vorhandenen, von EF Core verfolgten Collections ersetzt; entfernte Einträge löscht EF Core beim Speichern.
+    /// </summary>
     public void UpdateFrom(Recipe updatedRecipe)
     {
         Name = updatedRecipe.Name;

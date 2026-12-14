@@ -52,6 +52,7 @@ internal sealed class ConsolePrompt
         }
     }
 
+    /// <summary>Liest eine Zahl im Format der aktuellen Kultur, auf deutschen Systemen also <c>2,5</c>.</summary>
     public decimal? ReadDecimal(string label) =>
         decimal.TryParse(ReadLine(label), NumberStyles.Number, CultureInfo.CurrentCulture, out var value) ? value : null;
 
@@ -87,6 +88,10 @@ internal sealed class ConsolePrompt
         return null;
     }
 
+    /// <summary>
+    /// Liest mehrere Nummern. Eine leere Eingabe ergibt eine leere Liste, eine ungültige Nummer <see langword="null"/>.
+    /// Ob genug ausgewählt wurde, prüft die Bibliothek.
+    /// </summary>
     public List<T>? ChooseMany<T>(IReadOnlyList<T> items, string label, Func<T, string> describe)
     {
         WriteLine($"{label}:");
