@@ -11,11 +11,11 @@ internal class RecipeIngredient
         Unit = unit;
     }
 
-    public Guid Id { get; init; }
+    public Guid Id { get; private set; }
 
-    public Ingredient Ingredient { get; init; } = null!;
+    public Ingredient Ingredient { get; private set; } = null!;
 
-    public decimal Quantity { get; init; }
+    public decimal Quantity { get; private set; }
 
-    public Unit Unit { get; init; }
+    public Unit Unit { get; private set; }
 }

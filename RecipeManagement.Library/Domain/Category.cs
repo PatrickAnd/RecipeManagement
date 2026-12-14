@@ -12,9 +12,9 @@ internal class Category
         Description = description;
     }
 
-    public Guid Id { get; init; }
+    public Guid Id { get; private set; }
 
-    public User User { get; init; } = null!;
+    public User User { get; private set; } = null!;
 
     public string Name { get; private set; } = string.Empty;
 

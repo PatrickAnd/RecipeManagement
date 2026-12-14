@@ -10,13 +10,13 @@ internal class RecipeFavorite
         Recipe = recipe;
     }
 
-    public Guid Id { get; init; }
+    public Guid Id { get; private set; }
 
-    public Guid UserId { get; init; }
+    public Guid UserId { get; private set; }
 
-    public User User { get; init; } = null!;
+    public User User { get; private set; } = null!;
 
-    public Guid RecipeId { get; init; }
+    public Guid RecipeId { get; private set; }
 
-    public Recipe Recipe { get; init; } = null!;
+    public Recipe Recipe { get; private set; } = null!;
 }
