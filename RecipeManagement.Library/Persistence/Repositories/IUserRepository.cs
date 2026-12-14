@@ -10,5 +10,7 @@ internal interface IUserRepository
 
     Task<User> GetByUsernameAsync(string username, CancellationToken token);
 
+    Task<IReadOnlyList<User>> GetAllAsync(CancellationToken token);
+
     Task DeleteAsync(User user, CancellationToken token);
 }

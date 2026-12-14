@@ -17,11 +17,10 @@ internal class UserService(IUserRepository repository, IUsernameValidator userna
     }
 
     /// <inheritdoc />
-    public async Task DeleteAsync(Guid userId, string username, CancellationToken token = default)
+    public async Task DeleteAsync(Guid userId, Guid targetUserId, CancellationToken token = default)
     {
-        var targetUsername = TextRules.Lookup(username, nameof(username));
         await repository.GetByIdAsync(userId, token);
-        var user = await repository.GetByUsernameAsync(targetUsername, token);
+        var user = await repository.GetByIdAsync(targetUserId, token);
         if (user.IsSystemAccount)
             throw new RuleViolationException("Cannot delete system account.");
 
@@ -33,6 +32,14 @@ internal class UserService(IUserRepository repository, IUsernameValidator userna
     {
         var user = await repository.GetByIdAsync(id, token);
         return Mapper.ToDto(user);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<UserDto>> GetAllAsync(Guid userId, CancellationToken token = default)
+    {
+        await repository.GetByIdAsync(userId, token);
+        var users = await repository.GetAllAsync(token);
+        return [.. users.Select(Mapper.ToDto)];
     }
 
     /// <inheritdoc />

@@ -53,4 +53,13 @@ public interface ICategoryService
     /// <exception cref="ArgumentNullException"><paramref name="name"/> ist <see langword="null"/>.</exception>
     /// <exception cref="Exceptions.AccessDeniedException">Eine Kategorie mit diesem Namen existiert, gehört aber einem anderen Benutzer.</exception>
     Task<CategoryDto?> GetByNameAsync(Guid userId, string name, CancellationToken token = default);
+
+    /// <summary>Ruft alle Kategorien des anfragenden oder des angegebenen Benutzerkontos ab, sortiert nach Name.</summary>
+    /// <param name="userId">ID des Benutzerkontos, das den Zugriff anfragt.</param>
+    /// <param name="ownerId">
+    /// Optionale ID des Kontos, dessen Kategorien abgerufen werden. Ohne Angabe wird das anfragende Benutzerkonto verwendet.
+    /// </param>
+    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
+    /// <exception cref="Exceptions.NotFoundException">Das anfragende oder das angegebene Benutzerkonto wurde nicht gefunden.</exception>
+    Task<IReadOnlyList<CategoryDto>> GetAllAsync(Guid userId, Guid? ownerId = null, CancellationToken token = default);
 }

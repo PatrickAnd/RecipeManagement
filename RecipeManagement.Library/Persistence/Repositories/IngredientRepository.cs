@@ -18,4 +18,10 @@ internal class IngredientRepository(RecipeDbContext context) : IIngredientReposi
 
     public async Task<Ingredient?> GetByNameAsync(string name, CancellationToken token = default) =>
         await context.Ingredients.FirstOrDefaultAsync(i => i.Name == name, token);
+
+    public async Task<IReadOnlyList<Ingredient>> GetAllAsync(CancellationToken token = default) =>
+        await context.Ingredients.AsNoTracking().OrderBy(i => i.Name).ToListAsync(token);
+
+    public async Task<bool> ExistsAsync(Guid id, CancellationToken token = default) =>
+        await context.Ingredients.AnyAsync(i => i.Id == id, token);
 }

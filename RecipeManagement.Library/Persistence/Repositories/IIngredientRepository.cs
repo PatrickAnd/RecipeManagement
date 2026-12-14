@@ -9,4 +9,8 @@ internal interface IIngredientRepository
     Task<ICollection<Ingredient>> GetByIdsAsync(ICollection<Guid> ids, CancellationToken token = default);
 
     Task<Ingredient?> GetByNameAsync(string name, CancellationToken token = default);
+
+    Task<IReadOnlyList<Ingredient>> GetAllAsync(CancellationToken token = default);
+
+    Task<bool> ExistsAsync(Guid id, CancellationToken token = default);
 }

@@ -47,28 +47,18 @@ public class InputNormalizationTests : UnitTestBase
     {
         // Arrange
         var recipe = await CreateRecipeAsync(User.Id, "lookup-soup", Category.Id, Ingredient.Id);
-        var reader = await Users.CreateAsync("whitespace-reader");
 
         // Act
         var recipeByName = await Recipes.GetByNameAsync(User.Id, " lookup-soup ");
         var categoryByName = await Categories.GetByNameAsync(User.Id, $" {Category.Name} ");
         var ingredientByName = await Ingredients.GetByNameAsync(User.Id, $" {Ingredient.Name} ");
         var userByName = await Users.GetByUsernameAsync($" {User.Username} ");
-        var byCategory = await Recipes.GetByCategoryAsync(User.Id, $" {Category.Name} ");
-        var byIngredient = await Recipes.GetByIngredientAsync(User.Id, $" {Ingredient.Name} ");
-        var byOwner = await Recipes.GetAllAsync(reader.Id, $" {User.Username} ");
-        await Recipes.FavoriteRecipeAsync(reader.Id, " lookup-soup ");
-        var favorites = await Recipes.GetFavoriteRecipesAsync(reader.Id);
 
         // Assert
         recipeByName!.Id.Should().Be(recipe.Id);
         categoryByName!.Id.Should().Be(Category.Id);
         ingredientByName!.Id.Should().Be(Ingredient.Id);
         userByName.Id.Should().Be(User.Id);
-        byCategory.Should().ContainSingle(item => item.Id == recipe.Id);
-        byIngredient.Should().ContainSingle(item => item.Id == recipe.Id);
-        byOwner.Should().ContainSingle(item => item.Id == recipe.Id);
-        favorites.Should().ContainSingle(item => item.Id == recipe.Id);
     }
 
     [Test]

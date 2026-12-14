@@ -57,6 +57,14 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
         return Mapper.ToDto(category);
     }
 
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<CategoryDto>> GetAllAsync(Guid userId, Guid? ownerId = null, CancellationToken token = default)
+    {
+        var categoryOwnerId = await userRepo.ResolveOwnerIdAsync(userId, ownerId, token);
+        var categories = await categoryRepo.GetAllAsync(categoryOwnerId, token);
+        return [.. categories.Select(Mapper.ToDto)];
+    }
+
     private async Task<Category> MapToDomainAsync(Guid userId, CreateCategoryDto dto, Guid? id = null,
         CancellationToken token = default)
     {

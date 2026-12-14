@@ -20,6 +20,11 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
         return existingRecipe;
     }
 
+    public async Task<Recipe> GetByIdAsync(Guid id, CancellationToken token = default) =>
+        await WithDetails()
+            .FirstOrDefaultAsync(r => r.Id == id, token)
+            ?? throw new NotFoundException($"Recipe '{id}' was not found.");
+
     public async Task<Recipe> GetByIdAsync(Guid id, Guid userId, CancellationToken token = default) =>
         await WithDetails()
             .FirstOrDefaultAsync(r => r.Id == id && r.User.Id == userId, token)
@@ -36,15 +41,15 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
             .Include(r => r.User)
             .FirstOrDefaultAsync(r => r.Name == name, token);
 
-    public async Task<IReadOnlyList<Recipe>> GetByCategoryAsync(Guid userId, Category category, CancellationToken token = default) =>
+    public async Task<IReadOnlyList<Recipe>> GetByCategoryAsync(Guid categoryId, CancellationToken token = default) =>
         await ReadOnlyWithDetails()
-            .Where(r => r.User.Id == userId && r.Categories.Contains(category))
+            .Where(r => r.Categories.Any(c => c.Id == categoryId))
             .OrderBy(r => r.Name)
             .ToListAsync(token);
 
-    public async Task<IReadOnlyList<Recipe>> GetByIngredientAsync(Guid userId, Ingredient ingredient, CancellationToken token = default) =>
+    public async Task<IReadOnlyList<Recipe>> GetByIngredientAsync(Guid ownerId, Guid ingredientId, CancellationToken token = default) =>
         await ReadOnlyWithDetails()
-            .Where(r => r.User.Id == userId && r.RecipeIngredients.Any(ri => ri.Ingredient == ingredient))
+            .Where(r => r.User.Id == ownerId && r.RecipeIngredients.Any(ri => ri.Ingredient.Id == ingredientId))
             .OrderBy(r => r.Name)
             .ToListAsync(token);
 
@@ -54,20 +59,18 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
         await context.SaveChangesAsync(token);
     }
 
-    public async Task ToggleFavorite(Recipe recipe, User user, CancellationToken token = default)
+    public async Task<bool> ToggleFavoriteAsync(Recipe recipe, User user, CancellationToken token = default)
     {
         var favorite = await context.FavoriteRecipes
             .FirstOrDefaultAsync(f => f.User == user && f.Recipe == recipe, token);
 
         if (favorite == null)
-        {
-            var newFavorite = new RecipeFavorite(user, recipe);
-            context.FavoriteRecipes.Add(newFavorite);
-        }
+            context.FavoriteRecipes.Add(new RecipeFavorite(user, recipe));
         else
             context.FavoriteRecipes.Remove(favorite);
 
         await context.SaveChangesAsync(token);
+        return favorite == null;
     }
 
     public async Task<IReadOnlyList<Recipe>> GetFavoriteRecipesAsync(User user, CancellationToken token = default) =>

@@ -31,4 +31,12 @@ public interface IIngredientService
     /// <exception cref="ArgumentNullException"><paramref name="name"/> ist <see langword="null"/>.</exception>
     /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
     Task<IngredientDto?> GetByNameAsync(Guid userId, string name, CancellationToken token = default);
+
+    /// <summary>
+    /// Ruft die globale Zutatenliste ab, sortiert nach Name. Die Benutzer-ID wird ausschließlich zur Prüfung eines gültigen Kontos benötigt.
+    /// </summary>
+    /// <param name="userId">ID eines vorhandenen Benutzerkontos.</param>
+    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
+    /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
+    Task<IReadOnlyList<IngredientDto>> GetAllAsync(Guid userId, CancellationToken token = default);
 }

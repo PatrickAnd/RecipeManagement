@@ -57,10 +57,11 @@ public class UserServiceTests : UnitTestBase
         // Act
         var byId = await Users.GetAsync(user.Id);
         var byName = await Users.GetByUsernameAsync(user.Username);
-        await Users.DeleteAsync(User.Id, user.Username);
+        await Users.DeleteAsync(User.Id, user.Id);
         var missingUser = () => Users.GetAsync(user.Id);
-        var protectedDelete = () => Users.DeleteAsync(User.Id, systemUser.Username);
-        var missingRequester = () => Users.DeleteAsync(Guid.NewGuid(), user.Username);
+        var protectedDelete = () => Users.DeleteAsync(User.Id, systemUser.Id);
+        var missingRequester = () => Users.DeleteAsync(Guid.NewGuid(), user.Id);
+        var missingTarget = () => Users.DeleteAsync(User.Id, Guid.NewGuid());
 
         // Assert
         byId.Should().BeEquivalentTo(user);
@@ -68,6 +69,7 @@ public class UserServiceTests : UnitTestBase
         await missingUser.Should().ThrowAsync<NotFoundException>();
         await protectedDelete.Should().ThrowAsync<RuleViolationException>();
         await missingRequester.Should().ThrowAsync<NotFoundException>();
+        await missingTarget.Should().ThrowAsync<NotFoundException>();
         (await Users.GetAsync(User.Id)).Username.Should().Be(User.Username);
     }
 }

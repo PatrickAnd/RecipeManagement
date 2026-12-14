@@ -22,6 +22,9 @@ internal class UserRepository(RecipeDbContext context) : IUserRepository
         await context.Users.FirstOrDefaultAsync(u => u.Username == username, token)
             ?? throw new NotFoundException($"User '{username}' was not found.");
 
+    public async Task<IReadOnlyList<User>> GetAllAsync(CancellationToken token = default) =>
+        await context.Users.AsNoTracking().OrderBy(u => u.Username).ToListAsync(token);
+
     public async Task DeleteAsync(User user, CancellationToken token = default)
     {
         context.Users.Remove(user);

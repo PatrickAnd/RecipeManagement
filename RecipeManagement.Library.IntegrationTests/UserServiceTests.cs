@@ -16,7 +16,7 @@ public class UserServiceTests : IntegrationTestBase
         // Act
         var byId = await Users.GetAsync(user.Id);
         var byUsername = await Users.GetByUsernameAsync(user.Username);
-        await Users.DeleteAsync(user.Id, user.Username);
+        await Users.DeleteAsync(user.Id, user.Id);
         var missingUser = () => Users.GetAsync(user.Id);
 
         // Assert
@@ -35,9 +35,9 @@ public class UserServiceTests : IntegrationTestBase
         // Act
         var blankUsername = () => Users.CreateAsync(" ");
         var duplicateUsername = () => Users.CreateAsync("EXISTING-USER");
-        var missingRequester = () => Users.DeleteAsync(Guid.NewGuid(), existing.Username);
-        var missingTarget = () => Users.DeleteAsync(existing.Id, "missing-user");
-        var protectedAccount = () => Users.DeleteAsync(existing.Id, admin.Username);
+        var missingRequester = () => Users.DeleteAsync(Guid.NewGuid(), existing.Id);
+        var missingTarget = () => Users.DeleteAsync(existing.Id, Guid.NewGuid());
+        var protectedAccount = () => Users.DeleteAsync(existing.Id, admin.Id);
 
         // Assert
         await blankUsername.Should().ThrowAsync<ArgumentException>();

@@ -31,6 +31,15 @@ internal class CategoryRepository(RecipeDbContext context) : ICategoryRepository
     public async Task<Category?> GetByNameAsync(string name, CancellationToken token = default) =>
         await context.Categories.Include(r => r.User).FirstOrDefaultAsync(c => c.Name == name, token);
 
+    public async Task<IReadOnlyList<Category>> GetAllAsync(Guid ownerId, CancellationToken token = default) =>
+        await context.Categories.AsNoTracking()
+            .Where(c => c.User.Id == ownerId)
+            .OrderBy(c => c.Name)
+            .ToListAsync(token);
+
+    public async Task<bool> ExistsAsync(Guid id, CancellationToken token = default) =>
+        await context.Categories.AnyAsync(c => c.Id == id, token);
+
     public async Task DeleteAsync(Category category, CancellationToken token = default)
     {
         // The check gives the normal case a clear error, because EF rejects the delete itself when the category's
