@@ -76,7 +76,7 @@ var kuchenRezepte = await recipes.GetByCategoryAsync(anna, kuchen.Id);
 |---|---|
 | `RecipeManagement.Library` | Die Bibliothek: gesamte fachliche Logik, Validierung, Anmeldung und Speicherung |
 | `RecipeManagement.Console` | Demoanwendung; nutzt ausschließlich die öffentliche API und enthält keine fachliche Logik |
-| `RecipeManagement.Library.Tests` | Unit-Tests der Services, Validatoren, Domänenobjekte und Repositories gegen eine SQLite-In-Memory-Datenbank |
+| `RecipeManagement.Library.Tests` | Unit-Tests der Services, Validatoren und Hilfsklassen gegen eine SQLite-In-Memory-Datenbank |
 | `RecipeManagement.Library.IntegrationTests` | Tests, die die Bibliothek wie ein Anwender über `AddRecipeManagement` und die Serviceschnittstellen verwenden |
 
 Die Schichten der Bibliothek bauen so aufeinander auf:
@@ -111,7 +111,7 @@ Die Konsole folgt demselben Prinzip: `Program.cs` ist die Composition Root, jede
 
 ## Tests und Codequalität
 
-- **Unit-Tests** (`RecipeManagement.Library.Tests`) prüfen Services, Validatoren, Domänenobjekte, Repositories und den Passwort-Hasher. Jeder Test erhält eine eigene SQLite-In-Memory-Datenbank mit den echten Migrationen, damit auch eindeutige Indizes und Fremdschlüssel mitgeprüft werden. Interne Klassen sind über `InternalsVisibleTo` erreichbar.
+- **Unit-Tests** (`RecipeManagement.Library.Tests`) prüfen die Services, Validatoren und Hilfsklassen wie Passwort-Hasher, Mapping und Datenbankinitialisierung. Die Services laufen dabei gegen die echten Repositories und eine eigene SQLite-In-Memory-Datenbank mit den echten Migrationen, damit auch eindeutige Indizes und Fremdschlüssel mitgeprüft werden. Interne Klassen sind über `InternalsVisibleTo` erreichbar.
 - **Integrationstests** (`RecipeManagement.Library.IntegrationTests`) spielen über die öffentliche API ganze Abläufe aus Sicht eines Hosts durch, etwa Ersteinrichtung, Teilen zwischen Benutzern oder einen Neustart.
 - Die Tests verwenden NUnit 4 und FluentAssertions und folgen dem Muster Arrange/Act/Assert. `dotnet test` führt beide Projekte aus.
 - Alle Projekte nutzen Nullable Reference Types. Die öffentliche API ist auf Deutsch dokumentiert.

@@ -51,7 +51,7 @@ Alle Vorgänge bezeichnen Benutzer, Rezepte, Kategorien und Zutaten über ihre I
 
 ### `IUserService`
 
-Jedes Konto hat einen Benutzernamen und ein Passwort. Gespeichert wird nur ein gesalzener Hash, nie das Passwort selbst. `AuthenticateAsync` prüft Benutzername und Passwort und liefert ein `AuthenticatedUser`. Diesen Anmeldenachweis erwarten alle Vorgänge eines angemeldeten Kontos statt einer Benutzer-ID. Er hat keinen öffentlichen Konstruktor, nur die Bibliothek erzeugt ihn. Wer lediglich eine ID kennt, etwa aus `GetAllAsync`, kann damit nicht im Namen dieses Kontos handeln. Neue Konten legt ein angemeldeter Benutzer an; das erste Konto ist `admin` aus der Ersteinrichtung. Rezepte und Kategorien gehören jeweils dem Konto, das sie angelegt hat.
+Jedes Konto hat einen Benutzernamen und ein Passwort. Gespeichert wird nur ein gesalzener Hash, nie das Passwort selbst. `AuthenticateAsync` prüft Benutzername und Passwort und liefert ein `AuthenticatedUser`. Diesen Anmeldenachweis erwarten alle Vorgänge eines angemeldeten Kontos statt einer Benutzer-ID. Er hat keinen öffentlichen Konstruktor, nur die Bibliothek erzeugt ihn. Wer lediglich eine ID kennt, etwa aus `GetAllAsync`, kann damit nicht im Namen dieses Kontos handeln. Neue Konten legt ein angemeldeter Benutzer an; das erste Konto ist `admin` aus der Ersteinrichtung. Rezepte und Kategorien gehören jeweils dem Konto, das sie angelegt hat; `RecipeDto.Owner` und `CategoryDto.Owner` nennen es.
 
 | Methode | Zweck und Ergebnis |
 |---|---|
@@ -76,7 +76,8 @@ Erstellt und verwaltet Rezepte eines Benutzers. Beim Anlegen, Ändern und Lösch
 | `DeleteAsync(AuthenticatedUser user, Guid recipeId, CancellationToken)` | Löscht ein selbst angelegtes Rezept. Bei fehlendem Rezept wird `NotFoundException` ausgelöst, bei einem Rezept eines anderen Benutzers `AccessDeniedException`. |
 | `GetByCategoryAsync(AuthenticatedUser user, Guid categoryId, Guid? ownerId, CancellationToken)` | Gibt die Rezepte des eigenen Kontos oder des Kontos `ownerId` zurück, die der Kategorie zugeordnet sind. Bei unbekannter Kategorie oder unbekanntem Konto wird `NotFoundException` ausgelöst. |
 | `GetByIngredientAsync(AuthenticatedUser user, Guid ingredientId, Guid? ownerId, CancellationToken)` | Gibt die Rezepte des eigenen Kontos oder des Kontos `ownerId` zurück, die die Zutat enthalten. Bei unbekannter Zutat oder unbekanntem Konto wird `NotFoundException` ausgelöst. |
-| `ToggleFavoriteAsync(AuthenticatedUser user, Guid recipeId, CancellationToken)` | Schaltet den Favoritenstatus um: Ein Rezept, das noch kein Favorit ist, wird markiert, ein Favorit wird entfernt. Gibt `true` zurück, wenn das Rezept danach ein Favorit ist, sonst `false`. Auch eigene Rezepte können Favoriten sein. Bei fehlendem Rezept wird `NotFoundException` ausgelöst. |
+| `MarkFavoriteAsync(AuthenticatedUser user, Guid recipeId, CancellationToken)` | Markiert das Rezept als Favorit. Ist es bereits ein Favorit, ändert sich nichts; wiederholte Aufrufe sind also unschädlich. Auch eigene Rezepte können Favoriten sein. Bei fehlendem Rezept wird `NotFoundException` ausgelöst. |
+| `UnmarkFavoriteAsync(AuthenticatedUser user, Guid recipeId, CancellationToken)` | Entfernt das Rezept aus den Favoriten. Ist es kein Favorit, ändert sich nichts. Bei fehlendem Rezept wird `NotFoundException` ausgelöst. |
 | `GetFavoriteRecipesAsync(AuthenticatedUser user, CancellationToken)` | Gibt die Favoriten des Benutzers zurück. |
 
 ### `ICategoryService`
@@ -113,9 +114,9 @@ Die Service-Schnittstellen verwenden ausschließlich die folgenden öffentlichen
 | `CreateIngredientDto` | Eingabe für das Anlegen einer Zutat: `Name`, `Description`. |
 | `IngredientDto` | Ergebnis: `Id`, `Name`, `Description`. |
 | `CreateCategoryDto` | Eingabe für Erstellung und Aktualisierung einer Kategorie: `Name`, `Description`. |
-| `CategoryDto` | Ergebnis: `Id`, `Name`, `Description`. |
+| `CategoryDto` | Ergebnis: `Id`, `Name`, `Description`, `Owner` (`UserDto` des Kontos, das die Kategorie angelegt hat und sie ändern und löschen darf). |
 | `CreateRecipeDto` | Eingabe für Erstellung und Aktualisierung eines Rezepts: `Name`, `Description`, `PreparationSteps` (geordnete Zubereitungsschritte), `RecipeIngredients` (`CreateRecipeIngredientDto`) und `Categories` (Kategorie-IDs). |
-| `RecipeDto` | Ergebnis: `Id`, `Name`, `Description`, `PreparationSteps`, `RecipeIngredients` (`RecipeIngredientDto`) und `Categories` (`CategoryDto`). |
+| `RecipeDto` | Ergebnis: `Id`, `Name`, `Description`, `PreparationSteps`, `RecipeIngredients` (`RecipeIngredientDto`), `Categories` (`CategoryDto`) und `Owner` (`UserDto` des Kontos, das das Rezept angelegt hat und es ändern und löschen darf). |
 | `CreateRecipeIngredientDto` | Eingabe einer Rezeptzutat: `Ingredient` (Zutaten-ID), `Quantity`, `Unit`. |
 | `RecipeIngredientDto` | Ergebnis einer Rezeptzutat: `Ingredient` (`IngredientDto`), `Quantity`, `Unit`. |
 | `UnitDto` | Einheit: `Gram`, `Kilogram`, `Milliliter`, `Liter`, `Teaspoon`, `Tablespoon` oder `Piece`. |
