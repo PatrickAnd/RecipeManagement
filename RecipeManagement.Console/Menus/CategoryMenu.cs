@@ -6,7 +6,7 @@ using RecipeManagement.Library.Contracts;
 namespace RecipeManagement.Console.Menus;
 
 internal sealed class CategoryMenu(
-    ICategoryService categories, ConsolePrompt prompt, RecipeFormatter formatter, Session session)
+    ICategoryService categories, ConsolePrompt prompt, Session session)
 {
     public static IReadOnlyList<MenuAction<CategoryMenu>> Actions { get; } =
     [
@@ -26,7 +26,7 @@ internal sealed class CategoryMenu(
     private async Task ShowAllAsync()
     {
         var all = await categories.GetAllAsync(session.User);
-        prompt.WriteList(all, "Es sind noch keine Kategorien vorhanden.", formatter.Describe);
+        prompt.WriteList(all, "Es sind noch keine Kategorien vorhanden.", RecipeFormatter.Describe);
     }
 
     private async Task ShowByNameAsync()
@@ -35,7 +35,7 @@ internal sealed class CategoryMenu(
         var category = await categories.GetByNameAsync(session.User, name);
         prompt.WriteLine(category is null
             ? $"Keine Kategorie mit dem Namen '{name}' gefunden."
-            : formatter.Describe(category));
+            : RecipeFormatter.Describe(category));
     }
 
     private async Task UpdateAsync()

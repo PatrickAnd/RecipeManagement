@@ -3,15 +3,15 @@ using RecipeManagement.Library.Contracts;
 
 namespace RecipeManagement.Console.Formatting;
 
-internal sealed class RecipeFormatter
+internal static class RecipeFormatter
 {
-    public string Describe(string name, string description) =>
+    public static string Describe(string name, string description) =>
         string.IsNullOrEmpty(description) ? name : $"{name}: {description}";
 
-    public string Describe(CategoryDto category) =>
+    public static string Describe(CategoryDto category) =>
         Describe($"{category.Name} (von {category.Owner.Username})", category.Description);
 
-    public string Format(RecipeDto recipe)
+    public static string Format(RecipeDto recipe)
     {
         var text = new StringBuilder();
         text.AppendLine();
@@ -30,7 +30,7 @@ internal sealed class RecipeFormatter
         return text.ToString().TrimEnd();
     }
 
-    public string UnitName(UnitDto unit) => unit switch
+    public static string UnitName(UnitDto unit) => unit switch
     {
         UnitDto.Gram => "Gramm",
         UnitDto.Kilogram => "Kilogramm",

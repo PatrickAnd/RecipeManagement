@@ -6,7 +6,7 @@ using RecipeManagement.Library.Contracts;
 namespace RecipeManagement.Console.Menus;
 
 internal sealed class IngredientMenu(
-    IIngredientService ingredients, ConsolePrompt prompt, RecipeFormatter formatter, Session session)
+    IIngredientService ingredients, ConsolePrompt prompt, Session session)
 {
     public static IReadOnlyList<MenuAction<IngredientMenu>> Actions { get; } =
     [
@@ -28,7 +28,7 @@ internal sealed class IngredientMenu(
     private async Task ShowAllAsync()
     {
         var all = await ingredients.GetAllAsync(session.User);
-        prompt.WriteList(all, "Es sind noch keine Zutaten vorhanden.", i => formatter.Describe(i.Name, i.Description));
+        prompt.WriteList(all, "Es sind noch keine Zutaten vorhanden.", i => RecipeFormatter.Describe(i.Name, i.Description));
     }
 
     private async Task ShowByNameAsync()
@@ -37,6 +37,6 @@ internal sealed class IngredientMenu(
         var ingredient = await ingredients.GetByNameAsync(session.User, name);
         prompt.WriteLine(ingredient is null
             ? $"Keine Zutat mit dem Namen '{name}' gefunden."
-            : formatter.Describe(ingredient.Name, ingredient.Description));
+            : RecipeFormatter.Describe(ingredient.Name, ingredient.Description));
     }
 }

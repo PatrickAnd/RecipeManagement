@@ -11,7 +11,6 @@ internal sealed class RecipeMenu(
     IIngredientService ingredients,
     IUserService users,
     ConsolePrompt prompt,
-    RecipeFormatter formatter,
     Session session)
 {
     public static IReadOnlyList<MenuAction<RecipeMenu>> Actions { get; } =
@@ -47,14 +46,14 @@ internal sealed class RecipeMenu(
         if (recipe is null)
             return;
 
-        prompt.WriteLine(formatter.Format(await recipes.GetByIdAsync(CurrentUser, recipe.Id)));
+        prompt.WriteLine(RecipeFormatter.Format(await recipes.GetByIdAsync(CurrentUser, recipe.Id)));
     }
 
     private async Task ShowByNameAsync()
     {
         var name = prompt.ReadText("Rezeptname: ");
         var recipe = await recipes.GetByNameAsync(CurrentUser, name);
-        prompt.WriteLine(recipe is null ? $"Kein Rezept mit dem Namen '{name}' gefunden." : formatter.Format(recipe));
+        prompt.WriteLine(recipe is null ? $"Kein Rezept mit dem Namen '{name}' gefunden." : RecipeFormatter.Format(recipe));
     }
 
     private async Task UpdateAsync()
@@ -211,7 +210,7 @@ internal sealed class RecipeMenu(
             }
 
             prompt.WriteLine("Einheiten:");
-            if (prompt.ChooseIndex(units, "Einheit", formatter.UnitName) is not { } unitIndex)
+            if (prompt.ChooseIndex(units, "Einheit", RecipeFormatter.UnitName) is not { } unitIndex)
                 return null;
 
             recipeIngredients.Add(new CreateRecipeIngredientDto
@@ -233,7 +232,7 @@ internal sealed class RecipeMenu(
 
         foreach (var recipe in list)
         {
-            prompt.WriteLine(formatter.Format(recipe));
+            prompt.WriteLine(RecipeFormatter.Format(recipe));
             prompt.WriteLine();
         }
     }

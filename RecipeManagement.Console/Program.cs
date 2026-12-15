@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using RecipeManagement.Console;
-using RecipeManagement.Console.Formatting;
 using RecipeManagement.Console.Interaction;
 using RecipeManagement.Console.Menus;
 
@@ -14,7 +13,6 @@ if (!string.IsNullOrEmpty(databaseDirectory))
 var services = new ServiceCollection();
 services.AddRecipeManagement(options => options.ConnectionString = $"Data Source={databasePath}");
 services.AddSingleton<ConsolePrompt>()
-    .AddSingleton<RecipeFormatter>()
     .AddSingleton<Session>()
     .AddSingleton<Menu>()
     .AddSingleton<ConsoleApp>()
