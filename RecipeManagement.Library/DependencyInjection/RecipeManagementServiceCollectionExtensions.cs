@@ -27,18 +27,10 @@ public static class RecipeManagementServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configure);
 
-        services.Configure(configure)
+        return services.AddLogging()
+            .Configure(configure)
             .AddSingleton<IValidateOptions<RecipeManagementOptions>, RecipeManagementOptionsValidator>()
-            .AddDbContext<RecipeDbContext>((provider, options) =>
-        {
-            var libraryOptions = provider
-                .GetRequiredService<IOptions<RecipeManagementOptions>>()
-                .Value;
-
-            options.UseSqlite(libraryOptions.ConnectionString);
-        });
-
-        services.AddScoped<IDatabaseInitializer, DatabaseInitializer>()
+            .AddScoped<IDatabaseInitializer, DatabaseInitializer>()
             .AddScoped<IRecipeService, RecipeService>()
             .AddScoped<IRecipeRepository, RecipeRepository>()
             .AddScoped<IIngredientService, IngredientService>()
@@ -52,8 +44,9 @@ public static class RecipeManagementServiceCollectionExtensions
             .AddSingleton<IInputValidator<CreateIngredientDto>, IngredientInputValidator>()
             .AddSingleton<IUsernameValidator, UsernameValidator>()
             .AddSingleton<IPasswordValidator, PasswordValidator>()
-            .AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
-
-        return services;
+            .AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>()
+            .AddDbContext<RecipeDbContext>((provider, options) => options.UseSqlite(provider
+                    .GetRequiredService<IOptions<RecipeManagementOptions>>()
+                    .Value.ConnectionString));
     }
 }

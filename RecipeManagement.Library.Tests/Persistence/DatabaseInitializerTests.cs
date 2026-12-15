@@ -1,4 +1,7 @@
 using FluentAssertions;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using RecipeManagement.Library.Domain;
 using RecipeManagement.Library.Persistence;
 
@@ -19,6 +22,7 @@ public class DatabaseInitializerTests : UnitTestBase
 
         // Assert
         admin.IsSystemAccount.Should().BeTrue();
+        Logs.GetSnapshot().Should().ContainSingle(entry => entry.Id.Id == 2 && entry.Level == LogLevel.Information);
     }
 
     [Test]
@@ -76,6 +80,28 @@ public class DatabaseInitializerTests : UnitTestBase
 
         // Assert
         (await Users.AuthenticateAsync("admin", AdminPassword)).Id.Should().Be(admin.Id);
+        Logs.GetSnapshot().Should().ContainSingle(entry => entry.Id.Id == 3);
+    }
+
+    [Test]
+    public async Task InitializeLogsTheMigrationsItAppliesOnlyOnce()
+    {
+        // Arrange
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var emptyDatabase = new RecipeDbContext(
+            new DbContextOptionsBuilder<RecipeDbContext>().UseSqlite(connection).Options);
+        var initializer = CreateDatabaseInitializer(emptyDatabase);
+
+        // Act
+        await initializer.InitializeAsync(AdminPassword);
+        await initializer.InitializeAsync(AdminPassword);
+
+        // Assert
+        var migrationsApplied = Logs.GetSnapshot().Where(entry => entry.Id.Id == 1).ToList();
+        var allMigrations = emptyDatabase.Database.GetMigrations().ToList();
+        migrationsApplied.Should().ContainSingle()
+            .Which.Message.Should().Be($"Applied {allMigrations.Count} database migration(s): {string.Join(", ", allMigrations)}");
     }
 
     [Test]

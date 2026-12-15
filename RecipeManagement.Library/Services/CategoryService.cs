@@ -1,6 +1,8 @@
-﻿using RecipeManagement.Library.Contracts;
+﻿using Microsoft.Extensions.Logging;
+using RecipeManagement.Library.Contracts;
 using RecipeManagement.Library.Domain;
 using RecipeManagement.Library.Exceptions;
+using RecipeManagement.Library.Logging;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services.Mapping;
 using RecipeManagement.Library.Services.Validation;
@@ -8,7 +10,7 @@ using RecipeManagement.Library.Services.Validation;
 namespace RecipeManagement.Library.Services;
 
 internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository userRepo,
-    IInputValidator<CreateCategoryDto> categoryValidator) : ICategoryService
+    IInputValidator<CreateCategoryDto> categoryValidator, ILogger<CategoryService> logger) : ICategoryService
 {
     /// <inheritdoc />
     public async Task<CategoryDto> CreateAsync(AuthenticatedUser user, CreateCategoryDto category, CancellationToken token = default)
@@ -69,8 +71,11 @@ internal class CategoryService(ICategoryRepository categoryRepo, IUserRepository
         await userRepo.GetRegisteredAsync(user, token);
         var category = await categoryRepo.GetByIdAsync(categoryId, token);
         if (category.User.Id != user.Id)
+        {
+            Log.CategoryAccessDenied(logger, user.Id, category.Id, category.User.Id);
             throw new AccessDeniedException(
                 $"Category '{category.Name}' can only be changed or deleted by the user who created it.");
+        }
 
         return category;
     }

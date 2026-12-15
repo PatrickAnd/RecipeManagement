@@ -1,5 +1,7 @@
-﻿using RecipeManagement.Library.Contracts;
+﻿using Microsoft.Extensions.Logging;
+using RecipeManagement.Library.Contracts;
 using RecipeManagement.Library.Domain;
+using RecipeManagement.Library.Logging;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services.Mapping;
 using RecipeManagement.Library.Services.Validation;
@@ -9,7 +11,7 @@ namespace RecipeManagement.Library.Services;
 
 internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userRepo,
     ICategoryRepository categoryRepo, IIngredientRepository ingredientRepo,
-    IInputValidator<CreateRecipeDto> recipeValidator) : IRecipeService
+    IInputValidator<CreateRecipeDto> recipeValidator, ILogger<RecipeService> logger) : IRecipeService
 {
     /// <inheritdoc />
     public async Task<RecipeDto> CreateAsync(AuthenticatedUser user, CreateRecipeDto recipe, CancellationToken token = default)
@@ -119,8 +121,11 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
         await userRepo.GetRegisteredAsync(user, token);
         var recipe = await recipeRepo.GetByIdAsync(recipeId, token);
         if (recipe.User.Id != user.Id)
+        {
+            Log.RecipeAccessDenied(logger, user.Id, recipe.Id, recipe.User.Id);
             throw new AccessDeniedException(
                 $"Recipe '{recipe.Name}' can only be changed or deleted by the user who created it.");
+        }
 
         return recipe;
     }

@@ -43,6 +43,25 @@ var benutzerService = scope.ServiceProvider.GetRequiredService<IUserService>();
 
 Das Passwort dieses Kontos legt die Anwendung bei der Ersteinrichtung fest; es gibt kein Standardpasswort. `IDatabaseInitializer.RequiresAdminPasswordAsync(token)` wendet ebenfalls die Migrationen an und gibt `true` zurück, solange das Konto noch nicht existiert oder noch kein Passwort hat. Nur dann wird `adminPassword` verwendet; sonst wird der Parameter ignoriert, ein vorhandenes Passwort also nie überschrieben. Wird ein Passwort benötigt, fehlt aber (`null`), löst `InitializeAsync` eine `InvalidOperationException` aus; ein ungültiges Passwort (siehe [Eingabevalidierung](#eingabevalidierung)) führt zu einer `ArgumentException`, und das Konto wird nicht angelegt. Die Konsolenanwendung fragt das Passwort beim ersten Start ab.
 
+### Protokollierung
+
+Die Bibliothek protokolliert über `ILogger<T>`; die Ausgabeziele legt der Host mit eigenen Protokollanbietern fest.
+
+| Ereignis-ID | Ebene | Ereignis | Felder |
+|---|---|---|---|
+| 1 | Information | Migrationen angewendet | `Count`, `Migrations` |
+| 2 | Information | Systemkonto `admin` angelegt | `UserId` |
+| 3 | Information | Passwort des Systemkontos bei der Ersteinrichtung gesetzt | `UserId` |
+| 4 | Information | Konto angelegt | `UserId` (anlegendes Konto), `NewUserId` |
+| 5 | Information | Konto gelöscht | `UserId` (löschendes Konto), `TargetUserId` |
+| 6 | Information | Passwort geändert | `UserId` |
+| 7 | Warning | Anmeldung fehlgeschlagen | `Username` |
+| 8 | Warning | Falsches aktuelles Passwort beim Ändern des Passworts | `UserId` |
+| 9 | Warning | Ändern oder Löschen eines fremden Rezepts verweigert | `UserId`, `RecipeId`, `OwnerId` |
+| 10 | Warning | Ändern oder Löschen einer fremden Kategorie verweigert | `UserId`, `CategoryId`, `OwnerId` |
+
+Passwörter werden nie protokolliert, ungültige Eingaben, Namenskonflikte und Regelverstöße ebenfalls nicht.
+
 Alle Service-Methoden sind asynchron und akzeptieren optional einen `CancellationToken`.
 
 ## Services und Methoden

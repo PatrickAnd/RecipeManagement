@@ -1,5 +1,7 @@
-﻿using RecipeManagement.Library.Contracts;
+﻿using Microsoft.Extensions.Logging;
+using RecipeManagement.Library.Contracts;
 using RecipeManagement.Library.Domain;
+using RecipeManagement.Library.Logging;
 using RecipeManagement.Library.Persistence.Repositories;
 using RecipeManagement.Library.Services.Mapping;
 using RecipeManagement.Library.Services.Security;
@@ -12,7 +14,8 @@ internal class UserService(
     IUserRepository repository,
     IUsernameValidator usernameValidator,
     IPasswordValidator passwordValidator,
-    IPasswordHasher passwordHasher) : IUserService
+    IPasswordHasher passwordHasher,
+    ILogger<UserService> logger) : IUserService
 {
     private const string InvalidCredentialsMessage = "Invalid username or password.";
 
@@ -26,6 +29,7 @@ internal class UserService(
 
         await repository.GetRegisteredAsync(user, token);
         var createdUser = await repository.AddAsync(new(normalizedUsername, passwordHasher.Hash(validPassword)), token);
+        Log.UserCreated(logger, user.Id, createdUser.Id);
         return Mapper.ToDto(createdUser);
     }
 
@@ -40,11 +44,15 @@ internal class UserService(
         if (user is null)
         {
             passwordHasher.Hash(password);
+            Log.LoginFailed(logger, name);
             throw new AuthenticationFailedException(InvalidCredentialsMessage);
         }
 
         if (!passwordHasher.Verify(password, user.PasswordHash))
+        {
+            Log.LoginFailed(logger, name);
             throw new AuthenticationFailedException(InvalidCredentialsMessage);
+        }
 
         return Mapper.ToAuthenticatedUser(user);
     }
@@ -58,10 +66,14 @@ internal class UserService(
 
         var account = await repository.GetRegisteredAsync(user, token);
         if (!passwordHasher.Verify(currentPassword, account.PasswordHash))
+        {
+            Log.PasswordChangeRejected(logger, account.Id);
             throw new AuthenticationFailedException("The current password is incorrect.");
+        }
 
         account.ChangePasswordHash(passwordHasher.Hash(validPassword));
         await repository.UpdateAsync(account, token);
+        Log.PasswordChanged(logger, account.Id);
     }
 
     /// <inheritdoc />
@@ -73,6 +85,7 @@ internal class UserService(
             throw new RuleViolationException("Cannot delete system account.");
 
         await repository.DeleteAsync(target, token);
+        Log.UserDeleted(logger, user.Id, target.Id);
     }
 
     /// <inheritdoc />

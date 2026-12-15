@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Testing;
 using RecipeManagement.Library.Contracts;
 using RecipeManagement.Library.Domain;
 using RecipeManagement.Library.Persistence;
@@ -24,6 +25,7 @@ public abstract class UnitTestBase
     internal IRecipeRepository RecipeRepository { get; private set; } = null!;
 
     internal IPasswordHasher PasswordHasher { get; } = new Pbkdf2PasswordHasher(iterations: 1_000);
+    internal FakeLogCollector Logs { get; private set; } = null!;
     protected IUserService Users { get; private set; } = null!;
     protected ICategoryService Categories { get; private set; } = null!;
     protected IIngredientService Ingredients { get; private set; } = null!;
@@ -43,29 +45,37 @@ public abstract class UnitTestBase
             .Options;
         Context = new RecipeDbContext(options);
         await Context.Database.MigrateAsync();
+        Logs = new FakeLogCollector();
 
         UserRepository = new UserRepository(Context);
         CategoryRepository = new CategoryRepository(Context);
         IngredientRepository = new IngredientRepository(Context);
         RecipeRepository = new RecipeRepository(Context);
-        Users = new UserService(UserRepository, new UsernameValidator(), new PasswordValidator(), PasswordHasher);
-        Categories = new CategoryService(CategoryRepository, UserRepository, new CategoryInputValidator());
+        Users = new UserService(UserRepository, new UsernameValidator(), new PasswordValidator(), PasswordHasher,
+            new FakeLogger<UserService>(Logs));
+        Categories = new CategoryService(CategoryRepository, UserRepository, new CategoryInputValidator(),
+            new FakeLogger<CategoryService>(Logs));
         Ingredients = new IngredientService(IngredientRepository, UserRepository, new IngredientInputValidator());
         Recipes = new RecipeService(RecipeRepository, UserRepository, CategoryRepository, IngredientRepository,
-            new RecipeInputValidator());
+            new RecipeInputValidator(), new FakeLogger<RecipeService>(Logs));
         await CreateDatabaseInitializer().InitializeAsync(AdminPassword);
         Admin = await Users.AuthenticateAsync("admin", AdminPassword);
 
         User = LogIn(await Users.CreateAsync(Admin, "unit-owner", Password));
         Category = await Categories.CreateAsync(User, new CreateCategoryDto { Name = "unit-category" });
         Ingredient = await Ingredients.CreateAsync(User, new CreateIngredientDto { Name = "unit-ingredient" });
+        Logs.Clear();
     }
 
     protected static AuthenticatedUser LogIn(UserDto user) => new(user.Id, user.Username);
 
     protected static AuthenticatedUser LogIn(Guid userId) => new(userId, "unknown-user");
 
-    internal DatabaseInitializer CreateDatabaseInitializer() => new(Context, new PasswordValidator(), PasswordHasher);
+    internal DatabaseInitializer CreateDatabaseInitializer() =>
+        CreateDatabaseInitializer(Context);
+
+    internal DatabaseInitializer CreateDatabaseInitializer(RecipeDbContext context) =>
+        new(context, new PasswordValidator(), PasswordHasher, new FakeLogger<DatabaseInitializer>(Logs));
 
     [TearDown]
     public async Task TearDownAsync()

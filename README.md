@@ -107,6 +107,7 @@ Die Konsole folgt demselben Prinzip: `Program.cs` ist die Composition Root, und 
 - **Zweistufige Prüfung.** Die Services validieren Eingaben, bevor sie die Datenbank ansprechen, und liefern verständliche Meldungen. Eindeutige Namen und referenzielle Regeln sichert zusätzlich die Datenbank (eindeutige Indizes, `ON DELETE RESTRICT`); deren Fehler werden in `NameConflictException` oder `RuleViolationException` übersetzt. Dadurch bleiben die Daten auch bei gleichzeitigen Zugriffen konsistent.
 - **Eigene Ausnahmehierarchie.** Alle erwarteten fachlichen Fehler leiten von `RecipeManagementException` ab und lassen sich gemeinsam abfangen. Ungültige Eingaben sind `ArgumentException`; alles andere ist ein echter Fehler und wird nicht verschluckt.
 - **SQLite mit EF Core.** Keine Serverinstallation nötig, die Datenbank ist eine Datei, und Schemaänderungen laufen über versionierte Migrationen. Namen werden mit `NOCASE` verglichen, damit „Suppe“ und „suppe“ nicht nebeneinander existieren.
+- **Protokollierung über `ILogger`.** Sicherheitsrelevante und administrative Ereignisse werden protokolliert, Passwörter nie; wohin, entscheidet der Host. Die Konsolenanwendung registriert keinen Protokollanbieter.
 - **Geteilte Kategorien.** Kategorienamen sind systemweit eindeutig, deshalb sieht und verwendet jeder Benutzer alle Kategorien. Ändern und löschen darf sie nur, wer sie angelegt hat, und nur solange kein Rezept sie verwendet.
 
 ## Tests und Codequalität
