@@ -97,7 +97,7 @@ flowchart TD
 - **Persistence** kapselt EF Core: Repositories pro Aggregat, Fluent-Konfiguration der Tabellen, Migrationen und die Übersetzung von Datenbankfehlern in Bibliotheksausnahmen.
 - **DependencyInjection:** `AddRecipeManagement` registriert alles. Services, Repositories und der `DbContext` sind scoped, damit die Bibliothek in Desktop-Anwendungen ebenso wie in einer Web-API (ein Scope pro Anfrage) funktioniert.
 
-Die Konsole folgt demselben Prinzip: `Program.cs` ist die Composition Root, jede Menüaktion läuft in einem eigenen DI-Scope, und nur `ConsolePrompt` greift auf die Konsole zu.
+Die Konsole folgt demselben Prinzip: `Program.cs` ist die Composition Root, und jede Menüaktion läuft in einem eigenen DI-Scope.
 
 ## Designentscheidungen
 

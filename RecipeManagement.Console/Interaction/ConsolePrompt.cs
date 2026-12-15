@@ -3,7 +3,7 @@ using System.Text;
 
 namespace RecipeManagement.Console.Interaction;
 
-/// <summary>Liest Eingaben und schreibt Ausgaben. Nur diese Klasse greift direkt auf die Konsole zu.</summary>
+/// <summary>Einzige Klasse, die direkt auf die Konsole zugreift.</summary>
 internal sealed class ConsolePrompt
 {
     public void WriteLine(string text = "") => System.Console.WriteLine(text);
