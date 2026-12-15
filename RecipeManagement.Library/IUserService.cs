@@ -27,9 +27,7 @@ public interface IUserService
     /// <param name="username">Benutzername des Kontos.</param>
     /// <param name="password">Passwort des Kontos.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <returns>
-    /// Den Anmeldenachweis, den alle Vorgänge eines angemeldeten Kontos erwarten. Nur diese Methode erzeugt ihn.
-    /// </returns>
+    /// <returns>Den Anmeldenachweis für alle weiteren Vorgänge.</returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="username"/> oder <paramref name="password"/> ist <see langword="null"/>.
     /// </exception>
@@ -38,7 +36,7 @@ public interface IUserService
     /// </exception>
     Task<AuthenticatedUser> AuthenticateAsync(string username, string password, CancellationToken token = default);
 
-    /// <summary>Ändert das Passwort des angegebenen Benutzers.</summary>
+    /// <summary>Ändert das eigene Passwort.</summary>
     /// <param name="user">Angemeldetes Benutzerkonto, dessen Passwort geändert wird.</param>
     /// <param name="currentPassword">Aktuelles Passwort zur Bestätigung.</param>
     /// <param name="newPassword">Neues Passwort.</param>
@@ -49,7 +47,7 @@ public interface IUserService
     /// <exception cref="Exceptions.AuthenticationFailedException">Das aktuelle Passwort ist falsch.</exception>
     Task ChangePasswordAsync(AuthenticatedUser user, string currentPassword, string newPassword, CancellationToken token = default);
 
-    /// <summary>Löscht den angegebenen Benutzer, wenn das anfragende Benutzerkonto registriert ist.</summary>
+    /// <summary>Löscht ein Benutzerkonto mit seinen Rezepten und Kategorien.</summary>
     /// <param name="user">Angemeldetes Benutzerkonto, das die Löschung anfordert.</param>
     /// <param name="targetUserId">ID des zu löschenden Kontos.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>

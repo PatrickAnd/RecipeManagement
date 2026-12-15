@@ -7,10 +7,7 @@ internal sealed record MenuItem(string Label, Func<Task> RunAsync);
 
 internal sealed record MenuAction<TMenu>(string Label, string FailureMessage, Func<TMenu, Task> RunAsync);
 
-/// <summary>
-/// Zeigt Menüs an und führt jede gewählte Aktion in einem eigenen DI-Scope aus. Erwartete Fehler der Bibliothek werden
-/// mit der Fehlermeldung des Eintrags angezeigt. Das Ende der Eingabe gilt als „Zurück“.
-/// </summary>
+/// <summary>Führt jede Aktion in einem eigenen DI-Scope aus; das Ende der Eingabe gilt als „Zurück“.</summary>
 internal sealed class Menu(ConsolePrompt prompt, IServiceScopeFactory scopes, Session session)
 {
     public Task ShowAsync<TMenu>(string title, IReadOnlyList<MenuAction<TMenu>> actions) where TMenu : notnull =>

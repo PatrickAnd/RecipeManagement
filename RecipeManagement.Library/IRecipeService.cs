@@ -5,13 +5,13 @@ namespace RecipeManagement.Library;
 /// <summary>Stellt Vorgänge zum Anlegen, Ändern, Abrufen und Löschen von Rezepten bereit.</summary>
 public interface IRecipeService
 {
-    /// <summary>Legt für den angegebenen Benutzer ein Rezept an.</summary>
+    /// <summary>Legt ein Rezept an.</summary>
     /// <param name="user">Angemeldetes Benutzerkonto, dem das Rezept zugeordnet wird.</param>
     /// <param name="recipe">Daten des anzulegenden Rezepts.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="ArgumentNullException"><paramref name="recipe"/> ist <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
-    /// Rezeptdaten sind ungültig (siehe README, Abschnitt Eingabevalidierung), eine Zutat kommt mehrfach vor
+    /// Rezeptdaten sind ungültig (siehe API-Referenz, Eingabevalidierung), eine Zutat kommt mehrfach vor
     /// oder eine Zutat beziehungsweise Kategorie fehlt.
     /// </exception>
     /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
@@ -25,7 +25,7 @@ public interface IRecipeService
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="ArgumentNullException"><paramref name="recipe"/> ist <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
-    /// Rezeptdaten sind ungültig (siehe README, Abschnitt Eingabevalidierung), eine Zutat kommt mehrfach vor
+    /// Rezeptdaten sind ungültig (siehe API-Referenz, Eingabevalidierung), eine Zutat kommt mehrfach vor
     /// oder eine Zutat beziehungsweise Kategorie fehlt.
     /// </exception>
     /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto oder das Rezept wurde nicht gefunden.</exception>
@@ -75,7 +75,6 @@ public interface IRecipeService
     /// Optionale ID des Kontos, dessen Rezepte abgerufen werden. Ohne Angabe wird das anfragende Benutzerkonto verwendet.
     /// </param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <returns>Die passenden Rezepte oder eine leere Liste, wenn keine Rezepte der Kategorie zugeordnet sind.</returns>
     /// <exception cref="Exceptions.NotFoundException">
     /// Das anfragende oder das angegebene Benutzerkonto oder die Kategorie wurde nicht gefunden.
     /// </exception>
@@ -89,35 +88,29 @@ public interface IRecipeService
     /// Optionale ID des Kontos, dessen Rezepte abgerufen werden. Ohne Angabe wird das anfragende Benutzerkonto verwendet.
     /// </param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <returns>Die passenden Rezepte oder eine leere Liste, wenn keine Rezepte die Zutat enthalten.</returns>
     /// <exception cref="Exceptions.NotFoundException">
     /// Das anfragende oder das angegebene Benutzerkonto oder die Zutat wurde nicht gefunden.
     /// </exception>
     Task<IReadOnlyList<RecipeDto>> GetByIngredientAsync(AuthenticatedUser user, Guid ingredientId, Guid? ownerId = null,
         CancellationToken token = default);
 
-    /// <summary>
-    /// Markiert ein Rezept als Favorit des angegebenen Benutzers. Ist es bereits ein Favorit, ändert sich nichts.
-    /// </summary>
+    /// <summary>Markiert ein Rezept als eigenen Favoriten. Ist es bereits ein Favorit, ändert sich nichts.</summary>
     /// <param name="user">Angemeldetes Benutzerkonto, dessen Favoriten geändert werden.</param>
     /// <param name="recipeId">ID des Rezepts, das als Favorit markiert wird.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto oder das Rezept wurde nicht gefunden.</exception>
     Task MarkFavoriteAsync(AuthenticatedUser user, Guid recipeId, CancellationToken token = default);
 
-    /// <summary>
-    /// Entfernt ein Rezept aus den Favoriten des angegebenen Benutzers. Ist es kein Favorit, ändert sich nichts.
-    /// </summary>
+    /// <summary>Entfernt ein Rezept aus den eigenen Favoriten. Ist es kein Favorit, ändert sich nichts.</summary>
     /// <param name="user">Angemeldetes Benutzerkonto, dessen Favoriten geändert werden.</param>
     /// <param name="recipeId">ID des Rezepts, das aus den Favoriten entfernt wird.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto oder das Rezept wurde nicht gefunden.</exception>
     Task UnmarkFavoriteAsync(AuthenticatedUser user, Guid recipeId, CancellationToken token = default);
 
-    /// <summary>Ruft die Favoriten des angegebenen Benutzers ab.</summary>
+    /// <summary>Ruft die eigenen Favoriten ab.</summary>
     /// <param name="user">Angemeldetes Benutzerkonto, dessen Favoriten abgerufen werden.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <returns>Die Favoriten des Benutzers oder eine leere Liste, wenn keine Favoriten vorhanden sind.</returns>
     /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
     Task<IReadOnlyList<RecipeDto>> GetFavoriteRecipesAsync(AuthenticatedUser user, CancellationToken token = default);
 }

@@ -2,13 +2,10 @@
 
 namespace RecipeManagement.Library;
 
-/// <summary>
-/// Stellt Vorgänge zum Anlegen und Abrufen global verfügbarer Zutaten bereit.
-/// Die Benutzer-ID dient dabei ausschließlich zur Prüfung, ob das Konto gültig ist.
-/// </summary>
+/// <summary>Stellt Vorgänge zum Anlegen und Abrufen global verfügbarer Zutaten bereit.</summary>
 public interface IIngredientService
 {
-    /// <summary>Legt eine globale Zutat an. Die Benutzer-ID wird zur Zugriffsvalidierung benötigt.</summary>
+    /// <summary>Legt eine globale Zutat an.</summary>
     /// <param name="user">Angemeldetes Benutzerkonto.</param>
     /// <param name="ingredient">Daten der anzulegenden Zutat.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
@@ -21,9 +18,7 @@ public interface IIngredientService
     /// <exception cref="Exceptions.NameConflictException">Eine Zutat mit diesem Namen ist bereits vorhanden.</exception>
     Task<IngredientDto> CreateAsync(AuthenticatedUser user, CreateIngredientDto ingredient, CancellationToken token = default);
 
-    /// <summary>
-    /// Ruft eine globale Zutat anhand ihres Namens ab. Die Benutzer-ID wird ausschließlich zur Prüfung eines gültigen Kontos benötigt.
-    /// </summary>
+    /// <summary>Ruft eine globale Zutat anhand ihres Namens ab.</summary>
     /// <param name="user">Angemeldetes Benutzerkonto.</param>
     /// <param name="name">Name der gesuchten Zutat.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
@@ -32,9 +27,7 @@ public interface IIngredientService
     /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>
     Task<IngredientDto?> GetByNameAsync(AuthenticatedUser user, string name, CancellationToken token = default);
 
-    /// <summary>
-    /// Ruft die globale Zutatenliste ab, sortiert nach Name. Die Benutzer-ID wird ausschließlich zur Prüfung eines gültigen Kontos benötigt.
-    /// </summary>
+    /// <summary>Ruft die globale Zutatenliste ab, sortiert nach Name.</summary>
     /// <param name="user">Angemeldetes Benutzerkonto.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
     /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto wurde nicht gefunden.</exception>

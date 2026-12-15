@@ -43,10 +43,7 @@ internal sealed class ConsoleApp(IServiceScopeFactory scopes, ConsolePrompt prom
         }
     }
 
-    /// <summary>
-    /// Fragt das Anfangspasswort des Kontos <c>admin</c> ab, bis es zweimal gleich eingegeben wurde und die Bibliothek
-    /// es akzeptiert. Eine leere Eingabe bricht die Einrichtung ab.
-    /// </summary>
+    /// <summary>Eine leere Eingabe bricht die Einrichtung ab.</summary>
     private async Task<bool> SetUpAdminAsync(IDatabaseInitializer initializer)
     {
         prompt.WriteLine("Ersteinrichtung: Bitte ein Passwort für das Konto 'admin' festlegen.");

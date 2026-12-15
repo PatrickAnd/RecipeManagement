@@ -16,10 +16,7 @@ internal sealed class ConsolePrompt
 
     public string ReadText(string label) => ReadLine(label) ?? string.Empty;
 
-    /// <summary>
-    /// Liest ein Passwort, ohne es anzuzeigen; jedes Zeichen erscheint als <c>*</c>. Bei umgeleiteter Eingabe wird die
-    /// Zeile unverändert gelesen, weil dann keine einzelnen Tasten verfügbar sind.
-    /// </summary>
+    /// <summary>Bei umgeleiteter Eingabe wird die Zeile ohne Maskierung gelesen.</summary>
     public string ReadPassword(string label)
     {
         System.Console.Write(label);
@@ -88,10 +85,7 @@ internal sealed class ConsolePrompt
         return null;
     }
 
-    /// <summary>
-    /// Liest mehrere Nummern. Eine leere Eingabe ergibt eine leere Liste, eine ungültige Nummer <see langword="null"/>.
-    /// Ob genug ausgewählt wurde, prüft die Bibliothek.
-    /// </summary>
+    /// <summary>Eine leere Eingabe ergibt eine leere Liste, eine ungültige Nummer <see langword="null"/>.</summary>
     public List<T>? ChooseMany<T>(IReadOnlyList<T> items, string label, Func<T, string> describe)
     {
         WriteLine($"{label}:");

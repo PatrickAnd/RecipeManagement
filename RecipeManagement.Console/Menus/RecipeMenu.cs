@@ -151,8 +151,7 @@ internal sealed class RecipeMenu(
         ownerId is null ? null : prompt.Choose(await recipes.GetAllAsync(CurrentUser, ownerId), "Rezept", r => r.Name);
 
     /// <summary>
-    /// Liest die Rezeptdaten; <see langword="null"/> bedeutet, dass die Eingabe wegen eines ungültigen Werts
-    /// abgebrochen wurde. Pflichtangaben wie mindestens eine Zutat prüft die Bibliothek.
+    /// <see langword="null"/> heißt: wegen eines ungültigen Werts abgebrochen. Pflichtangaben prüft die Bibliothek.
     /// </summary>
     private async Task<CreateRecipeDto?> ReadDetailsAsync()
     {
@@ -180,10 +179,6 @@ internal sealed class RecipeMenu(
         };
     }
 
-    /// <summary>
-    /// Liest Zutaten bis zu einer leeren Eingabe. Eine ungültige Nummer, Menge oder Einheit bricht mit
-    /// <see langword="null"/> ab.
-    /// </summary>
     private List<CreateRecipeIngredientDto>? ReadRecipeIngredients(IReadOnlyList<IngredientDto> available)
     {
         var units = Enum.GetValues<UnitDto>();
