@@ -55,8 +55,8 @@ internal static class Mapper
             Name = domain.Name,
             Description = domain.Description,
             PreparationSteps = [.. domain.PreparationSteps],
-            RecipeIngredients = [.. domain.RecipeIngredients.Select(ToDto)],
-            Categories = [.. domain.Categories.Select(ToDto)],
+            RecipeIngredients = [.. domain.RecipeIngredients.OrderBy(ri => ri.Ingredient.Name).Select(ToDto)],
+            Categories = [.. domain.Categories.OrderBy(c => c.Name).Select(ToDto)],
             Owner = ToDto(domain.User)
         };
 

@@ -26,8 +26,8 @@ public class CookbookTests : IntegrationTestBase
             Categories = [cakes.Id, baking.Id],
             RecipeIngredients =
             [
-                new CreateRecipeIngredientDto { Ingredient = flour.Id, Quantity = 500, Unit = UnitDto.Gram },
-                new CreateRecipeIngredientDto { Ingredient = sugar.Id, Quantity = 2, Unit = UnitDto.Tablespoon }
+                new CreateRecipeIngredientDto { Ingredient = sugar.Id, Quantity = 2, Unit = UnitDto.Tablespoon },
+                new CreateRecipeIngredientDto { Ingredient = flour.Id, Quantity = 500, Unit = UnitDto.Gram }
             ]
         };
 
@@ -58,13 +58,13 @@ public class CookbookTests : IntegrationTestBase
         created.Name.Should().Be("Sponge cake");
         created.Owner.Should().BeEquivalentTo(anna);
         created.PreparationSteps.Should().Equal("Mix the batter", "Bake for 45 minutes");
-        created.Categories.Select(category => category.Name).Should().BeEquivalentTo("Cakes", "Baking");
-        created.RecipeIngredients.Should().HaveCount(2);
+        created.Categories.Select(category => category.Name).Should().Equal("Baking", "Cakes");
+        created.RecipeIngredients.Select(ingredient => ingredient.Ingredient.Name).Should().Equal("Flour", "Sugar");
         updated.Description.Should().Be("Moist");
         updated.RecipeIngredients.Should().ContainSingle().Which.Quantity.Should().Be(400);
         categories.Select(category => category.Name).Should().Equal("Baking", "Cakes and tarts");
         byName!.Id.Should().Be(created.Id);
-        byName.Categories.Select(category => category.Name).Should().Contain("Cakes and tarts");
+        byName.Categories.Select(category => category.Name).Should().Equal("Baking", "Cakes and tarts");
         all.Select(recipe => recipe.Name).Should().Equal("Bread", "Sponge cake");
         withFlour.Select(recipe => recipe.Name).Should().Equal("Bread", "Sponge cake");
         withSugar.Should().BeEmpty();
