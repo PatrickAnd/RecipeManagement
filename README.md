@@ -28,6 +28,17 @@ dotnet run --project RecipeManagement.Console -- C:\Daten\rezepte.db
 
 Das Hauptmenü bietet **Zutaten** (globale Liste), **Kategorien**, **Rezepte** (anlegen, bearbeiten, löschen, Abfragen nach Konto, Kategorie und Zutat, Favoriten) und **Admin** (Benutzer anlegen und löschen, eigenes Passwort ändern). Fehler der Bibliothek, etwa ein doppelter Rezeptname oder das Löschen eines fremden Rezepts, werden mit ihrer Meldung angezeigt; die Anwendung läuft weiter.
 
+### Beispieldaten
+
+`RecipeManagement.Console/Beispieldaten.ps1` legt eine neue Datenbank mit Konten, Zutaten, Kategorien, Rezepten und einem Favoriten an, indem es Eingaben an die Konsole weiterleitet:
+
+```powershell
+./RecipeManagement.Console/Beispieldaten.ps1 -Datenbank demo.db
+dotnet run --project RecipeManagement.Console -- demo.db
+```
+
+Konten: `admin` / `admin-passwort`, `anna` / `annas-passwort`, `berta` / `bertas-passwort`.
+
 ## Verwendung der Bibliothek
 
 Die Bibliothek hängt von keiner Oberfläche ab. Jede .NET-10-Anwendung, ob Konsole, Desktop-App, Website oder Web-API, registriert sie mit `AddRecipeManagement`, gibt die SQLite-Verbindungszeichenfolge an und arbeitet danach nur mit den Serviceschnittstellen:
