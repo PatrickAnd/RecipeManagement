@@ -182,6 +182,8 @@ public class RecipeServiceTests : IntegrationTestBase
         updated.PreparationSteps.Should().Equal("First", "Second");
         updated.RecipeIngredients.Should().ContainSingle(item => item.Quantity == 3 && item.Unit == UnitDto.Kilogram);
         byIdForReader.Should().BeEquivalentTo(updated);
+        byIdForReader.Owner.Should().BeEquivalentTo(setup.User);
+        byIdForReader.Categories.Should().ContainSingle().Which.Owner.Should().BeEquivalentTo(setup.User);
         allForReader.Should().ContainSingle(recipe => recipe.Id == updated.Id);
         byName.Should().BeEquivalentTo(updated);
     }

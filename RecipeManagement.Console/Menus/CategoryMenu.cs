@@ -26,7 +26,7 @@ internal sealed class CategoryMenu(
     private async Task ShowAllAsync()
     {
         var all = await categories.GetAllAsync(session.User);
-        prompt.WriteList(all, "Es sind noch keine Kategorien vorhanden.", c => formatter.Describe(c.Name, c.Description));
+        prompt.WriteList(all, "Es sind noch keine Kategorien vorhanden.", formatter.Describe);
     }
 
     private async Task ShowByNameAsync()
@@ -35,7 +35,7 @@ internal sealed class CategoryMenu(
         var category = await categories.GetByNameAsync(session.User, name);
         prompt.WriteLine(category is null
             ? $"Keine Kategorie mit dem Namen '{name}' gefunden."
-            : formatter.Describe(category.Name, category.Description));
+            : formatter.Describe(category));
     }
 
     private async Task UpdateAsync()
@@ -58,8 +58,12 @@ internal sealed class CategoryMenu(
         prompt.WriteLine($"Kategorie '{category.Name}' wurde gelöscht.");
     }
 
-    private async Task<CategoryDto?> ChooseAsync() =>
-        prompt.Choose(await categories.GetAllAsync(session.User), "Kategorie", c => c.Name);
+    private async Task<CategoryDto?> ChooseAsync()
+    {
+        var all = await categories.GetAllAsync(session.User);
+        var own = all.Where(c => c.Owner.Id == session.User.Id).ToList();
+        return prompt.Choose(own, "Selbst angelegte Kategorie", c => c.Name);
+    }
 
     private CreateCategoryDto ReadDetails()
     {

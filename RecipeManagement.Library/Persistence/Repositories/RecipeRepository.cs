@@ -82,7 +82,8 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
             .Include(r => r.User)
             .Include(r => r.RecipeIngredients)
                 .ThenInclude(ri => ri.Ingredient)
-            .Include(r => r.Categories);
+            .Include(r => r.Categories)
+                .ThenInclude(c => c.User);
 
     /// <summary>
     /// Für Listen, die nur in DTOs umgewandelt werden: Da danach nichts geändert wird, müssen die Entitäten nicht

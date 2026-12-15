@@ -8,6 +8,47 @@ namespace RecipeManagement.Library.Tests.Services;
 public class RecipeServiceTests : UnitTestBase
 {
     [Test]
+    public async Task ResultsNameTheOwnersOfRecipesAndTheirCategories()
+    {
+        // Arrange
+        var other = LogIn(await Users.CreateAsync(Admin, "owner-other-user", Password));
+        var otherCategory = await Categories.CreateAsync(other, new CreateCategoryDto { Name = "owner-other-category" });
+        var input = BuildRecipe("owner-mixed-recipe", Category.Id, Ingredient.Id) with
+        {
+            Categories = [Category.Id, otherCategory.Id]
+        };
+        var created = await Recipes.CreateAsync(other, input);
+        await Recipes.ToggleFavoriteAsync(User, created.Id);
+
+        // Act
+        var updated = await Recipes.UpdateAsync(other, created.Id, input);
+        var byId = await Recipes.GetByIdAsync(User, created.Id);
+        var byName = await Recipes.GetByNameAsync(User, created.Name);
+        var all = await Recipes.GetAllAsync(User, other.Id);
+        var byCategory = await Recipes.GetByCategoryAsync(User, Category.Id, other.Id);
+        var byIngredient = await Recipes.GetByIngredientAsync(User, Ingredient.Id, other.Id);
+        var favorites = await Recipes.GetFavoriteRecipesAsync(User);
+        var categories = await Categories.GetAllAsync(User);
+        var categoryById = await Categories.GetAsync(User, otherCategory.Id);
+        var categoryByName = await Categories.GetByNameAsync(User, otherCategory.Name);
+        var updatedCategory = await Categories.UpdateAsync(other, otherCategory.Id,
+            new CreateCategoryDto { Name = otherCategory.Name });
+
+        // Assert
+        RecipeDto[] recipes = [created, updated, byId, byName!, .. all, .. byCategory, .. byIngredient, .. favorites];
+        recipes.Should().HaveCount(8).And.AllSatisfy(recipe =>
+        {
+            recipe.Owner.Should().BeEquivalentTo(other);
+            recipe.Categories.Single(c => c.Id == Category.Id).Owner.Should().BeEquivalentTo(User);
+            recipe.Categories.Single(c => c.Id == otherCategory.Id).Owner.Should().BeEquivalentTo(other);
+        });
+        categories.Single(c => c.Id == Category.Id).Owner.Should().BeEquivalentTo(User);
+        CategoryDto[] otherCategories = [otherCategory, categoryById, categoryByName!, updatedCategory,
+            categories.Single(c => c.Id == otherCategory.Id)];
+        otherCategories.Should().AllSatisfy(category => category.Owner.Should().BeEquivalentTo(other));
+    }
+
+    [Test]
     public async Task CreateUpdateGetFilterAndToggleFavorite()
     {
         // Arrange

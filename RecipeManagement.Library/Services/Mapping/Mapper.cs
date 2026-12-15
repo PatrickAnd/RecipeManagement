@@ -56,7 +56,8 @@ internal static class Mapper
             Description = domain.Description,
             PreparationSteps = [.. domain.PreparationSteps],
             RecipeIngredients = [.. domain.RecipeIngredients.Select(ToDto)],
-            Categories = [.. domain.Categories.Select(ToDto)]
+            Categories = [.. domain.Categories.Select(ToDto)],
+            Owner = ToDto(domain.User)
         };
 
     private static RecipeIngredientDto ToDto(RecipeIngredient domain) => new()
@@ -91,6 +92,7 @@ internal static class Mapper
         {
             Id = domain.Id,
             Name = domain.Name,
-            Description = domain.Description
+            Description = domain.Description,
+            Owner = ToDto(domain.User)
         };
 }

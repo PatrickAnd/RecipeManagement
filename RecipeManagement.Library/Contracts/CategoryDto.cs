@@ -11,4 +11,7 @@ public sealed record CategoryDto
 
     /// <summary>Ruft die Beschreibung der Kategorie ab.</summary>
     public string Description { get; init; } = string.Empty;
+
+    /// <summary>Ruft den Benutzer ab, der die Kategorie angelegt hat und sie ändern und löschen darf.</summary>
+    public UserDto Owner { get; init; } = null!;
 }

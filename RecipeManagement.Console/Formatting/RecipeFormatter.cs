@@ -8,11 +8,15 @@ internal sealed class RecipeFormatter
     public string Describe(string name, string description) =>
         string.IsNullOrEmpty(description) ? name : $"{name}: {description}";
 
+    public string Describe(CategoryDto category) =>
+        Describe($"{category.Name} (von {category.Owner.Username})", category.Description);
+
     public string Format(RecipeDto recipe)
     {
         var text = new StringBuilder();
         text.AppendLine();
         text.AppendLine(Describe(recipe.Name, recipe.Description));
+        text.AppendLine($"Angelegt von: {recipe.Owner.Username}");
         text.AppendLine($"Kategorien: {string.Join(", ", recipe.Categories.Select(c => c.Name))}");
 
         text.AppendLine("Zutaten:");

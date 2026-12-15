@@ -25,13 +25,13 @@ internal class CategoryRepository(RecipeDbContext context) : ICategoryRepository
             ?? throw new NotFoundException($"Category '{id}' was not found.");
 
     public async Task<IReadOnlyList<Category>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken token) =>
-        await context.Categories.Where(c => ids.Contains(c.Id)).ToListAsync(token);
+        await context.Categories.Include(c => c.User).Where(c => ids.Contains(c.Id)).ToListAsync(token);
 
     public async Task<Category?> GetByNameAsync(string name, CancellationToken token) =>
-        await context.Categories.Include(r => r.User).FirstOrDefaultAsync(c => c.Name == name, token);
+        await context.Categories.Include(c => c.User).FirstOrDefaultAsync(c => c.Name == name, token);
 
     public async Task<IReadOnlyList<Category>> GetAllAsync(CancellationToken token) =>
-        await context.Categories.AsNoTracking().OrderBy(c => c.Name).ToListAsync(token);
+        await context.Categories.Include(c => c.User).AsNoTracking().OrderBy(c => c.Name).ToListAsync(token);
 
     public async Task<bool> ExistsAsync(Guid id, CancellationToken token) =>
         await context.Categories.AnyAsync(c => c.Id == id, token);
