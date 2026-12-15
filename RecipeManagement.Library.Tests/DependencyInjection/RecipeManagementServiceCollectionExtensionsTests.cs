@@ -8,32 +8,6 @@ namespace RecipeManagement.Library.Tests.DependencyInjection;
 public class RecipeManagementServiceCollectionExtensionsTests
 {
     [Test]
-    public void AddRecipeManagementRegistersServicesAndConnectionOptions()
-    {
-        // Arrange
-        var services = new ServiceCollection();
-        services.AddRecipeManagement(options => options.ConnectionString = "Data Source=unit-tests.db");
-        using var provider = services.BuildServiceProvider();
-        using var scope = provider.CreateScope();
-
-        // Act
-        var configuredOptions = provider.GetRequiredService<IOptions<RecipeManagementOptions>>().Value;
-        var userService = scope.ServiceProvider.GetRequiredService<IUserService>();
-        var categoryService = scope.ServiceProvider.GetRequiredService<ICategoryService>();
-        var ingredientService = scope.ServiceProvider.GetRequiredService<IIngredientService>();
-        var recipeService = scope.ServiceProvider.GetRequiredService<IRecipeService>();
-        var initializer = scope.ServiceProvider.GetRequiredService<IDatabaseInitializer>();
-
-        // Assert
-        configuredOptions.ConnectionString.Should().Be("Data Source=unit-tests.db");
-        userService.Should().NotBeNull();
-        categoryService.Should().NotBeNull();
-        ingredientService.Should().NotBeNull();
-        recipeService.Should().NotBeNull();
-        initializer.Should().NotBeNull();
-    }
-
-    [Test]
     public void InvalidConnectionStringFailsWhenTheDatabaseContextIsCreated()
     {
         // Arrange

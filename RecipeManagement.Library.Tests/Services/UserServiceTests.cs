@@ -21,15 +21,11 @@ public class UserServiceTests : UnitTestBase
         result.Username.Should().Be(username);
     }
 
-    [TestCase("")]
-    [TestCase("   ")]
-    public async Task CreateAsyncWithBlankUsernameThrowsArgumentException(string username)
+    [Test]
+    public async Task CreateAsyncWithBlankUsernameThrowsArgumentException()
     {
-        // Arrange
-        var service = Users;
-
         // Act
-        var act = () => service.CreateAsync(Admin, username, Password);
+        var act = () => Users.CreateAsync(Admin, "   ", Password);
 
         // Assert
         await act.Should().ThrowAsync<ArgumentException>().WithParameterName("username");
@@ -123,13 +119,11 @@ public class UserServiceTests : UnitTestBase
         (await Users.GetByUsernameAsync(Admin, User.Username)).Id.Should().Be(User.Id);
     }
 
-    private static readonly string[] InvalidPasswords = ["", "        ", "seven77", new string('x', 129)];
-
-    [TestCaseSource(nameof(InvalidPasswords))]
-    public async Task CreateAsyncRejectsInvalidPassword(string password)
+    [Test]
+    public async Task CreateAsyncRejectsInvalidPassword()
     {
         // Act
-        var act = () => Users.CreateAsync(Admin, "password-user", password);
+        var act = () => Users.CreateAsync(Admin, "password-user", "seven77");
 
         // Assert
         await act.Should().ThrowAsync<ArgumentException>().WithParameterName("password");

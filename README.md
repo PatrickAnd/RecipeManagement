@@ -112,7 +112,7 @@ Die Konsole folgt demselben Prinzip: `Program.cs` ist die Composition Root, jede
 ## Tests und Codequalität
 
 - **Unit-Tests** (`RecipeManagement.Library.Tests`) prüfen Services, Validatoren, Domänenobjekte, Repositories und den Passwort-Hasher. Jeder Test erhält eine eigene SQLite-In-Memory-Datenbank mit den echten Migrationen, damit auch eindeutige Indizes und Fremdschlüssel mitgeprüft werden. Interne Klassen sind über `InternalsVisibleTo` erreichbar.
-- **Integrationstests** (`RecipeManagement.Library.IntegrationTests`) verwenden ausschließlich die öffentliche API über `AddRecipeManagement`, genau wie ein Host. Sie prüfen damit auch die DI-Registrierung und zusammenhängende Abläufe wie Registrieren, Anmelden und Passwort ändern.
+- **Integrationstests** (`RecipeManagement.Library.IntegrationTests`) spielen über die öffentliche API ganze Abläufe aus Sicht eines Hosts durch, etwa Ersteinrichtung, Teilen zwischen Benutzern oder einen Neustart.
 - Die Tests verwenden NUnit 4 und FluentAssertions und folgen dem Muster Arrange/Act/Assert. `dotnet test` führt beide Projekte aus.
 - Alle Projekte nutzen Nullable Reference Types. Die öffentliche API ist auf Deutsch dokumentiert.
 
