@@ -58,7 +58,7 @@ internal sealed class RecipeMenu(
 
     private async Task UpdateAsync()
     {
-        var existing = await ChooseRecipeAsync(CurrentUser.Id);
+        var existing = await ChooseRecipeAsync(await ChooseOwnerAsync());
         if (existing is null)
             return;
 
@@ -72,7 +72,7 @@ internal sealed class RecipeMenu(
 
     private async Task DeleteAsync()
     {
-        var recipe = await ChooseRecipeAsync(CurrentUser.Id);
+        var recipe = await ChooseRecipeAsync(await ChooseOwnerAsync());
         if (recipe is null)
             return;
 

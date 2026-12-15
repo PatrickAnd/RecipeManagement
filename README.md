@@ -26,7 +26,7 @@ dotnet run --project RecipeManagement.Console -- C:\Daten\rezepte.db
 2. Mit `admin` und diesem Passwort anmelden.
 3. Unter **Admin → Benutzer hinzufügen** weitere Konten anlegen. Um sich mit einem anderen Konto anzumelden, die Anwendung über **0** beenden und neu starten.
 
-Das Hauptmenü bietet **Zutaten** (globale Liste), **Kategorien**, **Rezepte** (anlegen, bearbeiten, löschen, Abfragen nach Konto, Kategorie und Zutat, Favoriten) und **Admin** (Benutzer anlegen und löschen, eigenes Passwort ändern). Fehler der Bibliothek, etwa ein doppelter Rezeptname, werden mit ihrer Meldung angezeigt; die Anwendung läuft weiter.
+Das Hauptmenü bietet **Zutaten** (globale Liste), **Kategorien**, **Rezepte** (anlegen, bearbeiten, löschen, Abfragen nach Konto, Kategorie und Zutat, Favoriten) und **Admin** (Benutzer anlegen und löschen, eigenes Passwort ändern). Fehler der Bibliothek, etwa ein doppelter Rezeptname oder das Löschen eines fremden Rezepts, werden mit ihrer Meldung angezeigt; die Anwendung läuft weiter.
 
 ## Verwendung der Bibliothek
 

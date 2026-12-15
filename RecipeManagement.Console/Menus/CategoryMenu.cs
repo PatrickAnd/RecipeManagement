@@ -13,8 +13,8 @@ internal sealed class CategoryMenu(
         new("Kategorie hinzufügen", "Kategorie konnte nicht erstellt werden", menu => menu.CreateAsync()),
         new("Alle Kategorien anzeigen", "Kategorien konnten nicht abgerufen werden", menu => menu.ShowAllAsync()),
         new("Kategorie nach Namen anzeigen", "Kategorie konnte nicht abgerufen werden", menu => menu.ShowByNameAsync()),
-        new("Selbst angelegte Kategorie bearbeiten", "Kategorie konnte nicht aktualisiert werden", menu => menu.UpdateAsync()),
-        new("Selbst angelegte Kategorie löschen", "Kategorie konnte nicht gelöscht werden", menu => menu.DeleteAsync())
+        new("Kategorie bearbeiten", "Kategorie konnte nicht aktualisiert werden", menu => menu.UpdateAsync()),
+        new("Kategorie löschen", "Kategorie konnte nicht gelöscht werden", menu => menu.DeleteAsync())
     ];
 
     private async Task CreateAsync()
@@ -58,12 +58,8 @@ internal sealed class CategoryMenu(
         prompt.WriteLine($"Kategorie '{category.Name}' wurde gelöscht.");
     }
 
-    private async Task<CategoryDto?> ChooseAsync()
-    {
-        var all = await categories.GetAllAsync(session.User);
-        var own = all.Where(c => c.Owner.Id == session.User.Id).ToList();
-        return prompt.Choose(own, "Selbst angelegte Kategorie", c => c.Name);
-    }
+    private async Task<CategoryDto?> ChooseAsync() =>
+        prompt.Choose(await categories.GetAllAsync(session.User), "Kategorie", RecipeFormatter.Describe);
 
     private CreateCategoryDto ReadDetails()
     {
