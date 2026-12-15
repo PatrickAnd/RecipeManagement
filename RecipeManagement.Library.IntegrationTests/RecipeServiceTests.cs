@@ -57,7 +57,7 @@ public class RecipeServiceTests : IntegrationTestBase
     }
 
     [Test]
-    public async Task FavoriteToggleAddsAndRemovesRecipeForUser()
+    public async Task MarkAndUnmarkFavoriteCanBeRepeated()
     {
         // Arrange
         var owner = await RegisterAsync("favorite-owner");
@@ -87,15 +87,15 @@ public class RecipeServiceTests : IntegrationTestBase
         var reader = await RegisterAsync("favorite-reader");
 
         // Act
-        var added = await Recipes.ToggleFavoriteAsync(reader, brownie.Id);
+        await Recipes.MarkFavoriteAsync(reader, brownie.Id);
+        await Recipes.MarkFavoriteAsync(reader, brownie.Id);
         var afterAdding = await Recipes.GetFavoriteRecipesAsync(reader);
-        var stillFavorite = await Recipes.ToggleFavoriteAsync(reader, brownie.Id);
+        await Recipes.UnmarkFavoriteAsync(reader, brownie.Id);
+        await Recipes.UnmarkFavoriteAsync(reader, brownie.Id);
         var afterRemoving = await Recipes.GetFavoriteRecipesAsync(reader);
 
         // Assert
-        added.Should().BeTrue();
         afterAdding.Should().ContainSingle(recipe => recipe.Name == "Brownie");
-        stillFavorite.Should().BeFalse();
         afterRemoving.Should().BeEmpty();
     }
 
@@ -306,14 +306,18 @@ public class RecipeServiceTests : IntegrationTestBase
         var emptyFavorites = await Recipes.GetFavoriteRecipesAsync(user);
 
         // Act
-        var favoriteMissingRecipe = () => Recipes.ToggleFavoriteAsync(user, Guid.NewGuid());
-        var favoriteMissingUser = () => Recipes.ToggleFavoriteAsync(deletedUser, setup.Recipe.Id);
+        var markMissingRecipe = () => Recipes.MarkFavoriteAsync(user, Guid.NewGuid());
+        var markMissingUser = () => Recipes.MarkFavoriteAsync(deletedUser, setup.Recipe.Id);
+        var unmarkMissingRecipe = () => Recipes.UnmarkFavoriteAsync(user, Guid.NewGuid());
+        var unmarkMissingUser = () => Recipes.UnmarkFavoriteAsync(deletedUser, setup.Recipe.Id);
         var getMissingUserFavorites = () => Recipes.GetFavoriteRecipesAsync(deletedUser);
 
         // Assert
         emptyFavorites.Should().BeEmpty();
-        await favoriteMissingRecipe.Should().ThrowAsync<NotFoundException>();
-        await favoriteMissingUser.Should().ThrowAsync<NotFoundException>();
+        await markMissingRecipe.Should().ThrowAsync<NotFoundException>();
+        await markMissingUser.Should().ThrowAsync<NotFoundException>();
+        await unmarkMissingRecipe.Should().ThrowAsync<NotFoundException>();
+        await unmarkMissingUser.Should().ThrowAsync<NotFoundException>();
         await getMissingUserFavorites.Should().ThrowAsync<NotFoundException>();
     }
 

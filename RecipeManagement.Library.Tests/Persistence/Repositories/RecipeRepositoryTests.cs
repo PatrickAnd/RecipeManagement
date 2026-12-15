@@ -72,7 +72,7 @@ public class RecipeRepositoryTests : UnitTestBase
     }
 
     [Test]
-    public async Task ToggleFavoriteAddsAndRemovesAndReturnsFavorites()
+    public async Task SetFavoriteAddsOnceRemovesAndReturnsFavorites()
     {
         // Arrange
         var created = await CreateRecipeAsync(User, "favorite-repository-recipe", Category.Id, Ingredient.Id);
@@ -81,18 +81,18 @@ public class RecipeRepositoryTests : UnitTestBase
         var otherUser = await UserRepository.AddAsync(new User("favorite-other-user", "password-hash"), CancellationToken.None);
 
         // Act
-        var added = await RecipeRepository.ToggleFavoriteAsync(recipe, reader, CancellationToken.None);
+        await RecipeRepository.SetFavoriteAsync(recipe, reader, isFavorite: true, CancellationToken.None);
+        await RecipeRepository.SetFavoriteAsync(recipe, reader, isFavorite: true, CancellationToken.None);
         var favorites = await RecipeRepository.GetFavoriteRecipesAsync(reader.Id, CancellationToken.None);
-        var stillFavorite = await RecipeRepository.ToggleFavoriteAsync(recipe, reader, CancellationToken.None);
-        var empty = await RecipeRepository.GetFavoriteRecipesAsync(reader.Id, CancellationToken.None);
         var otherFavorites = await RecipeRepository.GetFavoriteRecipesAsync(otherUser.Id, CancellationToken.None);
+        await RecipeRepository.SetFavoriteAsync(recipe, reader, isFavorite: false, CancellationToken.None);
+        await RecipeRepository.SetFavoriteAsync(recipe, reader, isFavorite: false, CancellationToken.None);
+        var empty = await RecipeRepository.GetFavoriteRecipesAsync(reader.Id, CancellationToken.None);
 
         // Assert
-        added.Should().BeTrue();
         favorites.Should().ContainSingle().Which.Id.Should().Be(recipe.Id);
-        stillFavorite.Should().BeFalse();
-        empty.Should().BeEmpty();
         otherFavorites.Should().BeEmpty();
+        empty.Should().BeEmpty();
     }
 
     [Test]
@@ -119,7 +119,7 @@ public class RecipeRepositoryTests : UnitTestBase
         foreach (var name in new[] { "c-list-recipe", "a-list-recipe", "b-list-recipe" })
         {
             var recipe = await CreateRecipeAsync(User, name, Category.Id, Ingredient.Id);
-            await Recipes.ToggleFavoriteAsync(User, recipe.Id);
+            await Recipes.MarkFavoriteAsync(User, recipe.Id);
         }
         var user = await UserRepository.GetByIdAsync(User.Id, CancellationToken.None);
         string[] expected = ["a-list-recipe", "b-list-recipe", "c-list-recipe"];

@@ -97,15 +97,22 @@ public interface IRecipeService
         CancellationToken token = default);
 
     /// <summary>
-    /// Schaltet den Favoritenstatus eines Rezepts für den angegebenen Benutzer um: Ein Rezept, das noch kein Favorit ist,
-    /// wird als Favorit markiert, ein Favorit wird entfernt.
+    /// Markiert ein Rezept als Favorit des angegebenen Benutzers. Ist es bereits ein Favorit, ändert sich nichts.
     /// </summary>
-    /// <param name="user">Angemeldetes Benutzerkonto, dessen Favoritenstatus geändert wird.</param>
-    /// <param name="recipeId">ID des Rezepts, dessen Favoritenstatus umgeschaltet wird.</param>
+    /// <param name="user">Angemeldetes Benutzerkonto, dessen Favoriten geändert werden.</param>
+    /// <param name="recipeId">ID des Rezepts, das als Favorit markiert wird.</param>
     /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
-    /// <returns><see langword="true"/>, wenn das Rezept danach ein Favorit ist; sonst <see langword="false"/>.</returns>
     /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto oder das Rezept wurde nicht gefunden.</exception>
-    Task<bool> ToggleFavoriteAsync(AuthenticatedUser user, Guid recipeId, CancellationToken token = default);
+    Task MarkFavoriteAsync(AuthenticatedUser user, Guid recipeId, CancellationToken token = default);
+
+    /// <summary>
+    /// Entfernt ein Rezept aus den Favoriten des angegebenen Benutzers. Ist es kein Favorit, ändert sich nichts.
+    /// </summary>
+    /// <param name="user">Angemeldetes Benutzerkonto, dessen Favoriten geändert werden.</param>
+    /// <param name="recipeId">ID des Rezepts, das aus den Favoriten entfernt wird.</param>
+    /// <param name="token">Token zum Abbrechen des Vorgangs.</param>
+    /// <exception cref="Exceptions.NotFoundException">Das Benutzerkonto oder das Rezept wurde nicht gefunden.</exception>
+    Task UnmarkFavoriteAsync(AuthenticatedUser user, Guid recipeId, CancellationToken token = default);
 
     /// <summary>Ruft die Favoriten des angegebenen Benutzers ab.</summary>
     /// <param name="user">Angemeldetes Benutzerkonto, dessen Favoriten abgerufen werden.</param>

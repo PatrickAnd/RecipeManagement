@@ -24,7 +24,8 @@ internal sealed class RecipeMenu(
         new("Alle Rezepte eines Kontos anzeigen", "Rezepte konnten nicht abgerufen werden", menu => menu.ShowAllAsync()),
         new("Rezepte nach Kategorie anzeigen", "Rezepte konnten nicht abgerufen werden", menu => menu.ShowByCategoryAsync()),
         new("Rezepte nach Zutat anzeigen", "Rezepte konnten nicht abgerufen werden", menu => menu.ShowByIngredientAsync()),
-        new("Favorit markieren oder entfernen", "Favoritenstatus konnte nicht geändert werden", menu => menu.ToggleFavoriteAsync()),
+        new("Favorit markieren", "Favorit konnte nicht markiert werden", menu => menu.MarkFavoriteAsync()),
+        new("Favorit entfernen", "Favorit konnte nicht entfernt werden", menu => menu.UnmarkFavoriteAsync()),
         new("Favoriten anzeigen", "Favoriten konnten nicht abgerufen werden", menu => menu.ShowFavoritesAsync())
     ];
 
@@ -117,16 +118,24 @@ internal sealed class RecipeMenu(
             "Für diese Zutat wurden keine Rezepte gefunden.");
     }
 
-    private async Task ToggleFavoriteAsync()
+    private async Task MarkFavoriteAsync()
     {
         var recipe = await ChooseRecipeAsync(await ChooseOwnerAsync());
         if (recipe is null)
             return;
 
-        var isFavorite = await recipes.ToggleFavoriteAsync(CurrentUser, recipe.Id);
-        prompt.WriteLine(isFavorite
-            ? $"Rezept '{recipe.Name}' ist jetzt ein Favorit."
-            : $"Rezept '{recipe.Name}' ist kein Favorit mehr.");
+        await recipes.MarkFavoriteAsync(CurrentUser, recipe.Id);
+        prompt.WriteLine($"Rezept '{recipe.Name}' ist jetzt ein Favorit.");
+    }
+
+    private async Task UnmarkFavoriteAsync()
+    {
+        var recipe = prompt.Choose(await recipes.GetFavoriteRecipesAsync(CurrentUser), "Favorit", r => r.Name);
+        if (recipe is null)
+            return;
+
+        await recipes.UnmarkFavoriteAsync(CurrentUser, recipe.Id);
+        prompt.WriteLine($"Rezept '{recipe.Name}' ist kein Favorit mehr.");
     }
 
     private async Task ShowFavoritesAsync() =>

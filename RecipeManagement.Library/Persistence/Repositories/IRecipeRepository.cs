@@ -20,7 +20,7 @@ internal interface IRecipeRepository
 
     Task DeleteAsync(Recipe recipe, CancellationToken token);
 
-    Task<bool> ToggleFavoriteAsync(Recipe recipe, User user, CancellationToken token);
+    Task SetFavoriteAsync(Recipe recipe, User user, bool isFavorite, CancellationToken token);
 
     Task<IReadOnlyList<Recipe>> GetFavoriteRecipesAsync(Guid userId, CancellationToken token);
 }

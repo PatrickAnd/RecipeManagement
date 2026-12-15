@@ -136,7 +136,7 @@ Angewandte Prinzipien:
 | Globale Zutatenliste, neue Zutaten | `IIngredientService` |
 | Kategorien anlegen, bearbeiten, löschen; eindeutige Namen | `ICategoryService` und eindeutiger Index |
 | Rezepte nach Nutzer, Kategorie, Zutat | `GetAllAsync`, `GetByCategoryAsync`, `GetByIngredientAsync` mit optionaler `ownerId` |
-| Favoriten (optional) | `ToggleFavoriteAsync`, `GetFavoriteRecipesAsync` |
+| Favoriten (optional) | `MarkFavoriteAsync`, `UnmarkFavoriteAsync`, `GetFavoriteRecipesAsync` |
 | Dauerhafte Speicherung | SQLite über EF Core |
 
 ## Bekannte Grenzen

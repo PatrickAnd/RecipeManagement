@@ -91,11 +91,19 @@ internal class RecipeService(IRecipeRepository recipeRepo, IUserRepository userR
     }
 
     /// <inheritdoc />
-    public async Task<bool> ToggleFavoriteAsync(AuthenticatedUser user, Guid recipeId, CancellationToken token = default)
+    public async Task MarkFavoriteAsync(AuthenticatedUser user, Guid recipeId, CancellationToken token = default)
     {
         var account = await userRepo.GetRegisteredAsync(user, token);
         var recipe = await recipeRepo.GetByIdAsync(recipeId, token);
-        return await recipeRepo.ToggleFavoriteAsync(recipe, account, token);
+        await recipeRepo.SetFavoriteAsync(recipe, account, isFavorite: true, token);
+    }
+
+    /// <inheritdoc />
+    public async Task UnmarkFavoriteAsync(AuthenticatedUser user, Guid recipeId, CancellationToken token = default)
+    {
+        var account = await userRepo.GetRegisteredAsync(user, token);
+        var recipe = await recipeRepo.GetByIdAsync(recipeId, token);
+        await recipeRepo.SetFavoriteAsync(recipe, account, isFavorite: false, token);
     }
 
     /// <inheritdoc />

@@ -18,7 +18,7 @@ public class RecipeServiceTests : UnitTestBase
             Categories = [Category.Id, otherCategory.Id]
         };
         var created = await Recipes.CreateAsync(other, input);
-        await Recipes.ToggleFavoriteAsync(User, created.Id);
+        await Recipes.MarkFavoriteAsync(User, created.Id);
 
         // Act
         var updated = await Recipes.UpdateAsync(other, created.Id, input);
@@ -49,7 +49,7 @@ public class RecipeServiceTests : UnitTestBase
     }
 
     [Test]
-    public async Task CreateUpdateGetFilterAndToggleFavorite()
+    public async Task CreateUpdateGetFilterAndMarkFavorite()
     {
         // Arrange
         var recipe = await CreateRecipeAsync(User, "unit-recipe", Category.Id, Ingredient.Id);
@@ -67,9 +67,11 @@ public class RecipeServiceTests : UnitTestBase
         var allForOwner = await Recipes.GetAllAsync(LogIn(reader), User.Id);
         var byIngredientForOwner = await Recipes.GetByIngredientAsync(LogIn(reader), Ingredient.Id, User.Id);
         var byIngredientForReader = await Recipes.GetByIngredientAsync(LogIn(reader), Ingredient.Id);
-        var isFavorite = await Recipes.ToggleFavoriteAsync(LogIn(reader), recipe.Id);
+        await Recipes.MarkFavoriteAsync(LogIn(reader), recipe.Id);
+        await Recipes.MarkFavoriteAsync(LogIn(reader), recipe.Id);
         var favorite = await Recipes.GetFavoriteRecipesAsync(LogIn(reader));
-        var isStillFavorite = await Recipes.ToggleFavoriteAsync(LogIn(reader), recipe.Id);
+        await Recipes.UnmarkFavoriteAsync(LogIn(reader), recipe.Id);
+        await Recipes.UnmarkFavoriteAsync(LogIn(reader), recipe.Id);
         var noLongerFavorite = await Recipes.GetFavoriteRecipesAsync(LogIn(reader));
 
         // Assert
@@ -83,9 +85,7 @@ public class RecipeServiceTests : UnitTestBase
         allForOwner.Should().ContainSingle(item => item.Id == recipe.Id);
         byIngredientForOwner.Should().ContainSingle(item => item.Id == recipe.Id);
         byIngredientForReader.Should().BeEmpty();
-        isFavorite.Should().BeTrue();
         favorite.Should().ContainSingle(item => item.Id == recipe.Id);
-        isStillFavorite.Should().BeFalse();
         noLongerFavorite.Should().BeEmpty();
     }
 
@@ -159,8 +159,10 @@ public class RecipeServiceTests : UnitTestBase
         var missingNameRequester = () => Recipes.GetByNameAsync(LogIn(Guid.NewGuid()), recipe.Name);
         var missingCategory = () => Recipes.GetByCategoryAsync(User, Guid.NewGuid());
         var missingIngredient = () => Recipes.GetByIngredientAsync(User, Guid.NewGuid());
-        var missingFavoriteRecipe = () => Recipes.ToggleFavoriteAsync(LogIn(reader), Guid.NewGuid());
-        var missingFavoriteUser = () => Recipes.ToggleFavoriteAsync(LogIn(Guid.NewGuid()), recipe.Id);
+        var markMissingRecipe = () => Recipes.MarkFavoriteAsync(LogIn(reader), Guid.NewGuid());
+        var markMissingUser = () => Recipes.MarkFavoriteAsync(LogIn(Guid.NewGuid()), recipe.Id);
+        var unmarkMissingRecipe = () => Recipes.UnmarkFavoriteAsync(LogIn(reader), Guid.NewGuid());
+        var unmarkMissingUser = () => Recipes.UnmarkFavoriteAsync(LogIn(Guid.NewGuid()), recipe.Id);
         var missingFavoritesUser = () => Recipes.GetFavoriteRecipesAsync(LogIn(Guid.NewGuid()));
         var missingDelete = () => Recipes.DeleteAsync(User, Guid.NewGuid());
         var foreignDelete = () => Recipes.DeleteAsync(LogIn(reader), recipe.Id);
@@ -178,8 +180,10 @@ public class RecipeServiceTests : UnitTestBase
         await missingNameRequester.Should().ThrowAsync<NotFoundException>();
         await missingCategory.Should().ThrowAsync<NotFoundException>();
         await missingIngredient.Should().ThrowAsync<NotFoundException>();
-        await missingFavoriteRecipe.Should().ThrowAsync<NotFoundException>();
-        await missingFavoriteUser.Should().ThrowAsync<NotFoundException>();
+        await markMissingRecipe.Should().ThrowAsync<NotFoundException>();
+        await markMissingUser.Should().ThrowAsync<NotFoundException>();
+        await unmarkMissingRecipe.Should().ThrowAsync<NotFoundException>();
+        await unmarkMissingUser.Should().ThrowAsync<NotFoundException>();
         await missingFavoritesUser.Should().ThrowAsync<NotFoundException>();
         await missingDelete.Should().ThrowAsync<NotFoundException>();
         await foreignDelete.Should().ThrowAsync<AccessDeniedException>();

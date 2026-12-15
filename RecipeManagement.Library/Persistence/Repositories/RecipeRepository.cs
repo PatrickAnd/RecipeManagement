@@ -53,22 +53,20 @@ internal class RecipeRepository(RecipeDbContext context) : IRecipeRepository
         await context.SaveChangesOrTranslateAsync(token);
     }
 
-    /// <summary>
-    /// Setzt oder entfernt die Favoritenmarkierung; <see langword="true"/> bedeutet, dass das Rezept danach ein Favorit
-    /// ist.
-    /// </summary>
-    public async Task<bool> ToggleFavoriteAsync(Recipe recipe, User user, CancellationToken token)
+    public async Task SetFavoriteAsync(Recipe recipe, User user, bool isFavorite, CancellationToken token)
     {
         var favorite = await context.FavoriteRecipes
             .FirstOrDefaultAsync(f => f.User == user && f.Recipe == recipe, token);
 
-        if (favorite == null)
-            context.FavoriteRecipes.Add(new RecipeFavorite(user, recipe));
-        else
+        if (isFavorite)
+        {
+            if (favorite is null)
+                context.FavoriteRecipes.Add(new RecipeFavorite(user, recipe));
+        }
+        else if (favorite is not null)
             context.FavoriteRecipes.Remove(favorite);
 
         await context.SaveChangesOrTranslateAsync(token);
-        return favorite == null;
     }
 
     public async Task<IReadOnlyList<Recipe>> GetFavoriteRecipesAsync(Guid userId, CancellationToken token) =>
