@@ -6,7 +6,7 @@ using RecipeManagement.Library.Contracts;
 namespace RecipeManagement.Console.Menus;
 
 internal sealed class CategoryMenu(
-    ICategoryService categories, ConsolePrompt prompt, Session session)
+    ICategoryService categories, Session session)
 {
     public static IReadOnlyList<MenuAction<CategoryMenu>> Actions { get; } =
     [
@@ -20,20 +20,20 @@ internal sealed class CategoryMenu(
     private async Task CreateAsync()
     {
         var created = await categories.CreateAsync(session.User, ReadDetails());
-        prompt.WriteLine($"Kategorie '{created.Name}' wurde erstellt.");
+        ConsolePrompt.WriteLine($"Kategorie '{created.Name}' wurde erstellt.");
     }
 
     private async Task ShowAllAsync()
     {
         var all = await categories.GetAllAsync(session.User);
-        prompt.WriteList(all, "Es sind noch keine Kategorien vorhanden.", RecipeFormatter.Describe);
+        ConsolePrompt.WriteList(all, "Es sind noch keine Kategorien vorhanden.", RecipeFormatter.Describe);
     }
 
     private async Task ShowByNameAsync()
     {
-        var name = prompt.ReadText("Kategoriename: ");
+        var name = ConsolePrompt.ReadText("Kategoriename: ");
         var category = await categories.GetByNameAsync(session.User, name);
-        prompt.WriteLine(category is null
+        ConsolePrompt.WriteLine(category is null
             ? $"Keine Kategorie mit dem Namen '{name}' gefunden."
             : RecipeFormatter.Describe(category));
     }
@@ -45,7 +45,7 @@ internal sealed class CategoryMenu(
             return;
 
         var updated = await categories.UpdateAsync(session.User, category.Id, ReadDetails());
-        prompt.WriteLine($"Kategorie '{updated.Name}' wurde aktualisiert.");
+        ConsolePrompt.WriteLine($"Kategorie '{updated.Name}' wurde aktualisiert.");
     }
 
     private async Task DeleteAsync()
@@ -55,16 +55,16 @@ internal sealed class CategoryMenu(
             return;
 
         await categories.DeleteAsync(session.User, category.Id);
-        prompt.WriteLine($"Kategorie '{category.Name}' wurde gelöscht.");
+        ConsolePrompt.WriteLine($"Kategorie '{category.Name}' wurde gelöscht.");
     }
 
     private async Task<CategoryDto?> ChooseAsync() =>
-        prompt.Choose(await categories.GetAllAsync(session.User), "Kategorie", RecipeFormatter.Describe);
+        ConsolePrompt.Choose(await categories.GetAllAsync(session.User), "Kategorie", RecipeFormatter.Describe);
 
-    private CreateCategoryDto ReadDetails()
+    private static CreateCategoryDto ReadDetails()
     {
-        var name = prompt.ReadText("Kategoriename: ");
-        var description = prompt.ReadText("Beschreibung: ");
+        var name = ConsolePrompt.ReadText("Kategoriename: ");
+        var description = ConsolePrompt.ReadText("Beschreibung: ");
         return new CreateCategoryDto { Name = name, Description = description };
     }
 }

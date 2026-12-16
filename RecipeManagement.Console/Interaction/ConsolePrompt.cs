@@ -4,20 +4,20 @@ using System.Text;
 namespace RecipeManagement.Console.Interaction;
 
 /// <summary>Einzige Klasse, die direkt auf die Konsole zugreift.</summary>
-internal sealed class ConsolePrompt
+internal static class ConsolePrompt
 {
-    public void WriteLine(string text = "") => System.Console.WriteLine(text);
+    public static void WriteLine(string text = "") => System.Console.WriteLine(text);
 
-    public string? ReadLine(string label)
+    public static string? ReadLine(string label)
     {
         System.Console.Write(label);
         return System.Console.ReadLine();
     }
 
-    public string ReadText(string label) => ReadLine(label) ?? string.Empty;
+    public static string ReadText(string label) => ReadLine(label) ?? string.Empty;
 
     /// <summary>Bei umgeleiteter Eingabe wird die Zeile ohne Maskierung gelesen.</summary>
-    public string ReadPassword(string label)
+    public static string ReadPassword(string label)
     {
         System.Console.Write(label);
         if (System.Console.IsInputRedirected)
@@ -50,10 +50,10 @@ internal sealed class ConsolePrompt
     }
 
     /// <summary>Liest eine Zahl im Format der aktuellen Kultur, auf deutschen Systemen also <c>2,5</c>.</summary>
-    public decimal? ReadDecimal(string label) =>
+    public static decimal? ReadDecimal(string label) =>
         decimal.TryParse(ReadLine(label), NumberStyles.Number, CultureInfo.CurrentCulture, out var value) ? value : null;
 
-    public List<string> ReadLines(string label)
+    public static List<string> ReadLines(string label)
     {
         var lines = new List<string>();
         while (true)
@@ -66,10 +66,10 @@ internal sealed class ConsolePrompt
         }
     }
 
-    public T? Choose<T>(IReadOnlyList<T> items, string label, Func<T, string> describe) where T : class =>
+    public static T? Choose<T>(IReadOnlyList<T> items, string label, Func<T, string> describe) where T : class =>
         ChooseIndex(items, label, describe) is { } index ? items[index] : null;
 
-    public int? ChooseIndex<T>(IReadOnlyList<T> items, string label, Func<T, string> describe)
+    public static int? ChooseIndex<T>(IReadOnlyList<T> items, string label, Func<T, string> describe)
     {
         if (items.Count == 0)
         {
@@ -86,7 +86,7 @@ internal sealed class ConsolePrompt
     }
 
     /// <summary>Eine leere Eingabe ergibt eine leere Liste, eine ungültige Nummer <see langword="null"/>.</summary>
-    public List<T>? ChooseMany<T>(IReadOnlyList<T> items, string label, Func<T, string> describe)
+    public static List<T>? ChooseMany<T>(IReadOnlyList<T> items, string label, Func<T, string> describe)
     {
         WriteLine($"{label}:");
         WriteNumbered(items, describe);
@@ -108,13 +108,13 @@ internal sealed class ConsolePrompt
         return chosen;
     }
 
-    public void WriteNumbered<T>(IReadOnlyList<T> items, Func<T, string> describe)
+    public static void WriteNumbered<T>(IReadOnlyList<T> items, Func<T, string> describe)
     {
         for (var index = 0; index < items.Count; index++)
             WriteLine($"  {index + 1}) {describe(items[index])}");
     }
 
-    public void WriteList<T>(IReadOnlyList<T> items, string emptyMessage, Func<T, string> describe)
+    public static void WriteList<T>(IReadOnlyList<T> items, string emptyMessage, Func<T, string> describe)
     {
         if (items.Count == 0)
             WriteLine(emptyMessage);
@@ -123,7 +123,7 @@ internal sealed class ConsolePrompt
             WriteLine($"- {describe(item)}");
     }
 
-    public bool TryParseIndex(string? input, int count, out int index)
+    public static bool TryParseIndex(string? input, int count, out int index)
     {
         index = -1;
         if (!int.TryParse(input, out var number) || number < 1 || number > count)

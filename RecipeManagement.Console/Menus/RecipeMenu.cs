@@ -5,12 +5,10 @@ using RecipeManagement.Library.Contracts;
 
 namespace RecipeManagement.Console.Menus;
 
-internal sealed class RecipeMenu(
-    IRecipeService recipes,
+internal sealed class RecipeMenu(IRecipeService recipes,
     ICategoryService categories,
     IIngredientService ingredients,
     IUserService users,
-    ConsolePrompt prompt,
     Session session)
 {
     public static IReadOnlyList<MenuAction<RecipeMenu>> Actions { get; } =
@@ -37,7 +35,7 @@ internal sealed class RecipeMenu(
             return;
 
         var created = await recipes.CreateAsync(CurrentUser, recipe);
-        prompt.WriteLine($"Rezept '{created.Name}' wurde erstellt.");
+        ConsolePrompt.WriteLine($"Rezept '{created.Name}' wurde erstellt.");
     }
 
     private async Task ShowAsync()
@@ -46,14 +44,14 @@ internal sealed class RecipeMenu(
         if (recipe is null)
             return;
 
-        prompt.WriteLine(RecipeFormatter.Format(await recipes.GetByIdAsync(CurrentUser, recipe.Id)));
+        ConsolePrompt.WriteLine(RecipeFormatter.Format(await recipes.GetByIdAsync(CurrentUser, recipe.Id)));
     }
 
     private async Task ShowByNameAsync()
     {
-        var name = prompt.ReadText("Rezeptname: ");
+        var name = ConsolePrompt.ReadText("Rezeptname: ");
         var recipe = await recipes.GetByNameAsync(CurrentUser, name);
-        prompt.WriteLine(recipe is null ? $"Kein Rezept mit dem Namen '{name}' gefunden." : RecipeFormatter.Format(recipe));
+        ConsolePrompt.WriteLine(recipe is null ? $"Kein Rezept mit dem Namen '{name}' gefunden." : RecipeFormatter.Format(recipe));
     }
 
     private async Task UpdateAsync()
@@ -67,7 +65,7 @@ internal sealed class RecipeMenu(
             return;
 
         var updated = await recipes.UpdateAsync(CurrentUser, existing.Id, recipe);
-        prompt.WriteLine($"Rezept '{updated.Name}' wurde aktualisiert.");
+        ConsolePrompt.WriteLine($"Rezept '{updated.Name}' wurde aktualisiert.");
     }
 
     private async Task DeleteAsync()
@@ -77,7 +75,7 @@ internal sealed class RecipeMenu(
             return;
 
         await recipes.DeleteAsync(CurrentUser, recipe.Id);
-        prompt.WriteLine($"Rezept '{recipe.Name}' wurde gelöscht.");
+        ConsolePrompt.WriteLine($"Rezept '{recipe.Name}' wurde gelöscht.");
     }
 
     private async Task ShowAllAsync()
@@ -91,7 +89,7 @@ internal sealed class RecipeMenu(
 
     private async Task ShowByCategoryAsync()
     {
-        var category = prompt.Choose(await categories.GetAllAsync(CurrentUser), "Kategorie", c => c.Name);
+        var category = ConsolePrompt.Choose(await categories.GetAllAsync(CurrentUser), "Kategorie", c => c.Name);
         if (category is null)
             return;
 
@@ -105,7 +103,7 @@ internal sealed class RecipeMenu(
 
     private async Task ShowByIngredientAsync()
     {
-        var ingredient = prompt.Choose(await ingredients.GetAllAsync(CurrentUser), "Zutat", i => i.Name);
+        var ingredient = ConsolePrompt.Choose(await ingredients.GetAllAsync(CurrentUser), "Zutat", i => i.Name);
         if (ingredient is null)
             return;
 
@@ -124,17 +122,17 @@ internal sealed class RecipeMenu(
             return;
 
         await recipes.MarkFavoriteAsync(CurrentUser, recipe.Id);
-        prompt.WriteLine($"Rezept '{recipe.Name}' ist jetzt ein Favorit.");
+        ConsolePrompt.WriteLine($"Rezept '{recipe.Name}' ist jetzt ein Favorit.");
     }
 
     private async Task UnmarkFavoriteAsync()
     {
-        var recipe = prompt.Choose(await recipes.GetFavoriteRecipesAsync(CurrentUser), "Favorit", r => r.Name);
+        var recipe = ConsolePrompt.Choose(await recipes.GetFavoriteRecipesAsync(CurrentUser), "Favorit", r => r.Name);
         if (recipe is null)
             return;
 
         await recipes.UnmarkFavoriteAsync(CurrentUser, recipe.Id);
-        prompt.WriteLine($"Rezept '{recipe.Name}' ist kein Favorit mehr.");
+        ConsolePrompt.WriteLine($"Rezept '{recipe.Name}' ist kein Favorit mehr.");
     }
 
     private async Task ShowFavoritesAsync() =>
@@ -143,12 +141,12 @@ internal sealed class RecipeMenu(
     private async Task<Guid?> ChooseOwnerAsync()
     {
         var all = await users.GetAllAsync(CurrentUser);
-        var owner = prompt.Choose(all, "Konto", u => u.Id == CurrentUser.Id ? $"{u.Username} (eigenes Konto)" : u.Username);
+        var owner = ConsolePrompt.Choose(all, "Konto", u => u.Id == CurrentUser.Id ? $"{u.Username} (eigenes Konto)" : u.Username);
         return owner?.Id;
     }
 
     private async Task<RecipeDto?> ChooseRecipeAsync(Guid? ownerId) =>
-        ownerId is null ? null : prompt.Choose(await recipes.GetAllAsync(CurrentUser, ownerId), "Rezept", r => r.Name);
+        ownerId is null ? null : ConsolePrompt.Choose(await recipes.GetAllAsync(CurrentUser, ownerId), "Rezept", r => r.Name);
 
     /// <summary>
     /// <see langword="null"/> heißt: wegen eines ungültigen Werts abgebrochen. Pflichtangaben prüft die Bibliothek.
@@ -158,10 +156,10 @@ internal sealed class RecipeMenu(
         var allCategories = await categories.GetAllAsync(CurrentUser);
         var allIngredients = await ingredients.GetAllAsync(CurrentUser);
 
-        var name = prompt.ReadText("Rezeptname: ");
-        var description = prompt.ReadText("Beschreibung: ");
+        var name = ConsolePrompt.ReadText("Rezeptname: ");
+        var description = ConsolePrompt.ReadText("Beschreibung: ");
 
-        var chosenCategories = prompt.ChooseMany(allCategories, "Kategorien", c => c.Name);
+        var chosenCategories = ConsolePrompt.ChooseMany(allCategories, "Kategorien", c => c.Name);
         if (chosenCategories is null)
             return null;
 
@@ -175,37 +173,37 @@ internal sealed class RecipeMenu(
             Description = description,
             Categories = [.. chosenCategories.Select(c => c.Id)],
             RecipeIngredients = recipeIngredients,
-            PreparationSteps = prompt.ReadLines("Zubereitungsschritt")
+            PreparationSteps = ConsolePrompt.ReadLines("Zubereitungsschritt")
         };
     }
 
-    private List<CreateRecipeIngredientDto>? ReadRecipeIngredients(IReadOnlyList<IngredientDto> available)
+    private static List<CreateRecipeIngredientDto>? ReadRecipeIngredients(IReadOnlyList<IngredientDto> available)
     {
         var units = Enum.GetValues<UnitDto>();
         var recipeIngredients = new List<CreateRecipeIngredientDto>();
 
-        prompt.WriteLine("Zutaten:");
-        prompt.WriteNumbered(available, i => i.Name);
+        ConsolePrompt.WriteLine("Zutaten:");
+        ConsolePrompt.WriteNumbered(available, i => i.Name);
         while (true)
         {
-            var input = prompt.ReadLine($"Zutat {recipeIngredients.Count + 1} (Nummer, leer lassen, um abzuschließen): ");
+            var input = ConsolePrompt.ReadLine($"Zutat {recipeIngredients.Count + 1} (Nummer, leer lassen, um abzuschließen): ");
             if (string.IsNullOrWhiteSpace(input))
                 return recipeIngredients;
 
-            if (!prompt.TryParseIndex(input, available.Count, out var ingredientIndex))
+            if (!ConsolePrompt.TryParseIndex(input, available.Count, out var ingredientIndex))
             {
-                prompt.WriteLine("Bitte eine angezeigte Nummer eingeben.");
+                ConsolePrompt.WriteLine("Bitte eine angezeigte Nummer eingeben.");
                 return null;
             }
 
-            if (prompt.ReadDecimal("Menge: ") is not { } quantity)
+            if (ConsolePrompt.ReadDecimal("Menge: ") is not { } quantity)
             {
-                prompt.WriteLine("Bitte eine Zahl als Menge eingeben.");
+                ConsolePrompt.WriteLine("Bitte eine Zahl als Menge eingeben.");
                 return null;
             }
 
-            prompt.WriteLine("Einheiten:");
-            if (prompt.ChooseIndex(units, "Einheit", RecipeFormatter.UnitName) is not { } unitIndex)
+            ConsolePrompt.WriteLine("Einheiten:");
+            if (ConsolePrompt.ChooseIndex(units, "Einheit", RecipeFormatter.UnitName) is not { } unitIndex)
                 return null;
 
             recipeIngredients.Add(new CreateRecipeIngredientDto
@@ -217,18 +215,18 @@ internal sealed class RecipeMenu(
         }
     }
 
-    private void WriteRecipes(IReadOnlyList<RecipeDto> list, string emptyMessage)
+    private static void WriteRecipes(IReadOnlyList<RecipeDto> list, string emptyMessage)
     {
         if (list.Count == 0)
         {
-            prompt.WriteLine(emptyMessage);
+            ConsolePrompt.WriteLine(emptyMessage);
             return;
         }
 
         foreach (var recipe in list)
         {
-            prompt.WriteLine(RecipeFormatter.Format(recipe));
-            prompt.WriteLine();
+            ConsolePrompt.WriteLine(RecipeFormatter.Format(recipe));
+            ConsolePrompt.WriteLine();
         }
     }
 }

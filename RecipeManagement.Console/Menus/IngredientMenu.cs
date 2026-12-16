@@ -5,8 +5,7 @@ using RecipeManagement.Library.Contracts;
 
 namespace RecipeManagement.Console.Menus;
 
-internal sealed class IngredientMenu(
-    IIngredientService ingredients, ConsolePrompt prompt, Session session)
+internal sealed class IngredientMenu(IIngredientService ingredients, Session session)
 {
     public static IReadOnlyList<MenuAction<IngredientMenu>> Actions { get; } =
     [
@@ -17,25 +16,25 @@ internal sealed class IngredientMenu(
 
     private async Task CreateAsync()
     {
-        var name = prompt.ReadText("Zutatenname: ");
-        var description = prompt.ReadText("Beschreibung: ");
+        var name = ConsolePrompt.ReadText("Zutatenname: ");
+        var description = ConsolePrompt.ReadText("Beschreibung: ");
 
         var ingredient = await ingredients.CreateAsync(session.User,
             new CreateIngredientDto { Name = name, Description = description });
-        prompt.WriteLine($"Zutat '{ingredient.Name}' wurde erstellt.");
+        ConsolePrompt.WriteLine($"Zutat '{ingredient.Name}' wurde erstellt.");
     }
 
     private async Task ShowAllAsync()
     {
         var all = await ingredients.GetAllAsync(session.User);
-        prompt.WriteList(all, "Es sind noch keine Zutaten vorhanden.", i => RecipeFormatter.Describe(i.Name, i.Description));
+        ConsolePrompt.WriteList(all, "Es sind noch keine Zutaten vorhanden.", i => RecipeFormatter.Describe(i.Name, i.Description));
     }
 
     private async Task ShowByNameAsync()
     {
-        var name = prompt.ReadText("Zutatenname: ");
+        var name = ConsolePrompt.ReadText("Zutatenname: ");
         var ingredient = await ingredients.GetByNameAsync(session.User, name);
-        prompt.WriteLine(ingredient is null
+        ConsolePrompt.WriteLine(ingredient is null
             ? $"Keine Zutat mit dem Namen '{name}' gefunden."
             : RecipeFormatter.Describe(ingredient.Name, ingredient.Description));
     }

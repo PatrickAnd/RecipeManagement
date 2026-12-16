@@ -9,7 +9,9 @@ using RecipeManagement.Library.Services;
 using RecipeManagement.Library.Services.Security;
 using RecipeManagement.Library.Services.Validation;
 
+#pragma warning disable IDE0130 // Suppressed to make useage more discoverable.
 namespace Microsoft.Extensions.DependencyInjection;
+#pragma warning restore IDE0130
 
 /// <summary>Enthält Erweiterungsmethoden zum Registrieren der Rezeptverwaltungsbibliothek.</summary>
 public static class RecipeManagementServiceCollectionExtensions

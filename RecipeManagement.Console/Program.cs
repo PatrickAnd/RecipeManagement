@@ -12,8 +12,7 @@ if (!string.IsNullOrEmpty(databaseDirectory))
 
 var services = new ServiceCollection();
 services.AddRecipeManagement(options => options.ConnectionString = $"Data Source={databasePath}");
-services.AddSingleton<ConsolePrompt>()
-    .AddSingleton<Session>()
+services.AddSingleton<Session>()
     .AddSingleton<Menu>()
     .AddSingleton<ConsoleApp>()
     .AddScoped<AdminMenu>()

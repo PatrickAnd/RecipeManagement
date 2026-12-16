@@ -8,7 +8,7 @@ internal sealed record MenuItem(string Label, Func<Task> RunAsync);
 internal sealed record MenuAction<TMenu>(string Label, string FailureMessage, Func<TMenu, Task> RunAsync);
 
 /// <summary>Führt jede Aktion in einem eigenen DI-Scope aus; das Ende der Eingabe gilt als „Zurück“.</summary>
-internal sealed class Menu(ConsolePrompt prompt, IServiceScopeFactory scopes, Session session)
+internal sealed class Menu(IServiceScopeFactory scopes, Session session)
 {
     public Task ShowAsync<TMenu>(string title, IReadOnlyList<MenuAction<TMenu>> actions) where TMenu : notnull =>
         ShowAsync(title, "Zurück zum Hauptmenü",
@@ -18,19 +18,19 @@ internal sealed class Menu(ConsolePrompt prompt, IServiceScopeFactory scopes, Se
     {
         while (!session.HasEnded)
         {
-            prompt.WriteLine();
+            ConsolePrompt.WriteLine();
             for (var index = 0; index < items.Count; index++)
-                prompt.WriteLine($"{index + 1}. {items[index].Label}");
-            prompt.WriteLine($"0. {backLabel}");
+                ConsolePrompt.WriteLine($"{index + 1}. {items[index].Label}");
+            ConsolePrompt.WriteLine($"0. {backLabel}");
 
-            var choice = prompt.ReadLine($"{title} auswählen: ");
+            var choice = ConsolePrompt.ReadLine($"{title} auswählen: ");
             if (choice is null or "0")
                 return;
 
-            if (prompt.TryParseIndex(choice, items.Count, out var chosen))
+            if (ConsolePrompt.TryParseIndex(choice, items.Count, out var chosen))
                 await items[chosen].RunAsync();
             else
-                prompt.WriteLine("Bitte eine angezeigte Option auswählen.");
+                ConsolePrompt.WriteLine("Bitte eine angezeigte Option auswählen.");
         }
     }
 
@@ -43,7 +43,7 @@ internal sealed class Menu(ConsolePrompt prompt, IServiceScopeFactory scopes, Se
         }
         catch (Exception exception) when (exception is RecipeManagementException or ArgumentException)
         {
-            prompt.WriteLine($"{action.FailureMessage}: {exception.Message}");
+            ConsolePrompt.WriteLine($"{action.FailureMessage}: {exception.Message}");
         }
     }
 }

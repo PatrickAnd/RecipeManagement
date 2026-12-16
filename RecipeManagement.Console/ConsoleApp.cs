@@ -7,11 +7,11 @@ using RecipeManagement.Library.Exceptions;
 
 namespace RecipeManagement.Console;
 
-internal sealed class ConsoleApp(IServiceScopeFactory scopes, ConsolePrompt prompt, Menu menu, Session session)
+internal sealed class ConsoleApp(IServiceScopeFactory scopes, Menu menu, Session session)
 {
     public async Task RunAsync()
     {
-        prompt.WriteLine("Rezeptverwaltung – Konsole");
+        ConsolePrompt.WriteLine("Rezeptverwaltung – Konsole");
         if (!await InitializeDatabaseAsync() || !await LogInAsync())
             return;
 
@@ -38,47 +38,47 @@ internal sealed class ConsoleApp(IServiceScopeFactory scopes, ConsolePrompt prom
         }
         catch (Exception exception) when (exception is InvalidOperationException or OptionsValidationException)
         {
-            prompt.WriteLine($"Die Datenbank konnte nicht initialisiert werden: {exception.Message}");
+            ConsolePrompt.WriteLine($"Die Datenbank konnte nicht initialisiert werden: {exception.Message}");
             return false;
         }
     }
 
     /// <summary>Eine leere Eingabe bricht die Einrichtung ab.</summary>
-    private async Task<bool> SetUpAdminAsync(IDatabaseInitializer initializer)
+    private static async Task<bool> SetUpAdminAsync(IDatabaseInitializer initializer)
     {
-        prompt.WriteLine("Ersteinrichtung: Bitte ein Passwort für das Konto 'admin' festlegen.");
+        ConsolePrompt.WriteLine("Ersteinrichtung: Bitte ein Passwort für das Konto 'admin' festlegen.");
         while (true)
         {
-            var password = prompt.ReadPassword("Admin-Passwort: ");
+            var password = ConsolePrompt.ReadPassword("Admin-Passwort: ");
             if (password.Length == 0)
             {
-                prompt.WriteLine("Die Einrichtung wurde abgebrochen.");
+                ConsolePrompt.WriteLine("Die Einrichtung wurde abgebrochen.");
                 return false;
             }
 
-            if (prompt.ReadPassword("Passwort wiederholen: ") != password)
+            if (ConsolePrompt.ReadPassword("Passwort wiederholen: ") != password)
             {
-                prompt.WriteLine("Die Passwörter stimmen nicht überein.");
+                ConsolePrompt.WriteLine("Die Passwörter stimmen nicht überein.");
                 continue;
             }
 
             try
             {
                 await initializer.InitializeAsync(password);
-                prompt.WriteLine("Das Konto 'admin' wurde eingerichtet.");
+                ConsolePrompt.WriteLine("Das Konto 'admin' wurde eingerichtet.");
                 return true;
             }
             catch (ArgumentException exception)
             {
-                prompt.WriteLine($"Das Passwort ist ungültig: {exception.Message}");
+                ConsolePrompt.WriteLine($"Das Passwort ist ungültig: {exception.Message}");
             }
         }
     }
 
     private async Task<bool> LogInAsync()
     {
-        var username = prompt.ReadText("Benutzername: ");
-        var password = prompt.ReadPassword("Passwort: ");
+        var username = ConsolePrompt.ReadText("Benutzername: ");
+        var password = ConsolePrompt.ReadPassword("Passwort: ");
 
         await using var scope = scopes.CreateAsyncScope();
         try
@@ -88,11 +88,11 @@ internal sealed class ConsoleApp(IServiceScopeFactory scopes, ConsolePrompt prom
         }
         catch (AuthenticationFailedException exception)
         {
-            prompt.WriteLine($"Anmeldung fehlgeschlagen: {exception.Message}");
+            ConsolePrompt.WriteLine($"Anmeldung fehlgeschlagen: {exception.Message}");
             return false;
         }
 
-        prompt.WriteLine($"Angemeldet als {session.User.Username}");
+        ConsolePrompt.WriteLine($"Angemeldet als {session.User.Username}");
         return true;
     }
 }
